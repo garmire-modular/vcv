@@ -22,6 +22,7 @@ metamodule/output/
 
 # Temporary / Scratch Ignored Assets
 .ignore/
+Garmire Design Notes.md
 
 # OS and Editor Artifacts
 .DS_Store
