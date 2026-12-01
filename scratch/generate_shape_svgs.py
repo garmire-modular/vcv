@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SHAPES_DIR = ROOT_DIR / "shapes"
-CONTACT_SHEET_PATH = ROOT_DIR / "scratch" / "shapes_contact_sheet.png"
+CONTACT_SHEET_PATH = ROOT_DIR / "scratch" / "shapes_batch2_contact_sheet.png"
 
 CANVAS_SIZE = 300.0
 MARGIN = 24.0
@@ -172,13 +172,16 @@ def gen_02_daisy_rose():
     return [pts], True
 
 
-def gen_03_polly_star():
-    n_sides = 8
-    base_angle_rad = math.radians(22.5)
-    split_val = 0.45
-    twist_val = 0.20
-    pinch_val = -0.35
-    bevel_val = 0.20
+def _polly_shape(
+    n_sides: int,
+    base_angle_deg: float,
+    split_val: float,
+    twist_val: float,
+    pinch_val: float,
+    bevel_val: float,
+    n_pts: int = 1600,
+):
+    base_angle_rad = math.radians(base_angle_deg)
 
     def compute_vertex(idx: int):
         base_theta = idx * (2.0 * math.pi / n_sides)
@@ -189,7 +192,6 @@ def gen_03_polly_star():
         return r * math.cos(theta), r * math.sin(theta)
 
     verts = [compute_vertex(i) for i in range(n_sides)]
-    n_pts = 1600
     pts = []
     for i in range(n_pts):
         p = i / n_pts
@@ -246,6 +248,18 @@ def gen_03_polly_star():
     return [pts], True
 
 
+def gen_03_polly_star():
+    return _polly_shape(
+        n_sides=8,
+        base_angle_deg=22.5,
+        split_val=0.45,
+        twist_val=0.20,
+        pinch_val=-0.35,
+        bevel_val=0.20,
+        n_pts=1600,
+    )
+
+
 def gen_04_circe_crescent():
     eclipse_val = 0.62
     d = 2.0 - eclipse_val * 1.85
@@ -275,23 +289,46 @@ def gen_04_circe_crescent():
     return [pts], True
 
 
-def gen_05_maude_rosette():
-    num_div = 5
-    ratio = 3
-    total_cycles = 2 * num_div
-    twist = 0.15
-    split = 0.25
-    fold = 0.30
-    depth = 0.85
+def _waveform_morph(phase: float, morph: float) -> float:
+    phase = phase % 1.0
+    morph = clamp(morph, 0.0, 1.0)
+    sine = math.sin(2.0 * math.pi * phase)
+    triangle = 4.0 * abs(phase - 0.5) - 1.0
+    saw = 2.0 * phase - 1.0
+    square = 1.0 if phase < 0.5 else -1.0
+    pulse = 1.0 if phase < 0.1 else -1.0
 
-    n = 2400
+    if morph < 0.25:
+        t = morph * 4.0
+        return sine * (1.0 - t) + triangle * t
+    if morph < 0.5:
+        t = (morph - 0.25) * 4.0
+        return triangle * (1.0 - t) + saw * t
+    if morph < 0.75:
+        t = (morph - 0.5) * 4.0
+        return saw * (1.0 - t) + square * t
+    t = (morph - 0.75) * 4.0
+    return square * (1.0 - t) + pulse * t
+
+
+def _maude_shape(
+    num_div: int,
+    ratio: int,
+    shape: float,
+    depth: float,
+    split: float,
+    fold: float,
+    twist: float,
+    n: int = 2400,
+):
+    total_cycles = 2 * num_div
     pts = []
     drive = 1.0 + 2.5 * fold
     for i in range(n):
         sub_phase = i / n
         carrier_phase = (sub_phase * total_cycles) % 1.0
-        raw_x = math.sin(2.0 * math.pi * carrier_phase)
-        raw_y = math.sin(2.0 * math.pi * (carrier_phase + 0.25))
+        raw_x = _waveform_morph(carrier_phase, shape)
+        raw_y = _waveform_morph((carrier_phase + 0.25) % 1.0, shape)
 
         theta_x = 4.0 * math.pi * sub_phase * ratio
         theta_y = theta_x + twist * math.pi
@@ -307,6 +344,19 @@ def gen_05_maude_rosette():
         pts.append((out_x, out_y))
 
     return [pts], True
+
+
+def gen_05_maude_rosette():
+    return _maude_shape(
+        num_div=5,
+        ratio=3,
+        shape=0.0,
+        depth=0.85,
+        split=0.25,
+        fold=0.30,
+        twist=0.15,
+        n=2400,
+    )
 
 
 def _regular_polygon_radius(k: int, th: float) -> float:
@@ -647,6 +697,140 @@ def gen_15_joy_ridgeline():
     return polylines, False
 
 
+def _rk4_step_t(deriv_fn, s, t, dt):
+    k1 = deriv_fn(s, t)
+    k2 = deriv_fn((s[0] + 0.5 * dt * k1[0], s[1] + 0.5 * dt * k1[1], s[2] + 0.5 * dt * k1[2]), t + 0.5 * dt)
+    k3 = deriv_fn((s[0] + 0.5 * dt * k2[0], s[1] + 0.5 * dt * k2[1], s[2] + 0.5 * dt * k2[2]), t + 0.5 * dt)
+    k4 = deriv_fn((s[0] + dt * k3[0], s[1] + dt * k3[1], s[2] + dt * k3[2]), t + dt)
+    return (
+        s[0] + (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0]),
+        s[1] + (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1]),
+        s[2] + (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2]),
+    )
+
+
+def gen_16_georgia_pyramid():
+    k = 16.0
+    rot_x_param = -0.06
+    rot_y_param = 0.08
+    rot_z_param = 0.0
+    depth = 0.85
+
+    n = 2200
+    pts = []
+    for i in range(n):
+        phase = i / (n - 1)
+        h = phase
+        z = -0.85 + 1.70 * h
+        r_h = h * 0.85
+        u = 2.0 * math.pi * (phase * k)
+        cu, su = math.cos(u), math.sin(u)
+        denom = max(abs(cu), abs(su), 1e-6)
+        p3 = (r_h * cu / denom, r_h * su / denom, z)
+        p2d = (0.425 * cu / denom, 0.425 * su / denom, 0.0)
+        pts.append(_georgia_project(p3, p2d, rot_x_param, rot_y_param, rot_z_param, depth))
+    return [pts], False
+
+
+def gen_17_georgia_cube_grid():
+    cube_size = 0.85 * 0.975
+    cube_span = 2.0 * cube_size
+    k_sec = 4.0
+    rot_x_param = -0.09
+    rot_y_param = 0.11
+    rot_z_param = 0.03
+    depth = 1.0
+
+    n_pass = 800
+    passes = [[], [], []]
+    for i in range(n_pass):
+        sub = i / (n_pass - 1)
+        u_sec = 2.0 * math.pi * (sub * k_sec)
+        cu, su = math.cos(u_sec), math.sin(u_sec)
+        den = max(abs(cu), abs(su), 1e-6)
+        p2d = (cube_size * cu / den, cube_size * su / den, 0.0)
+
+        p3_0 = (cube_size * cu / den, cube_size * su / den, cube_size - sub * cube_span)
+        p3_1 = (cube_size - sub * cube_span, cube_size * cu / den, cube_size * su / den)
+        p3_2 = (cube_size * cu / den, -cube_size + sub * cube_span, cube_size * su / den)
+
+        passes[0].append(_georgia_project(p3_0, p2d, rot_x_param, rot_y_param, rot_z_param, depth))
+        passes[1].append(_georgia_project(p3_1, p2d, rot_x_param, rot_y_param, rot_z_param, depth))
+        passes[2].append(_georgia_project(p3_2, p2d, rot_x_param, rot_y_param, rot_z_param, depth))
+
+    return passes, False
+
+
+def gen_18_polly_pinwheel_star():
+    return _polly_shape(
+        n_sides=6,
+        base_angle_deg=0.0,
+        split_val=0.0,
+        twist_val=0.35,
+        pinch_val=0.55,
+        bevel_val=-0.18,
+        n_pts=1600,
+    )
+
+
+def gen_19_annette_enveloppement():
+    p1 = 0.92
+    p2 = 5.0
+    n = 1600
+    pts = []
+    for i in range(n):
+        phi = i / n
+        theta = 2.0 * math.pi * phi
+        r = p1 * (0.5 + 0.5 * math.sin(theta))
+        theta_c = theta * p2
+        pts.append((r * math.cos(theta_c), r * math.sin(theta_c)))
+    return [pts], True
+
+
+def gen_20_eris_duffing():
+    e = 0.25
+    m0 = -0.0845
+    m1 = 0.66
+    omega = 1.0
+    c = 0.95
+    gamma = 0.18 + 0.185 * c  # 0.35575
+
+    def deriv(s, t):
+        x, y, _ = s
+        pwl = -m1 * x - 0.5 * (m0 - m1) * (abs(x + 1.0) - abs(x - 1.0))
+        return (
+            clamp(y, -500.0, 500.0),
+            clamp(pwl - e * y + gamma * math.cos(omega * t), -500.0, 500.0),
+            clamp(-omega * math.sin(omega * t), -500.0, 500.0),
+        )
+
+    s = (0.1, 0.1, 0.1)
+    dt = 0.05
+    t = 0.0
+    for _ in range(400):
+        s = _rk4_step_t(deriv, s, t, dt)
+        t += dt
+    pts = []
+    for _ in range(2400):
+        s = _rk4_step_t(deriv, s, t, dt)
+        t += dt
+        pts.append((s[0], s[1]))
+    return [pts], False
+
+
+def gen_21_maude_triangle_mandala():
+    return _maude_shape(
+        num_div=6,
+        ratio=2,
+        shape=0.25,
+        depth=0.90,
+        split=0.0,
+        fold=0.25,
+        twist=0.0,
+        n=2400,
+    )
+
+
 GENERATORS = [
     ("01_lisa_lissajous.svg", "Lisa", gen_01_lisa_lissajous),
     ("02_daisy_rose.svg", "Daisy", gen_02_daisy_rose),
@@ -663,11 +847,17 @@ GENERATORS = [
     ("13_eris_lorenz.svg", "Eris Lorenz", gen_13_eris_lorenz),
     ("14_eris_aizawa.svg", "Eris Aizawa", gen_14_eris_aizawa),
     ("15_joy_ridgeline.svg", "Joy", gen_15_joy_ridgeline),
+    ("16_georgia_pyramid.svg", "Georgia Pyramid", gen_16_georgia_pyramid),
+    ("17_georgia_cube_grid.svg", "Georgia Cube Grid", gen_17_georgia_cube_grid),
+    ("18_polly_pinwheel_star.svg", "Polly Pinwheel", gen_18_polly_pinwheel_star),
+    ("19_annette_enveloppement.svg", "Annette Enveloppement", gen_19_annette_enveloppement),
+    ("20_eris_duffing.svg", "Eris Duffing", gen_20_eris_duffing),
+    ("21_maude_triangle_mandala.svg", "Maude Triangle", gen_21_maude_triangle_mandala),
 ]
 
 
 def render_contact_sheet(svg_entries):
-    cols, rows = 5, 3
+    cols, rows = 3, 2
     cell_w, cell_h = 340, 370
     img_size = 320
     sheet = Image.new("RGB", (cols * cell_w, rows * cell_h), (245, 245, 245))
@@ -707,7 +897,7 @@ def main():
         rendered.append((filename, label, svg_text))
         print(f"Generated {out_path} ({len(svg_text)} bytes)")
 
-    render_contact_sheet(rendered)
+    render_contact_sheet(rendered[15:])
 
 
 if __name__ == "__main__":
