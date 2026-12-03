@@ -115,6 +115,7 @@ for m in pdata.get('modules', []):
     modules.append({
         "slug": slug,
         "name": name,
+        "description": m.get('description', ''),
         "hp": hp,
         "svg": svg_content
     })
@@ -237,6 +238,16 @@ html_content = f'''<!DOCTYPE html>
       border-radius: 5px;
       border: 1px solid #2a2d37;
       letter-spacing: 0.03em;
+      white-space: nowrap;
+    }}
+
+    .mod-desc-text {{
+      font-size: 12px;
+      color: #9aa1b3;
+      max-width: 340px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }}
 
     .mod-saved-indicator {{
@@ -575,6 +586,7 @@ html_content = f'''<!DOCTYPE html>
         <button class="nav-btn" onclick="navModule(1)" title="Next Module (Right Arrow)">&#x25B6;</button>
 
         <span class="mod-meta-badge" id="module-hp-badge">-- HP</span>
+        <span class="mod-desc-text" id="module-desc"></span>
         <span class="mod-saved-indicator" id="module-saved-pill">
           &#x2713; Saved
         </span>
@@ -955,6 +967,11 @@ html_content = f'''<!DOCTYPE html>
 
       document.getElementById('module-select').value = slug;
       document.getElementById('module-hp-badge').textContent = `${{mod.hp}} HP`;
+      const descEl = document.getElementById('module-desc');
+      if (descEl) {{
+        descEl.textContent = mod.description || '';
+        descEl.title = mod.description || '';
+      }}
 
       const saved = savedPalettes[slug];
       const savedPill = document.getElementById('module-saved-pill');
