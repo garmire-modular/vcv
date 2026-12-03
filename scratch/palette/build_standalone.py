@@ -77,7 +77,7 @@ for m in pdata.get('modules', []):
                     heights = [float(r.get('height', '0')) for r in rects]
                     total_h = sum(heights) or 88.9
                     weights = [round((h / total_h) * 100) for h in heights]
-                    chromatic_high = ['#FFFFFF', '#E4DAC2', '#BCC5CC', '#EBEC72', '#56B4E9', '#B8A0E8', '#FF8866']
+                    chromatic_high = ['#FFFFFF', '#E4DAC2', '#BCC5CC', '#EBEC72', '#56B4E9', '#B8A0E8', '#FF8866', '#FFA600', '#FFB6FF', '#38D996']
                     bands = []
                     for hx, wt, hm in zip(fills, weights, heights):
                         bands.append({
@@ -670,7 +670,10 @@ html_content = f'''<!DOCTYPE html>
       '#EBEC72', // Lemon Yellow
       '#56B4E9', // Sky Blue
       '#B8A0E8', // Pale Lavender
-      '#FF8866'  // Coral Peach
+      '#FF8866', // Coral Peach
+      '#FFA600', // Saffron Amber
+      '#FFB6FF', // Orchid Pink
+      '#38D996'  // Mint Emerald
     ];
     const CHROMATIC_LOW = [
       '#0072B2', // Cobalt Blue
@@ -678,7 +681,8 @@ html_content = f'''<!DOCTYPE html>
       '#CC79A7', // Reddish Purple
       '#882255', // Deep Wine
       '#442288', // Imperial Violet
-      '#005566'  // Dark Petrol
+      '#005566', // Dark Petrol
+      '#553100'  // Espresso Umber
     ];
 
     // Strictly unequal proportional rhythms
