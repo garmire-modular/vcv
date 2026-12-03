@@ -403,7 +403,7 @@
     {
       "slug": "Daisy",
       "name": "Daisy",
-      "description": "Rhodonea rose curve and Lima\u00e7on trajectory generator with Coarse/Fine timebase, 3-state Range oscillator (Very Slow / LFO / VCO), carrier-normalized linear FM, harmonic petal count, center offset, bipolar phase shift, and stretch control",
+      "description": "Rhodonea rose curve and Limaçon trajectory generator with Coarse/Fine timebase, 3-state Range oscillator (Very Slow / LFO / VCO), carrier-normalized linear FM, harmonic petal count, center offset, bipolar phase shift, and stretch control",
       "tags": [
         "Visual",
         "Oscillator",
@@ -760,7 +760,7 @@
     },
     {
       "slug": "Grainne",
-      "name": "Gr\u00e1inne",
+      "name": "Gráinne",
       "description": "Cyclic 3-stop RGB gradient generator with Coarse/Scale/Fine timebase, live RGB hue halo rings, and continuous midpoint distribution controls",
       "tags": [
         "Generate",
@@ -850,6 +850,17 @@
         "Utility",
         "Recording",
         "Visual"
+      ]
+    },
+    {
+      "slug": "Tripotica",
+      "name": "Tripotica",
+      "description": "3 HP triple reference voltage controller with three linear voltage knobs and simultaneous unipolar (+) and bipolar (±) CV outputs across selectable 1V, 5V, or 10V ranges",
+      "tags": [
+        "Control",
+        "Utility",
+        "Voltage-controlled amplifier",
+        "Attenuator"
       ]
     }
   ]

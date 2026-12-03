@@ -72,6 +72,7 @@ SOURCES += src/Hecate.cpp
 SOURCES += src/Silvia.cpp
 SOURCES += src/Ilda.cpp
 SOURCES += src/Ildacord.cpp
+SOURCES += src/Tripotica.cpp
 
 # Add distributable files
 DISTRIBUTABLES += res
