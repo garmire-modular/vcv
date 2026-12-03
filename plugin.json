@@ -841,6 +841,16 @@
         "Visual",
         "Polyphonic"
       ]
+    },
+    {
+      "slug": "Ildacord",
+      "name": "ILDACORD",
+      "description": "ILDA (.ild) vector and frame recorder capturing XYZ, RGB, and blanking gate CV into continuous, single-frame, or fixed N-frame loop buffers with Format 4/5/0/1 export",
+      "tags": [
+        "Utility",
+        "Recording",
+        "Visual"
+      ]
     }
   ]
 }
