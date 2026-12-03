@@ -291,13 +291,9 @@ struct Polly : Module {
 			float freqCv = inputs[FREQ_CV_INPUT].getPolyVoltage(c);
 			float fCarrier = f0 * std::pow(2.f, freqCv * fTrim);
 
-			// Linear FM modulation
-			float fActual;
-			if (!fmConnected) {
-				float carrierSelfMod = std::sin(2.f * (float)M_PI * vs.basePhase);
-				float deltaF = fCarrier * carrierSelfMod * fmTrim;
-				fActual = std::max(0.0001f, fCarrier + deltaF);
-			} else {
+			// Linear FM modulation (only applied when FM CV input is connected)
+			float fActual = fCarrier;
+			if (fmConnected) {
 				float extFmCv = inputs[FM_CV_INPUT].getPolyVoltage(c);
 				float scaleHz = (rangeMode == RANGE_VERY_SLOW) ? (fCarrier * 2.f) : (rangeMode == RANGE_LFO ? 100.f : 500.f);
 				float deltaF = (extFmCv / 5.f) * fmTrim * scaleHz;
@@ -735,7 +731,7 @@ struct PollyWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.09");
+		garmire::addModuleVersionMenuItem(menu, "2.10");
 	}
 };
 
