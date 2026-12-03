@@ -874,6 +874,16 @@
         "Logic",
         "Polyphonic"
       ]
+    },
+    {
+      "slug": "PanopticonXL",
+      "name": "Panopticon XL",
+      "description": "8-channel equal-power acoustic surround spatializer and field visualizer with multi-speaker layouts, binaural stereo headphone mode, gain halo, and dispersion calibration",
+      "tags": [
+        "Visual",
+        "Utility",
+        "Panning"
+      ]
     }
   ]
 }
