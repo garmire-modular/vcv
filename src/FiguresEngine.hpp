@@ -83,14 +83,14 @@ static const FigureMetadata METADATA[NUM_MODES] = {
 	{ "Dispersion", "Burst count", 1.0f, 6.0f, 3.0f, "", "Spray cone turbulence", 0.00f, 1.00f, 0.30f, "" },
 	// Mode 13: Polyphonie
 	{ "Polyphonie spatiale", "Orbital radius", 0.10f, 0.50f, 0.35f, "", "Counterpoint ratio", 1.0f, 8.0f, 3.0f, "x" },
-	// Mode 14: Combinée
-	{ "Trajectoire combinée", "Tournoiement ratio", 1.0f, 6.0f, 3.0f, "x", "Variant parameter", 0.00f, 1.00f, 0.35f, "" },
+	// Mode 14: Combinée (Phase Shear locked)
+	{ "Trajectoire combinée", "Tournoiement ratio", 1.0f, 6.0f, 3.0f, "x", "Phase shear", 0.00f, 1.00f, 0.35f, " rad" },
 	// Mode 15: Enveloppement
 	{ "Enveloppement", "Expansion depth", 0.20f, 0.98f, 0.90f, "", "Cocoon lobes", 1.0f, 8.0f, 4.0f, "x" }
 };
 
 struct FiguresEngine {
-	CombineeVariant combineeVariant = COMBINEE_DEPTH;
+	CombineeVariant combineeVariant = COMBINEE_PHASE_SHEAR;
 
 	std::pair<float, float> compute(int mode, float phase, float p1, float p2) const {
 		// Normalize phase to [0.0, 1.0)
@@ -226,22 +226,11 @@ struct FiguresEngine {
 				break;
 			}
 			case MODE_COMBINEE: {
-				// Composite Epicycloid / Trochoid
+				// Composite Epicycloid / Trochoid — Phase Shear (locked)
 				float theta = twoPi * phi;
-				if (combineeVariant == COMBINEE_DEPTH) {
-					float d = clampVal(p2, 0.0f, 1.0f);
-					x = (1.0f - 0.5f * d) * 0.55f * std::cos(theta) + 0.35f * d * std::cos(theta * p1);
-					y = (1.0f - 0.5f * d) * 0.55f * std::sin(theta) + 0.35f * d * std::sin(theta * p1);
-				} else if (combineeVariant == COMBINEE_DIRECTION) {
-					float s = (p2 < 0.5f) ? -1.0f : 1.0f;
-					x = 0.55f * std::cos(theta) + 0.35f * std::cos(theta * p1 * s);
-					y = 0.55f * std::sin(theta) + 0.35f * std::sin(theta * p1 * s);
-				} else {
-					// COMBINEE_PHASE_SHEAR
-					float psi = p2 * pi;
-					x = 0.55f * std::cos(theta) + 0.35f * std::cos(theta * p1);
-					y = 0.55f * std::sin(theta) + 0.35f * std::sin(theta * p1 + psi);
-				}
+				float psi = p2 * pi;
+				x = 0.55f * std::cos(theta) + 0.35f * std::cos(theta * p1);
+				y = 0.55f * std::sin(theta) + 0.35f * std::sin(theta * p1 + psi);
 				break;
 			}
 			case MODE_ENVELOPPEMENT: {

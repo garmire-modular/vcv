@@ -228,13 +228,6 @@ struct Annette : Module {
 			Annette* m = getAnnette();
 			if (!m) return "Param 2";
 			int mode = m->getActiveMode();
-			if (mode == figures::MODE_COMBINEE) {
-				switch (m->figuresEngine.combineeVariant) {
-					case figures::COMBINEE_DEPTH: return "Epicycle depth";
-					case figures::COMBINEE_DIRECTION: return "Retrograde cusp direction";
-					case figures::COMBINEE_PHASE_SHEAR: return "Phase shear";
-				}
-			}
 			return figures::METADATA[mode].p2Name;
 		}
 
@@ -242,9 +235,6 @@ struct Annette : Module {
 			Annette* m = getAnnette();
 			if (!m) return "";
 			int mode = m->getActiveMode();
-			if (mode == figures::MODE_COMBINEE && m->figuresEngine.combineeVariant == figures::COMBINEE_PHASE_SHEAR) {
-				return " rad";
-			}
 			return figures::METADATA[mode].p2Unit;
 		}
 
@@ -431,8 +421,7 @@ struct Annette : Module {
 	json_t* dataToJson() override {
 		json_t* rootJ = json_object();
 		json_object_set_new(rootJ, "rangeMode", json_integer((int)rangeMode));
-		json_object_set_new(rootJ, "combineeVariant", json_integer((int)figuresEngine.combineeVariant));
-			json_object_set_new(rootJ, "skinTheme", json_integer((int)skinTheme));
+		json_object_set_new(rootJ, "skinTheme", json_integer((int)skinTheme));
 		return rootJ;
 	}
 
@@ -441,11 +430,27 @@ struct Annette : Module {
 		if (rmJ) {
 			rangeMode = (RangeMode)json_integer_value(rmJ);
 		}
-		json_t* cvJ = json_object_get(rootJ, "combineeVariant");
-		if (cvJ) {
-			figuresEngine.combineeVariant = (figures::CombineeVariant)json_integer_value(cvJ);
-		}		json_t* stJ = json_object_get(rootJ, "skinTheme");
+		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+	}
+};
+
+// ── Custom Hardware Widgets per docs/module_design.md Section 5 ──
+struct AnnettePort : app::SvgPort {
+	AnnettePort() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/3_5mm_jacks.svg"))); }
+};
+
+struct AnnetteKnob : RoundKnob {
+	AnnetteKnob() {
+		setSvg(Svg::load(asset::plugin(pluginInstance, "res/knob.svg")));
+		bg->setSvg(Svg::load(asset::plugin(pluginInstance, "res/knob_bg.svg")));
+	}
+};
+
+struct AnnetteTrimpot : RoundKnob {
+	AnnetteTrimpot() {
+		setSvg(Svg::load(asset::plugin(pluginInstance, "res/tinyknob.svg")));
+		bg->setSvg(Svg::load(asset::plugin(pluginInstance, "res/tinyknob_bg.svg")));
 	}
 };
 
@@ -564,42 +569,42 @@ struct AnnetteWidget : ModuleWidget {
 		// Columns across 12 HP: [12.00, 30.48, 48.96] mm
 		const float col_x[3] = { 12.00f, 30.48f, 48.96f };
 
-		// Row 1: FREQ & FINE Knobs, RANGE Button in middle (Center Y = 20.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[0], 20.00f)), module, Annette::FREQ_PARAM));
-		addChild(createLightCentered<AnnetteRangeLightRing>(mm2px(Vec(col_x[1], 20.00f)), module, Annette::RANGE_LIGHT_YELLOW));
-		addParam(createParamCentered<AnnetteCustomButton>(mm2px(Vec(col_x[1], 20.00f)), module, Annette::RANGE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[2], 20.00f)), module, Annette::FINE_PARAM));
+		// Row 1: FREQ & FINE Knobs, RANGE Button in middle (Fixed Center Y = 18.00 mm)
+		addParam(createParamCentered<AnnetteKnob>(mm2px(Vec(col_x[0], 18.00f)), module, Annette::FREQ_PARAM));
+		addChild(createLightCentered<AnnetteRangeLightRing>(mm2px(Vec(col_x[1], 18.00f)), module, Annette::RANGE_LIGHT_YELLOW));
+		addParam(createParamCentered<AnnetteCustomButton>(mm2px(Vec(col_x[1], 18.00f)), module, Annette::RANGE_PARAM));
+		addParam(createParamCentered<AnnetteKnob>(mm2px(Vec(col_x[2], 18.00f)), module, Annette::FINE_PARAM));
 
-		// Row 2: FIGURE, PARAM 1, PARAM 2 Knobs (Center Y = 37.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[0], 37.00f)), module, Annette::FIGURE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[1], 37.00f)), module, Annette::P1_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[2], 37.00f)), module, Annette::P2_PARAM));
+		// Row 2: FIGURE, PARAM 1, PARAM 2 Knobs (Universal Knob Pitch 16.00 mm => Center Y = 34.00 mm)
+		addParam(createParamCentered<AnnetteKnob>(mm2px(Vec(col_x[0], 34.00f)), module, Annette::FIGURE_PARAM));
+		addParam(createParamCentered<AnnetteKnob>(mm2px(Vec(col_x[1], 34.00f)), module, Annette::P1_PARAM));
+		addParam(createParamCentered<AnnetteKnob>(mm2px(Vec(col_x[2], 34.00f)), module, Annette::P2_PARAM));
 
-		// Zone 3: CV Attenuverter Trimpots
-		// Row 1: FREQ, FM (Center Y = 66.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[0], 66.00f)), module, Annette::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[1], 66.00f)), module, Annette::FM_TRIM_PARAM));
+		// Zone 3: CV Attenuverter Trimpots (Universal Trimpot Pitch 11.00 mm)
+		// Row 1: FREQ, FM (Center Y = 63.00 mm)
+		addParam(createParamCentered<AnnetteTrimpot>(mm2px(Vec(col_x[0], 63.00f)), module, Annette::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<AnnetteTrimpot>(mm2px(Vec(col_x[1], 63.00f)), module, Annette::FM_TRIM_PARAM));
 
-		// Row 2: FIGURE, PARAM 1, PARAM 2 (Center Y = 77.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[0], 77.00f)), module, Annette::FIGURE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[1], 77.00f)), module, Annette::P1_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[2], 77.00f)), module, Annette::P2_TRIM_PARAM));
+		// Row 2: FIGURE, PARAM 1, PARAM 2 (Center Y = 74.00 mm)
+		addParam(createParamCentered<AnnetteTrimpot>(mm2px(Vec(col_x[0], 74.00f)), module, Annette::FIGURE_TRIM_PARAM));
+		addParam(createParamCentered<AnnetteTrimpot>(mm2px(Vec(col_x[1], 74.00f)), module, Annette::P1_TRIM_PARAM));
+		addParam(createParamCentered<AnnetteTrimpot>(mm2px(Vec(col_x[2], 74.00f)), module, Annette::P2_TRIM_PARAM));
 
-		// Zone 4: I/O Jacks
-		// Row 1 (Inputs): FREQ, FM, SYNC (Center Y = 93.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 93.00f)), module, Annette::FREQ_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 93.00f)), module, Annette::FM_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 93.00f)), module, Annette::SYNC_INPUT));
+		// Zone 4: I/O Jacks (Bottom-Up from Y = 117.00 mm, Universal Pitch 13.00 mm)
+		// Row 1 (Inputs): FREQ, FM, SYNC IN (Center Y = 91.00 mm)
+		addInput(createInputCentered<AnnettePort>(mm2px(Vec(col_x[0], 91.00f)), module, Annette::FREQ_CV_INPUT));
+		addInput(createInputCentered<AnnettePort>(mm2px(Vec(col_x[1], 91.00f)), module, Annette::FM_CV_INPUT));
+		addInput(createInputCentered<AnnettePort>(mm2px(Vec(col_x[2], 91.00f)), module, Annette::SYNC_INPUT));
 
-		// Row 2 (Inputs): FIGURE, PARAM 1, PARAM 2 (Center Y = 106.50 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 106.50f)), module, Annette::FIGURE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 106.50f)), module, Annette::P1_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 106.50f)), module, Annette::P2_CV_INPUT));
+		// Row 2 (Inputs): FIGURE, PARAM 1, PARAM 2 (Center Y = 104.00 mm)
+		addInput(createInputCentered<AnnettePort>(mm2px(Vec(col_x[0], 104.00f)), module, Annette::FIGURE_CV_INPUT));
+		addInput(createInputCentered<AnnettePort>(mm2px(Vec(col_x[1], 104.00f)), module, Annette::P1_CV_INPUT));
+		addInput(createInputCentered<AnnettePort>(mm2px(Vec(col_x[2], 104.00f)), module, Annette::P2_CV_INPUT));
 
-		// Row 3 (Outputs): X, Y, SYNC (Center Y = 120.00 mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 120.00f)), module, Annette::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 120.00f)), module, Annette::Y_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 120.00f)), module, Annette::SYNC_OUTPUT));
+		// Row 3 (Outputs): X, Y, SYNC OUT (Fixed Bottom Anchor Y = 117.00 mm)
+		addOutput(createOutputCentered<AnnettePort>(mm2px(Vec(col_x[0], 117.00f)), module, Annette::X_OUTPUT));
+		addOutput(createOutputCentered<AnnettePort>(mm2px(Vec(col_x[1], 117.00f)), module, Annette::Y_OUTPUT));
+		addOutput(createOutputCentered<AnnettePort>(mm2px(Vec(col_x[2], 117.00f)), module, Annette::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -626,25 +631,6 @@ struct AnnetteWidget : ModuleWidget {
 			));
 		}
 
-		menu->addChild(new MenuSeparator);
-
-		// Trajectory Combinée Variant sub-menu
-		MenuLabel* combLabel = new MenuLabel();
-		combLabel->text = "Trajectoire Combinée (Figure 15) Variant";
-		menu->addChild(combLabel);
-
-		menu->addChild(createCheckMenuItem("Sub-mode A: Epicycle Depth", "",
-			[module]() { return module->figuresEngine.combineeVariant == figures::COMBINEE_DEPTH; },
-			[module]() { module->figuresEngine.combineeVariant = figures::COMBINEE_DEPTH; }
-		));
-		menu->addChild(createCheckMenuItem("Sub-mode B: Retrograde Cusp Direction", "",
-			[module]() { return module->figuresEngine.combineeVariant == figures::COMBINEE_DIRECTION; },
-			[module]() { module->figuresEngine.combineeVariant = figures::COMBINEE_DIRECTION; }
-		));
-		menu->addChild(createCheckMenuItem("Sub-mode C: Phase Shear", "",
-			[module]() { return module->figuresEngine.combineeVariant == figures::COMBINEE_PHASE_SHEAR; },
-			[module]() { module->figuresEngine.combineeVariant = figures::COMBINEE_PHASE_SHEAR; }
-		));
 		menu->addChild(new MenuSeparator);
 		menu->addChild(createMenuLabel("Skin"));
 
