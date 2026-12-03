@@ -631,7 +631,7 @@
     {
       "slug": "Panopticon",
       "name": "Panopticon",
-      "description": "Acoustic surround speaker field visualizer for Ableton Live Surround Panner with multi-speaker layout selection, gain halo, and dispersion calibration",
+      "description": "Acoustic surround speaker field visualizer for Ableton Live Surround Panner with 2-to-16 channel speaker arrangements, binaural stereo mode, gain halo, and dispersion calibration",
       "tags": [
         "Visual",
         "Utility"
@@ -878,7 +878,7 @@
     {
       "slug": "PanopticonXL",
       "name": "Panopticon XL",
-      "description": "8-channel equal-power acoustic surround spatializer and field visualizer with multi-speaker layouts, binaural stereo headphone mode, gain halo, and dispersion calibration",
+      "description": "16-channel equal-power acoustic surround spatializer and field visualizer with 2-to-16 channel speaker arrangements, binaural stereo headphone mode, gain halo, and dispersion calibration",
       "tags": [
         "Visual",
         "Utility",

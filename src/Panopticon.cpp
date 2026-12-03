@@ -36,6 +36,212 @@ inline NVGcolor hsvToNvgColor(float h, float s, float v, float a) {
 	}
 	return nvgRGBAf(r + m, g + m, b + m, a);
 }
+
+struct SpeakerCoord {
+	const char* label;
+	float x;
+	float y;
+};
+
+struct LayoutSpec {
+	int numSpeakers;
+	float scale;
+	bool isBinaural;
+	SpeakerCoord speakers[16];
+};
+
+static const LayoutSpec LAYOUT_SPECS[14] = {
+	// 0: Stereo (2-CH)
+	{
+		2, 4.0f, false,
+		{
+			{"Left", -1.000f, 0.000f},
+			{"Right", +1.000f, 0.000f}
+		}
+	},
+	// 1: Stereo Binaural (2-CH)
+	{
+		2, 4.0f, true,
+		{
+			{"Left Ear", -1.000f, 0.000f},
+			{"Right Ear", +1.000f, 0.000f}
+		}
+	},
+	// 2: 4-CH Room
+	{
+		4, 5.0f, false,
+		{
+			{"FL", -0.750f, +0.750f},
+			{"FR", +0.750f, +0.750f},
+			{"RL", -0.750f, -0.750f},
+			{"RR", +0.750f, -0.750f}
+		}
+	},
+	// 3: 4-CH Circle
+	{
+		4, 5.0f, false,
+		{
+			{"FL", -0.750f, +0.750f},
+			{"FR", +0.750f, +0.750f},
+			{"RR", +0.750f, -0.750f},
+			{"RL", -0.750f, -0.750f}
+		}
+	},
+	// 4: 4-CH Center
+	{
+		4, 5.0f, false,
+		{
+			{"Front", 0.000f, +1.000f},
+			{"Right", +1.000f, 0.000f},
+			{"Back", 0.000f, -1.000f},
+			{"Left", -1.000f, 0.000f}
+		}
+	},
+	// 5: 6-CH Room
+	{
+		6, 7.0f, false,
+		{
+			{"FL", -0.750f, +0.820f},
+			{"FR", +0.750f, +0.820f},
+			{"SL", -0.880f, 0.000f},
+			{"SR", +0.880f, 0.000f},
+			{"RL", -0.750f, -0.820f},
+			{"RR", +0.750f, -0.820f}
+		}
+	},
+	// 6: 6-CH Circle
+	{
+		6, 7.0f, false,
+		{
+			{"FL", -0.750f, +0.820f},
+			{"FR", +0.750f, +0.820f},
+			{"SR", +0.880f, 0.000f},
+			{"RR", +0.750f, -0.820f},
+			{"RL", -0.750f, -0.820f},
+			{"SL", -0.880f, 0.000f}
+		}
+	},
+	// 7: 6-CH Center
+	{
+		6, 7.0f, false,
+		{
+			{"Front", 0.000f, +1.000f},
+			{"FR", +0.866f, +0.500f},
+			{"RR", +0.866f, -0.500f},
+			{"Back", 0.000f, -1.000f},
+			{"RL", -0.866f, -0.500f},
+			{"FL", -0.866f, +0.500f}
+		}
+	},
+	// 8: 8-CH Room
+	{
+		8, 8.0f, false,
+		{
+			{"FL", -0.450f, +0.880f},
+			{"FR", +0.450f, +0.880f},
+			{"Side-UL", -0.880f, +0.380f},
+			{"Side-UR", +0.880f, +0.380f},
+			{"Side-DL", -0.880f, -0.380f},
+			{"Side-DR", +0.880f, -0.380f},
+			{"RL", -0.450f, -0.880f},
+			{"RR", +0.450f, -0.880f}
+		}
+	},
+	// 9: 8-CH Circle
+	{
+		8, 8.0f, false,
+		{
+			{"FL", -0.450f, +0.880f},
+			{"FR", +0.450f, +0.880f},
+			{"Side-UR", +0.880f, +0.380f},
+			{"Side-DR", +0.880f, -0.380f},
+			{"RR", +0.450f, -0.880f},
+			{"RL", -0.450f, -0.880f},
+			{"Side-DL", -0.880f, -0.380f},
+			{"Side-UL", -0.880f, +0.380f}
+		}
+	},
+	// 10: 8-CH Center
+	{
+		8, 8.0f, false,
+		{
+			{"Front", 0.000f, +1.000f},
+			{"FR", +0.707f, +0.707f},
+			{"Right", +1.000f, 0.000f},
+			{"RR", +0.707f, -0.707f},
+			{"Back", 0.000f, -1.000f},
+			{"RL", -0.707f, -0.707f},
+			{"Left", -1.000f, 0.000f},
+			{"FL", -0.707f, +0.707f}
+		}
+	},
+	// 11: 16-CH Room (8 symmetric L/R pairs Front-to-Rear at +/-11.25, 33.75, 56.25, 78.75, 101.25, 123.75, 146.25, 168.75 deg)
+	{
+		16, 14.0f, false,
+		{
+			{"FL1", -0.1951f, +0.9808f},
+			{"FR1", +0.1951f, +0.9808f},
+			{"FL2", -0.5556f, +0.8315f},
+			{"FR2", +0.5556f, +0.8315f},
+			{"SL1", -0.8315f, +0.5556f},
+			{"SR1", +0.8315f, +0.5556f},
+			{"SL2", -0.9808f, +0.1951f},
+			{"SR2", +0.9808f, +0.1951f},
+			{"SL3", -0.9808f, -0.1951f},
+			{"SR3", +0.9808f, -0.1951f},
+			{"SL4", -0.8315f, -0.5556f},
+			{"SR4", +0.8315f, -0.5556f},
+			{"RL2", -0.5556f, -0.8315f},
+			{"RR2", +0.5556f, -0.8315f},
+			{"RL1", -0.1951f, -0.9808f},
+			{"RR1", +0.1951f, -0.9808f}
+		}
+	},
+	// 12: 16-CH Circle (Clockwise from Front-Left -11.25 deg)
+	{
+		16, 14.0f, false,
+		{
+			{"1", -0.1951f, +0.9808f},
+			{"2", +0.1951f, +0.9808f},
+			{"3", +0.5556f, +0.8315f},
+			{"4", +0.8315f, +0.5556f},
+			{"5", +0.9808f, +0.1951f},
+			{"6", +0.9808f, -0.1951f},
+			{"7", +0.8315f, -0.5556f},
+			{"8", +0.5556f, -0.8315f},
+			{"9", +0.1951f, -0.9808f},
+			{"10", -0.1951f, -0.9808f},
+			{"11", -0.5556f, -0.8315f},
+			{"12", -0.8315f, -0.5556f},
+			{"13", -0.9808f, -0.1951f},
+			{"14", -0.9808f, +0.1951f},
+			{"15", -0.8315f, +0.5556f},
+			{"16", -0.5556f, +0.8315f}
+		}
+	},
+	// 13: 16-CH Center (Regular 16-gon starting at Front (0, +1) clockwise every 22.5 deg)
+	{
+		16, 14.0f, false,
+		{
+			{"Front",  0.0000f, +1.0000f},
+			{"2",     +0.3827f, +0.9239f},
+			{"3",     +0.7071f, +0.7071f},
+			{"4",     +0.9239f, +0.3827f},
+			{"Right", +1.0000f,  0.0000f},
+			{"6",     +0.9239f, -0.3827f},
+			{"7",     +0.7071f, -0.7071f},
+			{"8",     +0.3827f, -0.9239f},
+			{"Back",   0.0000f, -1.0000f},
+			{"10",    -0.3827f, -0.9239f},
+			{"11",    -0.7071f, -0.7071f},
+			{"12",    -0.9239f, -0.3827f},
+			{"Left",  -1.0000f,  0.0000f},
+			{"14",    -0.9239f, +0.3827f},
+			{"15",    -0.7071f, +0.7071f},
+			{"16",    -0.3827f, +0.9239f}
+		}
+	}
+};
 } // namespace
 
 struct Panopticon : Module {
@@ -73,16 +279,20 @@ struct Panopticon : Module {
 
 	enum SpeakerLayoutId {
 		LAYOUT_2CH = 0,
-		LAYOUT_4CH_ROOM = 1,
-		LAYOUT_4CH_CIRCLE = 2,
-		LAYOUT_4CH_CENTER = 3,
-		LAYOUT_6CH_ROOM = 4,
-		LAYOUT_6CH_CIRCLE = 5,
-		LAYOUT_6CH_CENTER = 6,
-		LAYOUT_8CH_ROOM = 7,
-		LAYOUT_8CH_CIRCLE = 8,
-		LAYOUT_8CH_CENTER = 9,
-		LAYOUTS_COUNT = 10
+		LAYOUT_2CH_BINAURAL = 1,
+		LAYOUT_4CH_ROOM = 2,
+		LAYOUT_4CH_CIRCLE = 3,
+		LAYOUT_4CH_CENTER = 4,
+		LAYOUT_6CH_ROOM = 5,
+		LAYOUT_6CH_CIRCLE = 6,
+		LAYOUT_6CH_CENTER = 7,
+		LAYOUT_8CH_ROOM = 8,
+		LAYOUT_8CH_CIRCLE = 9,
+		LAYOUT_8CH_CENTER = 10,
+		LAYOUT_16CH_ROOM = 11,
+		LAYOUT_16CH_CIRCLE = 12,
+		LAYOUT_16CH_CENTER = 13,
+		LAYOUTS_COUNT = 14
 	};
 
 	enum SkinTheme {
@@ -91,32 +301,27 @@ struct Panopticon : Module {
 		THEME_DARK = 2
 	};
 
-	struct SpeakerDef {
-		std::string label;
-		float x = 0.0f;
-		float y = 0.0f;
-		float gain = 0.0f;
-		float dB = -60.0f;
-
-		SpeakerDef() = default;
-		SpeakerDef(const std::string& l, float xVal, float yVal, float g = 0.0f, float d = -60.0f)
-			: label(l), x(xVal), y(yVal), gain(g), dB(d) {}
-	};
-
 	SkinTheme skinTheme = THEME_MEDIUM;
 	float puckHue = 210.0f;  // Location Hue default 210°
 	float trailHue = 40.0f;  // Trail Hue default 40°
 	float glowHue = 270.0f;  // Glow Hue default 270°
 
-	// Thread-safe buffered visual state for the UI widget
+	// Thread-safe buffered visual state for the UI widget (zero dynamic allocation)
 	struct VisualState {
+		struct SpeakerVis {
+			float x = 0.0f;
+			float y = 0.0f;
+			float gain = 0.0f;
+			float dB = -60.0f;
+		};
 		float rotX = 0.0f;
 		float rotY = 0.0f;
 		float focus = 50.0f;
 		float center = 50.0f;
-		int layoutIndex = 1; // 4-CH Room default
+		int layoutIndex = 2; // 4-CH Room default
 		int numSpeakers = 4;
-		SpeakerDef speakers[8];
+		bool isBinaural = false;
+		SpeakerVis speakers[16];
 	};
 
 	VisualState visualState;
@@ -129,9 +334,10 @@ struct Panopticon : Module {
 	Panopticon() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		// Layout selector knob: 10 discrete positions [0 to 9]
-		configSwitch(LAYOUT_PARAM, 0.0f, 9.0f, 1.0f, "Arrangement", {
+		// Layout selector knob: 14 discrete positions [0 to 13], default 2 ("4-CH Room")
+		configSwitch(LAYOUT_PARAM, 0.0f, 13.0f, 2.0f, "Arrangement", {
 			"Stereo (2-CH)",
+			"Stereo Binaural (2-CH)",
 			"4-CH Room",
 			"4-CH Circle",
 			"4-CH Center",
@@ -140,7 +346,10 @@ struct Panopticon : Module {
 			"6-CH Center",
 			"8-CH Room",
 			"8-CH Circle",
-			"8-CH Center"
+			"8-CH Center",
+			"16-CH Room",
+			"16-CH Circle",
+			"16-CH Center"
 		});
 
 		// Visual customization parameters
@@ -158,90 +367,6 @@ struct Panopticon : Module {
 		configInput(FOCUS_INPUT, "Focus");
 		configInput(CENTER_INPUT, "Center");
 		configInput(SMOOTH_INPUT, "Smooth");
-	}
-
-	void getSpeakerPositions(int layout, std::vector<SpeakerDef>& out) {
-		out.clear();
-		switch (layout) {
-			case LAYOUT_2CH:
-				out.push_back({"Left", -1.000f, 0.000f, 0.f, -60.f});
-				out.push_back({"Right", +1.000f, 0.000f, 0.f, -60.f});
-				break;
-			case LAYOUT_4CH_ROOM:
-				out.push_back({"FL", -0.750f, +0.750f, 0.f, -60.f});
-				out.push_back({"FR", +0.750f, +0.750f, 0.f, -60.f});
-				out.push_back({"RL", -0.750f, -0.750f, 0.f, -60.f});
-				out.push_back({"RR", +0.750f, -0.750f, 0.f, -60.f});
-				break;
-			case LAYOUT_4CH_CIRCLE:
-				out.push_back({"FL", -0.750f, +0.750f, 0.f, -60.f});
-				out.push_back({"FR", +0.750f, +0.750f, 0.f, -60.f});
-				out.push_back({"RR", +0.750f, -0.750f, 0.f, -60.f});
-				out.push_back({"RL", -0.750f, -0.750f, 0.f, -60.f});
-				break;
-			case LAYOUT_4CH_CENTER:
-				out.push_back({"Front", 0.000f, +1.000f, 0.f, -60.f});
-				out.push_back({"Right", +1.000f, 0.000f, 0.f, -60.f});
-				out.push_back({"Back", 0.000f, -1.000f, 0.f, -60.f});
-				out.push_back({"Left", -1.000f, 0.000f, 0.f, -60.f});
-				break;
-			case LAYOUT_6CH_ROOM:
-				out.push_back({"FL", -0.750f, +0.820f, 0.f, -60.f});
-				out.push_back({"FR", +0.750f, +0.820f, 0.f, -60.f});
-				out.push_back({"SL", -0.880f, 0.000f, 0.f, -60.f});
-				out.push_back({"SR", +0.880f, 0.000f, 0.f, -60.f});
-				out.push_back({"RL", -0.750f, -0.820f, 0.f, -60.f});
-				out.push_back({"RR", +0.750f, -0.820f, 0.f, -60.f});
-				break;
-			case LAYOUT_6CH_CIRCLE:
-				out.push_back({"FL", -0.750f, +0.820f, 0.f, -60.f});
-				out.push_back({"FR", +0.750f, +0.820f, 0.f, -60.f});
-				out.push_back({"SR", +0.880f, 0.000f, 0.f, -60.f});
-				out.push_back({"RR", +0.750f, -0.820f, 0.f, -60.f});
-				out.push_back({"RL", -0.750f, -0.820f, 0.f, -60.f});
-				out.push_back({"SL", -0.880f, 0.000f, 0.f, -60.f});
-				break;
-			case LAYOUT_6CH_CENTER:
-				// Angles: 90°, 30°, 330°, 270°, 210°, 150°
-				out.push_back({"Front", 0.000f, +1.000f, 0.f, -60.f});
-				out.push_back({"FR", +0.866f, +0.500f, 0.f, -60.f});
-				out.push_back({"RR", +0.866f, -0.500f, 0.f, -60.f});
-				out.push_back({"Back", 0.000f, -1.000f, 0.f, -60.f});
-				out.push_back({"RL", -0.866f, -0.500f, 0.f, -60.f});
-				out.push_back({"FL", -0.866f, +0.500f, 0.f, -60.f});
-				break;
-			case LAYOUT_8CH_ROOM:
-				out.push_back({"FL", -0.450f, +0.880f, 0.f, -60.f});
-				out.push_back({"FR", +0.450f, +0.880f, 0.f, -60.f});
-				out.push_back({"Side-UL", -0.880f, +0.380f, 0.f, -60.f});
-				out.push_back({"Side-UR", +0.880f, +0.380f, 0.f, -60.f});
-				out.push_back({"Side-DL", -0.880f, -0.380f, 0.f, -60.f});
-				out.push_back({"Side-DR", +0.880f, -0.380f, 0.f, -60.f});
-				out.push_back({"RL", -0.450f, -0.880f, 0.f, -60.f});
-				out.push_back({"RR", +0.450f, -0.880f, 0.f, -60.f});
-				break;
-			case LAYOUT_8CH_CIRCLE:
-				out.push_back({"FL", -0.450f, +0.880f, 0.f, -60.f});
-				out.push_back({"FR", +0.450f, +0.880f, 0.f, -60.f});
-				out.push_back({"Side-UR", +0.880f, +0.380f, 0.f, -60.f});
-				out.push_back({"Side-DR", +0.880f, -0.380f, 0.f, -60.f});
-				out.push_back({"RR", +0.450f, -0.880f, 0.f, -60.f});
-				out.push_back({"RL", -0.450f, -0.880f, 0.f, -60.f});
-				out.push_back({"Side-DL", -0.880f, -0.380f, 0.f, -60.f});
-				out.push_back({"Side-UL", -0.880f, +0.380f, 0.f, -60.f});
-				break;
-			case LAYOUT_8CH_CENTER:
-				// Angles: 90°, 45°, 0°, 315°, 270°, 225°, 180°, 135°
-				out.push_back({"Front", 0.000f, +1.000f, 0.f, -60.f});
-				out.push_back({"FR", +0.707f, +0.707f, 0.f, -60.f});
-				out.push_back({"Right", +1.000f, 0.000f, 0.f, -60.f});
-				out.push_back({"RR", +0.707f, -0.707f, 0.f, -60.f});
-				out.push_back({"Back", 0.000f, -1.000f, 0.f, -60.f});
-				out.push_back({"RL", -0.707f, -0.707f, 0.f, -60.f});
-				out.push_back({"Left", -1.000f, 0.000f, 0.f, -60.f});
-				out.push_back({"FL", -0.707f, +0.707f, 0.f, -60.f});
-				break;
-		}
 	}
 
 	void process(const ProcessArgs& args) override {
@@ -301,12 +426,11 @@ struct Panopticon : Module {
 			}
 		}
 
-		int layout = (int)clampf(std::round(params[LAYOUT_PARAM].getValue()), 0.0f, 9.0f);
-
-		// Preset geometry scaling from Ableton Surround Panner presets:
-		// 2-CH: 4.0 | 4-Room, 4-Circle, 4-Center: 5.0 | 6-Room, 6-Circle, 6-Center: 7.0 | 8-Room, 8-Circle, 8-Center: 8.0
-		const float layoutScales[10] = { 4.0f, 5.0f, 5.0f, 5.0f, 7.0f, 7.0f, 7.0f, 8.0f, 8.0f, 8.0f };
-		float scale = layoutScales[layout];
+		int layout = (int)clampf(std::round(params[LAYOUT_PARAM].getValue()), 0.0f, (float)(LAYOUTS_COUNT - 1));
+		const LayoutSpec& spec = LAYOUT_SPECS[layout];
+		int nSpeakers = spec.numSpeakers;
+		float scale = spec.scale;
+		bool isBinaural = spec.isBinaural;
 
 		// Focus & Center source-verified Gen~ formulas:
 		// focus is mapped from [0..100] via [scale 0. 1. 1. 4.] -> focus_gen in [1.0 .. 4.0]
@@ -324,15 +448,11 @@ struct Panopticon : Module {
 
 		float size = focusx * scale;
 
-		std::vector<SpeakerDef> spkList;
-		getSpeakerPositions(layout, spkList);
-		int nSpeakers = (int)spkList.size();
-
 		float sumSq = 0.0f;
-		float weights[8];
+		float weights[16] = {};
 		for (int i = 0; i < nSpeakers; i++) {
-			float sx = spkList[i].x;
-			float sy = spkList[i].y;
+			float sx = spec.speakers[i].x;
+			float sy = spec.speakers[i].y;
 			float dist = std::sqrt((smoothedRotX - sx) * (smoothedRotX - sx) + (smoothedRotY - sy) * (smoothedRotY - sy));
 			float term = dist * size;
 			// Gen~ exact formula: level = dbtoa(-pow(distance * size, focus));
@@ -352,16 +472,24 @@ struct Panopticon : Module {
 		visualState.center = center;
 		visualState.layoutIndex = layout;
 		visualState.numSpeakers = nSpeakers;
+		visualState.isBinaural = isBinaural;
 
 		for (int i = 0; i < nSpeakers; i++) {
 			float gain = weights[i] / normFactor;
 			float db = (gain > 0.001f) ? (20.0f * std::log10(gain)) : -60.0f;
 			if (db < -60.0f) db = -60.0f;
-			visualState.speakers[i].label = spkList[i].label;
-			visualState.speakers[i].x = spkList[i].x;
-			visualState.speakers[i].y = spkList[i].y;
+			visualState.speakers[i].x = spec.speakers[i].x;
+			visualState.speakers[i].y = spec.speakers[i].y;
 			visualState.speakers[i].gain = gain;
 			visualState.speakers[i].dB = db;
+		}
+
+		if (isBinaural) {
+			// Match PanopticonXL equal-power binaural ear ILD balance
+			float pan = clampf(0.5f * (1.0f + smoothedRotX), 0.0f, 1.0f);
+			float angle = (0.18f + 0.64f * pan) * (float)(M_PI * 0.5);
+			visualState.speakers[0].gain = std::cos(angle);
+			visualState.speakers[1].gain = std::sin(angle);
 		}
 	}
 
@@ -483,6 +611,16 @@ struct PanopticonDisplayWidget : TransparentWidget {
 			puckHue = module->puckHue;
 			trailHue = module->trailHue;
 			glowHue = module->glowHue;
+		} else {
+			// Browser preview default state (4-CH Room)
+			state.layoutIndex = Panopticon::LAYOUT_4CH_ROOM;
+			state.numSpeakers = 4;
+			state.isBinaural = false;
+			for (int i = 0; i < 4; i++) {
+				state.speakers[i].x = LAYOUT_SPECS[Panopticon::LAYOUT_4CH_ROOM].speakers[i].x;
+				state.speakers[i].y = LAYOUT_SPECS[Panopticon::LAYOUT_4CH_ROOM].speakers[i].y;
+				state.speakers[i].gain = 0.5f;
+			}
 		}
 
 		float w = box.size.x;
@@ -539,6 +677,45 @@ struct PanopticonDisplayWidget : TransparentWidget {
 			nvgMoveTo(args.vg, centerX_px, centerY_px - 7.0f);
 			nvgLineTo(args.vg, centerX_px, centerY_px + 7.0f);
 			nvgStrokeColor(args.vg, nvgRGBAf(0.53f, 0.53f, 0.60f, clampf(0.66f * fieldAlphaScale, 0.f, 1.f)));
+			nvgStrokeWidth(args.vg, 1.2f);
+			nvgStroke(args.vg);
+		}
+
+		// Subtle top-down listener head silhouette in center when Stereo Binaural mode is active
+		if (state.isBinaural && spkOpacity > 0.005f) {
+			float headR = 12.0f;
+			float alphaHead = 0.65f * spkOpacity;
+			NVGcolor headStroke = nvgRGBAf(0.65f, 0.68f, 0.74f, alphaHead);
+			NVGcolor headFill = nvgRGBAf(0.18f, 0.19f, 0.22f, 0.45f * spkOpacity);
+
+			// Ear arcs (Left & Right)
+			nvgBeginPath(args.vg);
+			nvgEllipse(args.vg, centerX_px - headR - 1.5f, centerY_px, 2.5f, 4.5f);
+			nvgEllipse(args.vg, centerX_px + headR + 1.5f, centerY_px, 2.5f, 4.5f);
+			nvgFillColor(args.vg, headFill);
+			nvgFill(args.vg);
+			nvgStrokeColor(args.vg, headStroke);
+			nvgStrokeWidth(args.vg, 1.1f);
+			nvgStroke(args.vg);
+
+			// Nose indicator pointing up/front
+			nvgBeginPath(args.vg);
+			nvgMoveTo(args.vg, centerX_px - 3.2f, centerY_px - headR + 1.0f);
+			nvgLineTo(args.vg, centerX_px, centerY_px - headR - 4.5f);
+			nvgLineTo(args.vg, centerX_px + 3.2f, centerY_px - headR + 1.0f);
+			nvgClosePath(args.vg);
+			nvgFillColor(args.vg, headFill);
+			nvgFill(args.vg);
+			nvgStrokeColor(args.vg, headStroke);
+			nvgStrokeWidth(args.vg, 1.1f);
+			nvgStroke(args.vg);
+
+			// Head circle
+			nvgBeginPath(args.vg);
+			nvgCircle(args.vg, centerX_px, centerY_px, headR);
+			nvgFillColor(args.vg, headFill);
+			nvgFill(args.vg);
+			nvgStrokeColor(args.vg, headStroke);
 			nvgStrokeWidth(args.vg, 1.2f);
 			nvgStroke(args.vg);
 		}
@@ -670,10 +847,10 @@ struct PanopticonDisplayWidget : TransparentWidget {
 				}
 				nvgFill(args.vg);
 
-				// Speaker badge number (1, 2, 3...)
+				// Speaker badge number (1, 2, ... 16)
 				char numBuf[8];
 				std::snprintf(numBuf, sizeof(numBuf), "%d", i + 1);
-				nvgFontSize(args.vg, 10.0f);
+				nvgFontSize(args.vg, (i + 1 >= 10) ? 8.5f : 10.0f);
 				nvgTextAlign(args.vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
 				nvgFillColor(args.vg, (gain > 0.35f) ? nvgRGBAf(0.06f, 0.12f, 0.06f, spkOpacity) : nvgRGBAf(1.f, 1.f, 1.f, 0.93f * spkOpacity));
 				nvgText(args.vg, spkScreenX, spkScreenY, numBuf, nullptr);
@@ -870,7 +1047,7 @@ struct PanopticonWidget : ModuleWidget {
 			}
 		}));
 
-		garmire::addModuleVersionMenuItem(menu, "1.01");
+		garmire::addModuleVersionMenuItem(menu, "1.10");
 	}
 };
 

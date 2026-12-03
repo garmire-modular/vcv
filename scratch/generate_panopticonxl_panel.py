@@ -115,8 +115,8 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, screen_bg, f
     d_din_cond_bold = fonts['d_din_cond_bold']
     d_din_cond = fonts['d_din_cond']
 
-    # Panel dimensions: 26 HP (132.08 mm x 128.50 mm)
-    panel_w = 132.08
+    # Panel dimensions: 28 HP (142.24 mm x 128.50 mm)
+    panel_w = 142.24
     panel_h = 128.50
 
     badge_svg = get_palette_badge_svg("PanopticonXL")
@@ -126,21 +126,23 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, screen_bg, f
     disp_y = 15.50
     disp_size = 92.00
 
-    # Controls Column: X = 110.00 mm (centered between canvas edge 99.00 mm and output jack left edge 120.93 mm)
-    ctrl_x = 110.00
+    # Controls Column: X = 109.50 mm (centered between canvas edge 99.00 mm and output strip 1 left edge 120.09 mm)
+    ctrl_x = 109.50
 
     # 7 Bottom Input Jacks beneath display canvas: 13.00 mm pitch, centered at X = 53.00 mm, Y = 117.00 mm
     jack_x = [14.00, 27.00, 40.00, 53.00, 66.00, 79.00, 92.00]
     jack_y = 117.00
 
-    # 8 Right Output Jacks column at X = 125.08 mm (132.08 - 7.00 mm), 13.00 mm pitch anchored at Y = 117.00 mm
-    out_x = 125.08
+    # Two Output Jack Strips of 8 (16 Outputs total):
+    # Strip 1 (1-8) at X = 124.24 mm, Strip 2 (9-16) at X = 135.24 mm (142.24 - 7.00 mm), 13.00 mm pitch anchored at Y = 117.00 mm
+    out_x1 = 124.24
+    out_x2 = 135.24
     out_y = [26.00, 39.00, 52.00, 65.00, 78.00, 91.00, 104.00, 117.00]
 
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
-        f'  <!-- Panel Background: 26 HP ({theme_name} Theme) -->',
+        f'  <!-- Panel Background: 28 HP ({theme_name} Theme) -->',
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.2f}" fill="{bg_color}"/>',
         badge_svg,
         '',
@@ -149,7 +151,7 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, screen_bg, f
         ''
     ]
 
-    # Module title "PANOPTICON XL" in D-DIN Bold, 16pt (scale 0.005644), baseline 8mm, centered
+    # Module title "PANOPTICON XL" in D-DIN Bold, 16pt (scale 0.005644), baseline 8mm, centered (X = 71.120 mm)
     title_scale = 16.0 * 25.4 / 72.0 / 1000.0
     svg_parts.append(render_text(d_din_bold, "PANOPTICON XL", panel_w / 2.0, 8.000, title_scale, title_color, "PANOPTICON XL", align="center"))
 
@@ -177,11 +179,14 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, screen_bg, f
     for i, lbl in enumerate(jack_labels):
         svg_parts.append(render_text(d_din_cond, lbl, jack_x[i], jack_y - 5.00, jack_label_scale, label_color, f"Input: {lbl}"))
 
-    # Right Output Column Header & Channel Labels 1-8
-    svg_parts.append(render_text(d_din_cond_bold, "OUT", out_x, 15.500, knob_label_scale, label_color, "Header: OUT"))
+    # Right Output Columns Header ("OUT" centered across both columns at X = 129.740 mm) & Channel Labels 1-16
+    out_header_x = (out_x1 + out_x2) / 2.0
+    svg_parts.append(render_text(d_din_cond_bold, "OUT", out_header_x, 15.500, knob_label_scale, label_color, "Header: OUT"))
     for i in range(8):
-        lbl = str(i + 1)
-        svg_parts.append(render_text(d_din_cond, lbl, out_x, out_y[i] - 5.00, jack_label_scale, label_color, f"Output: {lbl}"))
+        lbl1 = str(i + 1)
+        svg_parts.append(render_text(d_din_cond, lbl1, out_x1, out_y[i] - 5.00, jack_label_scale, label_color, f"Output: {lbl1}"))
+        lbl2 = str(i + 9)
+        svg_parts.append(render_text(d_din_cond, lbl2, out_x2, out_y[i] - 5.00, jack_label_scale, label_color, f"Output: {lbl2}"))
 
     svg_parts.append('</svg>')
     return "\n".join(svg_parts) + "\n"
@@ -235,10 +240,10 @@ def main():
             f.write(svg_content)
         print(f"Generated {skin['filename']} ({skin['name']} skin) successfully.")
 
-    panel_w = 132.08
+    panel_w = 142.24
     panel_h = 128.50
     png_h = 240
-    png_w = int(round(png_h * (panel_w / panel_h)))  # 247 px
+    png_w = int(round(png_h * (panel_w / panel_h)))  # 266 px
 
     os.makedirs('metamodule/assets', exist_ok=True)
     cairosvg.svg2png(url='res/PanopticonXL.svg', write_to='metamodule/assets/PanopticonXL.png', output_width=png_w, output_height=png_h)
@@ -259,13 +264,13 @@ def main():
     # Knobs (r = 4.82 mm)
     kr_x = 4.82 * sx
     kr_y = 4.82 * sy
-    ctrl_x = 110.00
+    ctrl_x = 109.50
     for i in range(7):
         cy = 19.00 + i * 16.00
         draw.ellipse([ctrl_x * sx - kr_x, cy * sy - kr_y, ctrl_x * sx + kr_x, cy * sy + kr_y],
                      outline=(255, 190, 0, 220), fill=(255, 190, 0, 45), width=3)
 
-    # Jacks (r = 4.15 mm)
+    # Bottom Jacks (r = 4.15 mm)
     jr_x = 4.15 * sx
     jr_y = 4.15 * sy
     for cx in [14.00, 27.00, 40.00, 53.00, 66.00, 79.00, 92.00]:
@@ -273,10 +278,11 @@ def main():
         draw.ellipse([cx * sx - jr_x, cy * sy - jr_y, cx * sx + jr_x, cy * sy + jr_y],
                      outline=(0, 229, 255, 220), fill=(0, 229, 255, 45), width=3)
 
-    out_x = 125.08
-    for cy in [26.00, 39.00, 52.00, 65.00, 78.00, 91.00, 104.00, 117.00]:
-        draw.ellipse([out_x * sx - jr_x, cy * sy - jr_y, out_x * sx + jr_x, cy * sy + jr_y],
-                     outline=(120, 255, 120, 220), fill=(120, 255, 120, 45), width=3)
+    # Output Strips 1-8 and 9-16 (r = 4.15 mm)
+    for out_x in [124.24, 135.24]:
+        for cy in [26.00, 39.00, 52.00, 65.00, 78.00, 91.00, 104.00, 117.00]:
+            draw.ellipse([out_x * sx - jr_x, cy * sy - jr_y, out_x * sx + jr_x, cy * sy + jr_y],
+                         outline=(120, 255, 120, 220), fill=(120, 255, 120, 45), width=3)
 
     combined = Image.alpha_composite(im, overlay).convert("RGB")
     combined.save(verify_png)

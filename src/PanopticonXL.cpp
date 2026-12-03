@@ -48,17 +48,16 @@ struct LayoutSpec {
 	int numSpeakers;
 	float scale;
 	bool isBinaural;
-	SpeakerCoord speakers[8];
+	SpeakerCoord speakers[16];
 };
 
-static const LayoutSpec LAYOUT_SPECS[11] = {
+static const LayoutSpec LAYOUT_SPECS[14] = {
 	// 0: Stereo (2-CH)
 	{
 		2, 4.0f, false,
 		{
 			{"Left", -1.000f, 0.000f},
-			{"Right", +1.000f, 0.000f},
-			{"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}
+			{"Right", +1.000f, 0.000f}
 		}
 	},
 	// 1: Stereo Binaural (2-CH)
@@ -66,8 +65,7 @@ static const LayoutSpec LAYOUT_SPECS[11] = {
 		2, 4.0f, true,
 		{
 			{"Left Ear", -1.000f, 0.000f},
-			{"Right Ear", +1.000f, 0.000f},
-			{"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}
+			{"Right Ear", +1.000f, 0.000f}
 		}
 	},
 	// 2: 4-CH Room
@@ -77,8 +75,7 @@ static const LayoutSpec LAYOUT_SPECS[11] = {
 			{"FL", -0.750f, +0.750f},
 			{"FR", +0.750f, +0.750f},
 			{"RL", -0.750f, -0.750f},
-			{"RR", +0.750f, -0.750f},
-			{"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}
+			{"RR", +0.750f, -0.750f}
 		}
 	},
 	// 3: 4-CH Circle
@@ -88,8 +85,7 @@ static const LayoutSpec LAYOUT_SPECS[11] = {
 			{"FL", -0.750f, +0.750f},
 			{"FR", +0.750f, +0.750f},
 			{"RR", +0.750f, -0.750f},
-			{"RL", -0.750f, -0.750f},
-			{"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}
+			{"RL", -0.750f, -0.750f}
 		}
 	},
 	// 4: 4-CH Center
@@ -99,8 +95,7 @@ static const LayoutSpec LAYOUT_SPECS[11] = {
 			{"Front", 0.000f, +1.000f},
 			{"Right", +1.000f, 0.000f},
 			{"Back", 0.000f, -1.000f},
-			{"Left", -1.000f, 0.000f},
-			{"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}, {"", 0.f, 0.f}
+			{"Left", -1.000f, 0.000f}
 		}
 	},
 	// 5: 6-CH Room
@@ -112,8 +107,7 @@ static const LayoutSpec LAYOUT_SPECS[11] = {
 			{"SL", -0.880f, 0.000f},
 			{"SR", +0.880f, 0.000f},
 			{"RL", -0.750f, -0.820f},
-			{"RR", +0.750f, -0.820f},
-			{"", 0.f, 0.f}, {"", 0.f, 0.f}
+			{"RR", +0.750f, -0.820f}
 		}
 	},
 	// 6: 6-CH Circle
@@ -125,8 +119,7 @@ static const LayoutSpec LAYOUT_SPECS[11] = {
 			{"SR", +0.880f, 0.000f},
 			{"RR", +0.750f, -0.820f},
 			{"RL", -0.750f, -0.820f},
-			{"SL", -0.880f, 0.000f},
-			{"", 0.f, 0.f}, {"", 0.f, 0.f}
+			{"SL", -0.880f, 0.000f}
 		}
 	},
 	// 7: 6-CH Center
@@ -138,8 +131,7 @@ static const LayoutSpec LAYOUT_SPECS[11] = {
 			{"RR", +0.866f, -0.500f},
 			{"Back", 0.000f, -1.000f},
 			{"RL", -0.866f, -0.500f},
-			{"FL", -0.866f, +0.500f},
-			{"", 0.f, 0.f}, {"", 0.f, 0.f}
+			{"FL", -0.866f, +0.500f}
 		}
 	},
 	// 8: 8-CH Room
@@ -182,6 +174,72 @@ static const LayoutSpec LAYOUT_SPECS[11] = {
 			{"RL", -0.707f, -0.707f},
 			{"Left", -1.000f, 0.000f},
 			{"FL", -0.707f, +0.707f}
+		}
+	},
+	// 11: 16-CH Room (8 symmetric L/R pairs Front-to-Rear at +/-11.25, 33.75, 56.25, 78.75, 101.25, 123.75, 146.25, 168.75 deg)
+	{
+		16, 14.0f, false,
+		{
+			{"FL1", -0.1951f, +0.9808f},
+			{"FR1", +0.1951f, +0.9808f},
+			{"FL2", -0.5556f, +0.8315f},
+			{"FR2", +0.5556f, +0.8315f},
+			{"SL1", -0.8315f, +0.5556f},
+			{"SR1", +0.8315f, +0.5556f},
+			{"SL2", -0.9808f, +0.1951f},
+			{"SR2", +0.9808f, +0.1951f},
+			{"SL3", -0.9808f, -0.1951f},
+			{"SR3", +0.9808f, -0.1951f},
+			{"SL4", -0.8315f, -0.5556f},
+			{"SR4", +0.8315f, -0.5556f},
+			{"RL2", -0.5556f, -0.8315f},
+			{"RR2", +0.5556f, -0.8315f},
+			{"RL1", -0.1951f, -0.9808f},
+			{"RR1", +0.1951f, -0.9808f}
+		}
+	},
+	// 12: 16-CH Circle (Clockwise from Front-Left -11.25 deg)
+	{
+		16, 14.0f, false,
+		{
+			{"1", -0.1951f, +0.9808f},
+			{"2", +0.1951f, +0.9808f},
+			{"3", +0.5556f, +0.8315f},
+			{"4", +0.8315f, +0.5556f},
+			{"5", +0.9808f, +0.1951f},
+			{"6", +0.9808f, -0.1951f},
+			{"7", +0.8315f, -0.5556f},
+			{"8", +0.5556f, -0.8315f},
+			{"9", +0.1951f, -0.9808f},
+			{"10", -0.1951f, -0.9808f},
+			{"11", -0.5556f, -0.8315f},
+			{"12", -0.8315f, -0.5556f},
+			{"13", -0.9808f, -0.1951f},
+			{"14", -0.9808f, +0.1951f},
+			{"15", -0.8315f, +0.5556f},
+			{"16", -0.5556f, +0.8315f}
+		}
+	},
+	// 13: 16-CH Center (Regular 16-gon starting at Front (0, +1) clockwise every 22.5 deg)
+	{
+		16, 14.0f, false,
+		{
+			{"Front",  0.0000f, +1.0000f},
+			{"2",     +0.3827f, +0.9239f},
+			{"3",     +0.7071f, +0.7071f},
+			{"4",     +0.9239f, +0.3827f},
+			{"Right", +1.0000f,  0.0000f},
+			{"6",     +0.9239f, -0.3827f},
+			{"7",     +0.7071f, -0.7071f},
+			{"8",     +0.3827f, -0.9239f},
+			{"Back",   0.0000f, -1.0000f},
+			{"10",    -0.3827f, -0.9239f},
+			{"11",    -0.7071f, -0.7071f},
+			{"12",    -0.9239f, -0.3827f},
+			{"Left",  -1.0000f,  0.0000f},
+			{"14",    -0.9239f, +0.3827f},
+			{"15",    -0.7071f, +0.7071f},
+			{"16",    -0.3827f, +0.9239f}
 		}
 	}
 };
@@ -399,6 +457,14 @@ struct PanopticonXL : Module {
 		AUDIO_OUTPUT_6,
 		AUDIO_OUTPUT_7,
 		AUDIO_OUTPUT_8,
+		AUDIO_OUTPUT_9,
+		AUDIO_OUTPUT_10,
+		AUDIO_OUTPUT_11,
+		AUDIO_OUTPUT_12,
+		AUDIO_OUTPUT_13,
+		AUDIO_OUTPUT_14,
+		AUDIO_OUTPUT_15,
+		AUDIO_OUTPUT_16,
 		OUTPUTS_LEN
 	};
 
@@ -418,7 +484,10 @@ struct PanopticonXL : Module {
 		LAYOUT_8CH_ROOM = 8,
 		LAYOUT_8CH_CIRCLE = 9,
 		LAYOUT_8CH_CENTER = 10,
-		LAYOUTS_COUNT = 11
+		LAYOUT_16CH_ROOM = 11,
+		LAYOUT_16CH_CIRCLE = 12,
+		LAYOUT_16CH_CENTER = 13,
+		LAYOUTS_COUNT = 14
 	};
 
 	enum SkinTheme {
@@ -446,7 +515,7 @@ struct PanopticonXL : Module {
 		int layoutIndex = 2; // 4-CH Room default
 		int numSpeakers = 4;
 		bool isBinaural = false;
-		SpeakerVis speakers[8];
+		SpeakerVis speakers[16];
 	};
 
 	VisualState visualState;
@@ -457,15 +526,15 @@ struct PanopticonXL : Module {
 	bool smoothedInit = false;
 
 	// Per-channel smoothed equal-power spatialization gains & binaural crossfade
-	float smoothedGain[8] = {};
+	float smoothedGain[16] = {};
 	float binauralMix = 0.0f;
 	BinauralPanner binaural;
 
 	PanopticonXL() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		// Layout selector knob: 11 discrete positions [0 to 10], default 2 ("4-CH Room")
-		configSwitch(LAYOUT_PARAM, 0.0f, 10.0f, 2.0f, "Arrangement", {
+		// Layout selector knob: 14 discrete positions [0 to 13], default 2 ("4-CH Room")
+		configSwitch(LAYOUT_PARAM, 0.0f, 13.0f, 2.0f, "Arrangement", {
 			"Stereo (2-CH)",
 			"Stereo Binaural (2-CH)",
 			"4-CH Room",
@@ -476,7 +545,10 @@ struct PanopticonXL : Module {
 			"6-CH Center",
 			"8-CH Room",
 			"8-CH Circle",
-			"8-CH Center"
+			"8-CH Center",
+			"16-CH Room",
+			"16-CH Circle",
+			"16-CH Center"
 		});
 
 		// Visual customization parameters (sentence case)
@@ -496,7 +568,7 @@ struct PanopticonXL : Module {
 		configInput(CENTER_INPUT, "Center");
 		configInput(SMOOTH_INPUT, "Smooth");
 
-		// 8 Audio Outputs (strict sentence case, no redundant "output" word)
+		// 16 Audio Outputs (strict sentence case, no redundant "output" word)
 		configOutput(AUDIO_OUTPUT_1, "Channel 1");
 		configOutput(AUDIO_OUTPUT_2, "Channel 2");
 		configOutput(AUDIO_OUTPUT_3, "Channel 3");
@@ -505,6 +577,14 @@ struct PanopticonXL : Module {
 		configOutput(AUDIO_OUTPUT_6, "Channel 6");
 		configOutput(AUDIO_OUTPUT_7, "Channel 7");
 		configOutput(AUDIO_OUTPUT_8, "Channel 8");
+		configOutput(AUDIO_OUTPUT_9, "Channel 9");
+		configOutput(AUDIO_OUTPUT_10, "Channel 10");
+		configOutput(AUDIO_OUTPUT_11, "Channel 11");
+		configOutput(AUDIO_OUTPUT_12, "Channel 12");
+		configOutput(AUDIO_OUTPUT_13, "Channel 13");
+		configOutput(AUDIO_OUTPUT_14, "Channel 14");
+		configOutput(AUDIO_OUTPUT_15, "Channel 15");
+		configOutput(AUDIO_OUTPUT_16, "Channel 16");
 	}
 
 	void onReset() override {
@@ -576,7 +656,7 @@ struct PanopticonXL : Module {
 		float size = focusx * scale;
 
 		float sumSq = 0.0f;
-		float weights[8] = {};
+		float weights[16] = {};
 		for (int i = 0; i < nSpeakers; i++) {
 			float sx = spec.speakers[i].x;
 			float sy = spec.speakers[i].y;
@@ -599,7 +679,7 @@ struct PanopticonXL : Module {
 		visualState.numSpeakers = nSpeakers;
 		visualState.isBinaural = isBinaural;
 
-		float targetGain[8] = {};
+		float targetGain[16] = {};
 		for (int i = 0; i < nSpeakers; i++) {
 			float gain = weights[i] / normFactor;
 			targetGain[i] = gain;
@@ -611,9 +691,9 @@ struct PanopticonXL : Module {
 			visualState.speakers[i].dB = db;
 		}
 
-		// Apply 1.5 ms de-click gain smoothing to all 8 channels
+		// Apply 1.5 ms de-click gain smoothing to all 16 channels
 		float gainAlpha = clampf(args.sampleTime / 0.0015f, 0.0f, 1.0f);
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < 16; i++) {
 			smoothedGain[i] += (targetGain[i] - smoothedGain[i]) * gainAlpha;
 		}
 
@@ -641,7 +721,7 @@ struct PanopticonXL : Module {
 		outputs[AUDIO_OUTPUT_1].setVoltage(eqOut0 * (1.0f - binauralMix) + binL * binauralMix);
 		outputs[AUDIO_OUTPUT_2].setVoltage(eqOut1 * (1.0f - binauralMix) + binR * binauralMix);
 
-		for (int i = 2; i < 8; i++) {
+		for (int i = 2; i < 16; i++) {
 			outputs[AUDIO_OUTPUT_1 + i].setVoltage(audioIn * smoothedGain[i]);
 		}
 	}
@@ -961,7 +1041,7 @@ struct PanopticonXLDisplayWidget : TransparentWidget {
 
 				char numBuf[8];
 				std::snprintf(numBuf, sizeof(numBuf), "%d", i + 1);
-				nvgFontSize(args.vg, 10.0f);
+				nvgFontSize(args.vg, (i + 1 >= 10) ? 8.5f : 10.0f);
 				nvgTextAlign(args.vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
 				nvgFillColor(args.vg, (gain > 0.35f) ? nvgRGBAf(0.06f, 0.12f, 0.06f, spkOpacity) : nvgRGBAf(1.f, 1.f, 1.f, 0.93f * spkOpacity));
 				nvgText(args.vg, spkScreenX, spkScreenY, numBuf, nullptr);
@@ -1034,8 +1114,8 @@ struct PanopticonXLWidget : ModuleWidget {
 		displayWidget->box.size = mm2px(Vec(92.00f, 92.00f));
 		addChild(displayWidget);
 
-		// 7 Full-Size Knobs in vertical column at X = 110.00 mm
-		const float ctrl_x = 110.00f;
+		// 7 Full-Size Knobs in vertical column at X = 109.50 mm
+		const float ctrl_x = 109.50f;
 		const float knob_y[7] = { 19.00f, 35.00f, 51.00f, 67.00f, 83.00f, 99.00f, 115.00f };
 
 		addParam(createParamCentered<PanopticonXLCustomLayoutKnob>(mm2px(Vec(ctrl_x, knob_y[0])), module, PanopticonXL::LAYOUT_PARAM));
@@ -1056,11 +1136,13 @@ struct PanopticonXLWidget : ModuleWidget {
 		addInput(createInputCentered<PanopticonXLPort>(mm2px(Vec(jack_x[5], 117.00f)), module, PanopticonXL::CENTER_INPUT));
 		addInput(createInputCentered<PanopticonXLPort>(mm2px(Vec(jack_x[6], 117.00f)), module, PanopticonXL::SMOOTH_INPUT));
 
-		// 8 Audio Output Jacks on far right at X = 125.08 mm
-		const float out_x = 125.08f;
+		// 16 Audio Output Jacks in two 8-jack vertical columns on right: X = 124.24 mm (1-8) and 135.24 mm (9-16)
+		const float out_x1 = 124.24f;
+		const float out_x2 = 135.24f;
 		const float out_y[8] = { 26.00f, 39.00f, 52.00f, 65.00f, 78.00f, 91.00f, 104.00f, 117.00f };
 		for (int i = 0; i < 8; i++) {
-			addOutput(createOutputCentered<PanopticonXLPort>(mm2px(Vec(out_x, out_y[i])), module, PanopticonXL::AUDIO_OUTPUT_1 + i));
+			addOutput(createOutputCentered<PanopticonXLPort>(mm2px(Vec(out_x1, out_y[i])), module, PanopticonXL::AUDIO_OUTPUT_1 + i));
+			addOutput(createOutputCentered<PanopticonXLPort>(mm2px(Vec(out_x2, out_y[i])), module, PanopticonXL::AUDIO_OUTPUT_9 + i));
 		}
 	}
 
@@ -1148,7 +1230,7 @@ struct PanopticonXLWidget : ModuleWidget {
 			}
 		}));
 
-		garmire::addModuleVersionMenuItem(menu, "1.00");
+		garmire::addModuleVersionMenuItem(menu, "1.10");
 	}
 };
 
