@@ -205,38 +205,38 @@ struct VortexWidget : ModuleWidget {
 
 		// Main Controls
 		// Row 1: X DEPTH (7.62 mm) & Y DEPTH (22.86 mm) Knobs (Center Y = 21.59 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 21.59)), module, Vortex::X_DEPTH_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 21.59)), module, Vortex::Y_DEPTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Vortex::X_DEPTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Vortex::Y_DEPTH_PARAM));
 
 		// Row 2: X COUNT (7.62 mm) & Y COUNT (22.86 mm) Knobs (Center Y = 43.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 43.00)), module, Vortex::X_COUNT_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 43.00)), module, Vortex::Y_COUNT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Vortex::X_COUNT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Vortex::Y_COUNT_PARAM));
 
 		// Attenuverter Trimpots
 		// Trimpot Row 1: X DEPTH CV (7.62 mm), Y DEPTH CV (22.86 mm) (Center Y = 61.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 61.00)), module, Vortex::X_DEPTH_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 61.00)), module, Vortex::Y_DEPTH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Vortex::X_DEPTH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 61.00)), module, Vortex::Y_DEPTH_TRIM_PARAM));
 
 		// Trimpot Row 2: X COUNT CV (7.62 mm), Y COUNT CV (22.86 mm) (Center Y = 73.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 73.00)), module, Vortex::X_COUNT_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 73.00)), module, Vortex::Y_COUNT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 73.00)), module, Vortex::X_COUNT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 73.00)), module, Vortex::Y_COUNT_TRIM_PARAM));
 
 		// Bottom I/O Jacks
 		// Row 1: Signal Inputs (Center Y = 89.50 mm): X IN (7.62), Y IN (22.86)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 89.50)), module, Vortex::X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 89.50)), module, Vortex::Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 89.50)), module, Vortex::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 89.50)), module, Vortex::Y_INPUT));
 
 		// Row 2: X DEPTH CV (X = 7.62 mm), Y DEPTH CV (X = 22.86 mm) (Center Y = 99.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 99.00)), module, Vortex::X_DEPTH_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 99.00)), module, Vortex::Y_DEPTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 99.00)), module, Vortex::X_DEPTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 99.00)), module, Vortex::Y_DEPTH_CV_INPUT));
 
 		// Row 3: X COUNT CV (X = 7.62 mm), Y COUNT CV (X = 22.86 mm) (Center Y = 108.50 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 108.50)), module, Vortex::X_COUNT_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 108.50)), module, Vortex::Y_COUNT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 108.50)), module, Vortex::X_COUNT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 108.50)), module, Vortex::Y_COUNT_CV_INPUT));
 
 		// Row 4: Signal Outputs (Center Y = 118.00 mm): X OUT (7.62), Y OUT (22.86)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, Vortex::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 118.00)), module, Vortex::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, Vortex::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 118.00)), module, Vortex::Y_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -262,6 +262,8 @@ struct VortexWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

@@ -153,147 +153,7 @@ struct Joy : Module {
 		LIGHTS_LEN
 	};
 
-	// ── Custom Frequency Param Quantity matching Garmire Timebase Standard ──
-	struct FreqParamQuantity : ParamQuantity {
-		Joy* getJoy() {
-			return dynamic_cast<Joy*>(module);
-		}
-
-		float getDisplayValue() override {
-			Joy* joy = getJoy();
-			if (!joy) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (joy->paramQuantities.size() > Joy::FINE_PARAM) ? joy->params[Joy::FINE_PARAM].getValue() : 0.f;
-
-			if (joy->rangeMode == Joy::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (joy->rangeMode == Joy::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Joy* joy = getJoy();
-			if (!joy) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (joy->rangeMode == Joy::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float rawVal, bool isPeriod) {
-			Joy* joy = getJoy();
-			if (!joy) return;
-
-			float fine = (joy->paramQuantities.size() > Joy::FINE_PARAM) ? joy->params[Joy::FINE_PARAM].getValue() : 0.f;
-			float newCoarse = getValue();
-
-			if (joy->rangeMode == Joy::RANGE_VERY_SLOW) {
-				float targetPeriodS = isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 1e6f);
-				if (targetPeriodS <= 1e-5f) targetPeriodS = 1e-5f;
-
-				float fineFactor = 1.0f - fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float tCoarse = targetPeriodS / fineFactor;
-				if (tCoarse <= 1e-6f) tCoarse = 1e-6f;
-
-				float ratio = tCoarse / 600.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(0.1f / 600.0f);
-			} else if (joy->rangeMode == Joy::RANGE_LFO) {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 0.01f);
-				float fCoarse = targetHz - fine * 20.0f;
-				if (fCoarse <= 0.01f) {
-					newCoarse = 0.0f;
-				} else {
-					newCoarse = std::sqrt((fCoarse - 0.01f) / 199.99f);
-				}
-			} else { // RANGE_VCO
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 100.f);
-				float fineFactor = 1.0f + fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float fCoarse = targetHz / fineFactor;
-				if (fCoarse <= 1.0f) fCoarse = 1.0f;
-
-				float ratio = fCoarse / 150.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(2000.0f / 150.0f);
-			}
-
-			setValue(clampf(newCoarse, 0.0f, 1.0f));
-		}
-
-		void setDisplayValue(float displayValue) override {
-			Joy* joy = getJoy();
-			if (!joy) {
-				ParamQuantity::setDisplayValue(displayValue);
-				return;
-			}
-			bool isPeriod = (joy->rangeMode == Joy::RANGE_VERY_SLOW);
-			setFrequencyValue(displayValue, isPeriod);
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Joy* joy = getJoy();
-			if (!joy) {
-				ParamQuantity::setDisplayValueString(s);
-				return;
-			}
-
-			std::string str = s;
-			std::string lowerStr = s;
-			for (char& c : lowerStr) c = (char)std::tolower((unsigned char)c);
-
-			enum UnitType { UNIT_NONE, UNIT_HZ, UNIT_KHZ, UNIT_MHZ, UNIT_SEC, UNIT_MS };
-			UnitType unitType = UNIT_NONE;
-
-			if (lowerStr.find("khz") != std::string::npos) {
-				unitType = UNIT_KHZ;
-			} else if (lowerStr.find("mhz") != std::string::npos) {
-				unitType = UNIT_MHZ;
-			} else if (lowerStr.find("hz") != std::string::npos) {
-				unitType = UNIT_HZ;
-			} else if (lowerStr.find("ms") != std::string::npos) {
-				unitType = UNIT_MS;
-			} else if (lowerStr.find("s") != std::string::npos || lowerStr.find("sec") != std::string::npos) {
-				unitType = UNIT_SEC;
-			}
-
-			while (!str.empty() && (std::isalpha((unsigned char)str.back()) || std::isspace((unsigned char)str.back()))) {
-				str.pop_back();
-			}
-
-			char* endPtr = nullptr;
-			float rawVal = std::strtof(str.c_str(), &endPtr);
-			if (endPtr == str.c_str()) return;
-
-			bool isPeriod = false;
-			switch (unitType) {
-				case UNIT_KHZ: rawVal *= 1000.0f; isPeriod = false; break;
-				case UNIT_MHZ: rawVal *= 1000000.0f; isPeriod = false; break;
-				case UNIT_HZ:  isPeriod = false; break;
-				case UNIT_MS:  rawVal /= 1000.0f; isPeriod = true; break;
-				case UNIT_SEC: isPeriod = true; break;
-				case UNIT_NONE:
-				default:
-					isPeriod = (joy->rangeMode == Joy::RANGE_VERY_SLOW);
-					break;
-			}
-
-			setFrequencyValue(rawVal, isPeriod);
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Joy, FINE_PARAM>;
 
 	struct RefreshParamQuantity : ParamQuantity {
 		std::string getDisplayValueString() override {
@@ -340,6 +200,8 @@ struct Joy : Module {
 	float audioFilterState = 0.0f;
 	float refreshPhase = 0.0f;
 	float scanPhase = 0.0f;
+	float timeSinceSync = 0.0f;
+	float syncPeriod = 0.0f;
 	float prevAudioRaw = 0.0f;
 	bool armedTrigger = true;
 
@@ -371,9 +233,9 @@ struct Joy : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Row 1 Knobs
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configParam(RANGE_PARAM, 0.f, 1.f, 0.f, "Range");
-		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine tune");
+		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 		configParam(HEIGHT_PARAM, 0.f, 2.f, 1.0f, "Waveform height");
 
 		// Row 2 Knobs: Smooth default strictly 0% per directive; Refresh rate in Hz; Decay spacing in %
@@ -445,8 +307,11 @@ struct Joy : Module {
 		audioFilterState = 0.0f;
 		refreshPhase = 0.0f;
 		scanPhase = 0.0f;
+		timeSinceSync = 0.0f;
+		syncPeriod = 0.0f;
 		prevAudioRaw = 0.0f;
 		armedTrigger = true;
+		rangeMode = RANGE_LFO;
 		voltageRange = RANGE_BIPOLAR_5V;
 		drawDirection = DRAW_BOTTOM_TO_TOP;
 	}
@@ -462,12 +327,24 @@ struct Joy : Module {
 		lights[RANGE_LIGHT_TEAL].setBrightness(rangeMode == RANGE_LFO ? 1.0f : 0.0f);
 		lights[RANGE_LIGHT_MAGENTA].setBrightness(rangeMode == RANGE_VCO ? 1.0f : 0.0f);
 
-		// Handle external Sync reset trigger
-		if (inputs[SYNC_INPUT].isConnected() && syncInputTrigger.process(inputs[SYNC_INPUT].getVoltage())) {
-			scanPhase = 0.0f;
-			for (int s = 0; s < SAMPLES_PER_LINE; ++s) {
-				occlusionSilhouette[s] = -10.0f;
+		float fine = params[FINE_PARAM].getValue();
+		bool syncConnected = inputs[SYNC_INPUT].isConnected();
+		if (syncConnected) {
+			timeSinceSync += args.sampleTime;
+			if (syncInputTrigger.process(inputs[SYNC_INPUT].getVoltage())) {
+				if (timeSinceSync > 0.0005f) {
+					syncPeriod = timeSinceSync;
+				}
+				timeSinceSync = 0.0f;
+				if (garmire::freq::shouldHardResetOnSync(fine)) {
+					scanPhase = 0.0f;
+					for (int s = 0; s < SAMPLES_PER_LINE; ++s) {
+						occlusionSilhouette[s] = -10.0f;
+					}
+				}
 			}
+		} else {
+			syncPeriod = 0.0f;
 		}
 
 		// 2. Incoming Audio Sampling & Dynamic Peak Smoothing
@@ -541,22 +418,13 @@ struct Joy : Module {
 		}
 
 		// 4. Trajectory Frequency & Scanning Speed
-		float scanHz = 1.0f;
 		float coarse = params[FREQ_PARAM].getValue();
-		float fine = params[FINE_PARAM].getValue();
 		float freqCV = inputs[FREQ_CV_INPUT].getVoltage() * params[FREQ_TRIM_PARAM].getValue();
 
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, clampf(coarse + freqCV * 0.1f, 0.f, 1.f));
-			float period = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			scanHz = 1.0f / period;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + 199.99f * std::pow(clampf(coarse + freqCV * 0.1f, 0.f, 1.f), 2.0f);
-			scanHz = clampf(fCoarse + fine * 20.0f, 0.005f, 300.0f);
-		} else { // RANGE_VCO
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, clampf(coarse + freqCV * 0.1f, 0.f, 1.f));
-			scanHz = clampf(fCoarse + fine * 0.10f, 50.0f, 3000.0f);
-		}
+		float baseHz = (syncConnected && syncPeriod > 0.0f)
+			? garmire::freq::applySyncWithFine(syncPeriod, fine)
+			: garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
+		float scanHz = std::max(0.0001f, baseHz * std::pow(2.0f, freqCV));
 
 		// 5. Active Lines Parameter
 		float linesParam = clampf(params[LINES_PARAM].getValue() + inputs[LINES_CV_INPUT].getVoltage() * params[LINES_TRIM_PARAM].getValue() * 6.4f, 1.0f, (float)MAX_LINES);
@@ -866,60 +734,60 @@ struct JoyWidget : ModuleWidget {
 
 		// ── Zone 1 & 2: Primary Parameter Knobs (3 Rows of 4 Knobs) ──
 		// Row 1: FREQ, RANGE (Button + Ring), FINE, HEIGHT (Center Y = 18.50 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[0], 18.50f)), module, Joy::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 18.50f)), module, Joy::FREQ_PARAM));
 		// Concentric illuminated ring added first (in background under button cap)
 		addChild(createLightCentered<JoyRangeLightRing>(mm2px(Vec(col_knob_x[1], 18.50f)), module, Joy::RANGE_LIGHT_YELLOW));
 		// Button added second (captures mouse events directly)
 		addParam(createParamCentered<JoyCustomButton>(mm2px(Vec(col_knob_x[1], 18.50f)), module, Joy::RANGE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[2], 18.50f)), module, Joy::FINE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[3], 18.50f)), module, Joy::HEIGHT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 18.50f)), module, Joy::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 18.50f)), module, Joy::HEIGHT_PARAM));
 
 		// Row 2: SMOOTH, REFRESH, LINES, DECAY (Center Y = 32.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[0], 32.00f)), module, Joy::SMOOTH_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[1], 32.00f)), module, Joy::REFRESH_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[2], 32.00f)), module, Joy::LINES_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[3], 32.00f)), module, Joy::DECAY_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 32.00f)), module, Joy::SMOOTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[1], 32.00f)), module, Joy::REFRESH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 32.00f)), module, Joy::LINES_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 32.00f)), module, Joy::DECAY_PARAM));
 
 		// Row 3: WINDOW, TILT, OCCLUSION, ZFADE (Center Y = 45.50 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[0], 45.50f)), module, Joy::WINDOW_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[1], 45.50f)), module, Joy::TILT_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[2], 45.50f)), module, Joy::OCCLUSION_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_knob_x[3], 45.50f)), module, Joy::ZFADE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 45.50f)), module, Joy::WINDOW_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[1], 45.50f)), module, Joy::TILT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 45.50f)), module, Joy::OCCLUSION_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 45.50f)), module, Joy::ZFADE_PARAM));
 
 		// ── Zone 3: CV Attenuverter Trimpots (2 Rows of 4 Trimpots) ──
 		// Row 1: FREQ, AUDIO, HEIGHT, SMOOTH (Center Y = 58.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_knob_x[0], 58.00f)), module, Joy::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_knob_x[1], 58.00f)), module, Joy::AUDIO_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_knob_x[2], 58.00f)), module, Joy::HEIGHT_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_knob_x[3], 58.00f)), module, Joy::SMOOTH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[0], 58.00f)), module, Joy::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[1], 58.00f)), module, Joy::AUDIO_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[2], 58.00f)), module, Joy::HEIGHT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[3], 58.00f)), module, Joy::SMOOTH_TRIM_PARAM));
 
 		// Row 2: LINES, DECAY, WINDOW, TILT (Center Y = 68.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_knob_x[0], 68.00f)), module, Joy::LINES_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_knob_x[1], 68.00f)), module, Joy::DECAY_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_knob_x[2], 68.00f)), module, Joy::WINDOW_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_knob_x[3], 68.00f)), module, Joy::TILT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[0], 68.00f)), module, Joy::LINES_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[1], 68.00f)), module, Joy::DECAY_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[2], 68.00f)), module, Joy::WINDOW_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[3], 68.00f)), module, Joy::TILT_TRIM_PARAM));
 
 		// ── Zone 4: I/O Jacks (3 Rows of 5 Jacks) ──
 		// Row 1: SYNC IN, FREQ, AUDIO/FM, LOCK, HEIGHT (Center Y = 85.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[0], 85.00f)), module, Joy::SYNC_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[1], 85.00f)), module, Joy::FREQ_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[2], 85.00f)), module, Joy::AUDIO_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[3], 85.00f)), module, Joy::LOCK_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[4], 85.00f)), module, Joy::HEIGHT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 85.00f)), module, Joy::SYNC_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 85.00f)), module, Joy::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 85.00f)), module, Joy::AUDIO_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 85.00f)), module, Joy::LOCK_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 85.00f)), module, Joy::HEIGHT_CV_INPUT));
 
 		// Row 2: SMOOTH, LINES, DECAY, WINDOW, TILT (Center Y = 98.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[0], 98.00f)), module, Joy::SMOOTH_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[1], 98.00f)), module, Joy::LINES_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[2], 98.00f)), module, Joy::DECAY_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[3], 98.00f)), module, Joy::WINDOW_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[4], 98.00f)), module, Joy::TILT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 98.00f)), module, Joy::SMOOTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 98.00f)), module, Joy::LINES_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 98.00f)), module, Joy::DECAY_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 98.00f)), module, Joy::WINDOW_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 98.00f)), module, Joy::TILT_CV_INPUT));
 
 		// Row 3: ZFADE, X, Y, Z, SYNC (Center Y = 112.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[0], 112.00f)), module, Joy::ZFADE_CV_INPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[1], 112.00f)), module, Joy::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[2], 112.00f)), module, Joy::Y_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[3], 112.00f)), module, Joy::Z_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_jack_x[4], 112.00f)), module, Joy::SYNC_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 112.00f)), module, Joy::ZFADE_CV_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 112.00f)), module, Joy::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 112.00f)), module, Joy::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 112.00f)), module, Joy::Z_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 112.00f)), module, Joy::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -1020,6 +888,8 @@ struct JoyWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.51");
 	}
 };
 

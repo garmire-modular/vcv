@@ -106,6 +106,8 @@ struct Randi : Module {
 	dsp::SchmittTrigger syncTrigger;
 
 	float phase = 0.0f; // Clock phase [0, 1)
+	float timeSinceSync = 0.0f;
+	float syncPeriod = 0.0f;
 
 	// PRNG State (xorshift32)
 	uint32_t rngState = 123456789;
@@ -188,63 +190,16 @@ struct Randi : Module {
 	BiquadState filterHigh;
 	float lastSampleRate = -1.0f;
 
-	float calculateBaseFrequency(float coarse, float fine) {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float period = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			return (period > 1e-6f) ? (1.0f / period) : 0.001f;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + 199.99f * coarse * coarse;
-			return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-		}
+	float calculateBaseFrequency(float coarse, float fine) const {
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
 	}
 
-	struct FreqParamQuantity : ParamQuantity {
-		Randi* getRandi() {
-			return dynamic_cast<Randi*>(module);
-		}
-
-		float getDisplayValue() override {
-			Randi* mod = getRandi();
-			if (!mod) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (mod->paramQuantities.size() > Randi::FINE_PARAM) ? mod->params[Randi::FINE_PARAM].getValue() : 0.f;
-
-			if (mod->rangeMode == Randi::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (mod->rangeMode == Randi::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Randi* mod = getRandi();
-			if (!mod) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (mod->rangeMode == Randi::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			}
-			return std::string(buf);
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Randi, FINE_PARAM>;
 
 	Randi() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", " Hz");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 
@@ -305,6 +260,14 @@ struct Randi : Module {
 		}
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
+		timeSinceSync = 0.0f;
+		syncPeriod = 0.0f;
+		phase = 0.0f;
+	}
+
 	void process(const ProcessArgs& args) override {
 		if (rangeTrigger.process(params[RANGE_PARAM].getValue() > 0.5f)) {
 			rangeMode = (RangeMode)((rangeMode + 1) % 3);
@@ -325,16 +288,28 @@ struct Randi : Module {
 
 		float coarseParam = params[FREQ_PARAM].getValue();
 		float fineParam = params[FINE_PARAM].getValue();
-		float f0 = calculateBaseFrequency(coarseParam, fineParam);
+		float defaultF0 = calculateBaseFrequency(coarseParam, fineParam);
 
-		// Check external sync
+		// Check external sync (fine frequency decouples from hard reset when non-zero)
 		bool clocked = false;
-		if (inputs[SYNC_INPUT].isConnected()) {
+		bool syncConnected = inputs[SYNC_INPUT].isConnected();
+		if (syncConnected) {
+			timeSinceSync += args.sampleTime;
 			if (syncTrigger.process(inputs[SYNC_INPUT].getVoltage(), 0.1f, 2.0f)) {
-				phase = 0.0f;
-				clocked = true;
+				if (timeSinceSync > 0.0005f) {
+					syncPeriod = timeSinceSync;
+				}
+				timeSinceSync = 0.0f;
+				if (garmire::freq::shouldHardResetOnSync(fineParam)) {
+					phase = 0.0f;
+					clocked = true;
+				}
 			}
+		} else {
+			syncPeriod = 0.0f;
 		}
+
+		float f0 = (syncConnected && syncPeriod > 0.0f) ? garmire::freq::applySyncWithFine(syncPeriod, fineParam) : defaultF0;
 
 		// Advance phase
 		phase += f0 * args.sampleTime;
@@ -571,6 +546,8 @@ struct RandiWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.01");
 	}
 
 	RandiWidget(Randi* module) {

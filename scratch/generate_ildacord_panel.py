@@ -155,7 +155,6 @@ def generate_ildacord_svg(skin):
         '',
         '  <!-- ZONE 1: HEADER & TITLE -->',
         render_text(ddin_bold, "ILDACORD", mid_x, 8.000, s_title, title_color, "ILDACORD"),
-        render_text(qs_reg_font, "v1.0.0", panel_w - 2.150, 8.000, s_version, version_color, "v1.0.0", align="right"),
         '',
         '  <!-- Top Capture Preview & Buffer Monitor Bezel (X = 7.40..43.40 mm, Y = 11.00..38.00 mm) -->',
         f'  <rect x="7.400" y="11.000" width="36.000" height="27.000" rx="1.500" fill="#101014" stroke="{ring_color}" stroke-width="0.350"/>',

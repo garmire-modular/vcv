@@ -221,6 +221,8 @@ struct RouteXLWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 
 	RouteXLWidget(RouteXLModule* module) {
@@ -251,22 +253,22 @@ struct RouteXLWidget : ModuleWidget {
 
 		// Column 1: Input
 		for (int r = 0; r < 6; r++) {
-			addInput(createInputCentered<PJ301MPort>(mm2px(Vec(colX[0], rowY[r])), module, RouteXLModule::X_INPUT + r));
+			addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(colX[0], rowY[r])), module, RouteXLModule::X_INPUT + r));
 		}
 
 		// Column 2: Switch CV
 		for (int r = 0; r < 6; r++) {
-			addInput(createInputCentered<PJ301MPort>(mm2px(Vec(colX[1], rowY[r])), module, RouteXLModule::SW_X_INPUT + r));
+			addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(colX[1], rowY[r])), module, RouteXLModule::SW_X_INPUT + r));
 		}
 
 		// Column 3: Output 1
 		for (int r = 0; r < 6; r++) {
-			addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(colX[2], rowY[r])), module, RouteXLModule::X1_OUTPUT + r));
+			addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(colX[2], rowY[r])), module, RouteXLModule::X1_OUTPUT + r));
 		}
 
 		// Column 4: Output 2
 		for (int r = 0; r < 6; r++) {
-			addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(colX[3], rowY[r])), module, RouteXLModule::X2_OUTPUT + r));
+			addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(colX[3], rowY[r])), module, RouteXLModule::X2_OUTPUT + r));
 		}
 	}
 };

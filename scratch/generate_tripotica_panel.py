@@ -105,7 +105,6 @@ def generate_panel(skin):
         '',
         '  <!-- Zone 1: Header & Title -->',
         render_text_centered(ddin_bold, 'TRIPOTICA', cx, 5.800, title_scale, title_color, 'TRIPOTICA'),
-        render_text_centered(quicksand, 'v1.0.0', cx, 8.600, 0.001600, version_color, 'v1.0.0'),
         '',
         '  <!-- Group A: Knob A (Y = 15.50 mm, unlabeled), + Out (Y = 28.00 mm), ± Out (Y = 40.00 mm) -->',
         render_text_centered(ddin_cond_bold, '+', cx, 22.800, 0.003100, label_color, 'Channel A Unipolar Label'),

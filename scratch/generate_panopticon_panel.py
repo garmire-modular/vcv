@@ -137,8 +137,6 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, line_color, 
 
     # Version tag "v1.0.0" in Quicksand-Regular, scale 0.001600, right-aligned at X = panel_w - 2.15 mm
     version_x = panel_w - 2.15
-    svg_parts.append(render_text(qs_reg_font, "v1.0.0", version_x, 8.000, 0.001600, "#aaaaaa", "v1.0.0", align="right"))
-
     # ── Control Knobs Labels (Single Vertical Row of 7 Full-Size Custom Knobs, Pitch = 16.00 mm) ──
     # Labels: ARRANGEMENT, LOCATION, TRAIL, LENGTH, SPEAKERS, SPEAKER GLOW, FIELD
     knob_y = [19.00 + i * 16.00 for i in range(7)]

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
+#include "../GarmireFreq.hpp"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -62,6 +63,8 @@ struct VoiceCore {
     
     // Sync trigger state
     float lastSync = 0.0f;
+    float timeSinceSync = 0.0f;
+    float syncPeriod = 0.0f;
     bool syncPulse = false;
 
     ScopeMode scopeMode = SCOPE_SURFACE_NORMAL;
@@ -70,6 +73,8 @@ struct VoiceCore {
         phase = 0.0f;
         writeHead = 0;
         lastSync = 0.0f;
+        timeSinceSync = 0.0f;
+        syncPeriod = 0.0f;
         syncPulse = false;
         scopeMode = SCOPE_SURFACE_NORMAL;
         for (size_t i = 0; i < BUFFER_SIZE; ++i) {
@@ -78,20 +83,7 @@ struct VoiceCore {
     }
 
     static float calculateBaseFrequency(RangeMode mode, float coarse, float fine) {
-        coarse = clampf(coarse, 0.0f, 1.0f);
-        fine = clampf(fine, -1.0f, 1.0f);
-
-        if (mode == RANGE_VERY_SLOW) {
-            float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-            float period = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-            return (period > 1e-5f) ? (1.0f / period) : 10.0f;
-        } else if (mode == RANGE_LFO) {
-            float fCoarse = 0.01f + 199.99f * coarse * coarse;
-            return clampf(fCoarse + fine * 20.0f, 0.001f, 300.0f);
-        } else {
-            float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-            return clampf(fCoarse * (1.0f + fine * 0.10f), 50.0f, 3000.0f);
-        }
+        return garmire::freq::calculateBaseFrequency((int)mode, coarse, fine);
     }
 
     // 3D Geometric Surface Generator with 4 Discrete Specialized Algorithms
@@ -286,18 +278,39 @@ struct VoiceCore {
                  float stretchParam, float stretchCV,
                  float audioIn,
                  float syncIn,
-                 float& outX, float& outY, float& syncOut) {
+                 float& outX, float& outY, float& syncOut,
+                 bool syncConnected = false) {
 
-        // 1. Hard Sync handling
+        // 1. Hard Sync handling (fine frequency decouples from hard reset when non-zero)
         syncPulse = false;
-        if (syncIn >= 1.5f && lastSync < 1.5f) {
-            phase = 0.0f;
-            syncPulse = true;
+        float dt = (sampleRate > 0.0f) ? (1.0f / sampleRate) : (1.0f / 48000.0f);
+        if (syncConnected) {
+            timeSinceSync += dt;
+            if (syncIn >= 1.5f && lastSync < 1.5f) {
+                if (timeSinceSync > 0.0005f) {
+                    syncPeriod = timeSinceSync;
+                }
+                timeSinceSync = 0.0f;
+                if (garmire::freq::shouldHardResetOnSync(fineFreq)) {
+                    phase = 0.0f;
+                    syncPulse = true;
+                }
+            }
+        } else {
+            syncPeriod = 0.0f;
+            if (syncIn >= 1.5f && lastSync < 1.5f) {
+                if (garmire::freq::shouldHardResetOnSync(fineFreq)) {
+                    phase = 0.0f;
+                    syncPulse = true;
+                }
+            }
         }
         lastSync = syncIn;
 
         // 2. Carrier Frequency computation
-        float baseFreq = calculateBaseFrequency(rangeMode, coarseFreq, fineFreq);
+        float baseFreq = (syncConnected && syncPeriod > 0.0f)
+            ? garmire::freq::applySyncWithFine(syncPeriod, fineFreq)
+            : calculateBaseFrequency(rangeMode, coarseFreq, fineFreq);
         float totalFreq = baseFreq * std::pow(2.0f, freqCV);
         totalFreq = clampf(totalFreq, 1e-5f, sampleRate * 0.45f);
 

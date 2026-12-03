@@ -228,26 +228,26 @@ struct PetalsWidget : ModuleWidget {
 
 		// Main Controls
 		// Row 1: X SEGM (7.62 mm) & Y SEGM (22.86 mm) Knobs (Center Y = 21.59 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 21.59)), module, Petals::X_SEGM_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 21.59)), module, Petals::Y_SEGM_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Petals::X_SEGM_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Petals::Y_SEGM_PARAM));
 
 		// Attenuverter Trimpots
 		// Trimpot Row 1: X SEGM CV (7.62 mm), Y SEGM CV (22.86 mm) (Center Y = 73.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 73.00)), module, Petals::X_SEGM_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 73.00)), module, Petals::Y_SEGM_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 73.00)), module, Petals::X_SEGM_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 73.00)), module, Petals::Y_SEGM_TRIM_PARAM));
 
 		// Bottom I/O Jacks
 		// Row 1: Signal Inputs (Center Y = 89.50 mm): X IN (7.62), Y IN (22.86)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 89.50)), module, Petals::X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 89.50)), module, Petals::Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 89.50)), module, Petals::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 89.50)), module, Petals::Y_INPUT));
 
 		// Row 2: X SEGM CV (X = 7.62 mm), Y SEGM CV (X = 22.86 mm) (Center Y = 99.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 99.00)), module, Petals::X_SEGM_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 99.00)), module, Petals::Y_SEGM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 99.00)), module, Petals::X_SEGM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 99.00)), module, Petals::Y_SEGM_CV_INPUT));
 
 		// Row 3: Signal Outputs (Center Y = 118.00 mm): X OUT (7.62), Y OUT (22.86)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, Petals::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 118.00)), module, Petals::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, Petals::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 118.00)), module, Petals::Y_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -273,6 +273,8 @@ struct PetalsWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

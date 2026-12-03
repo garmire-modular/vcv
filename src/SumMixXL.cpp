@@ -186,6 +186,8 @@ struct SumMixXLWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 
 	SumMixXLWidget(SumMixXLModule* module) {
@@ -216,22 +218,22 @@ struct SumMixXLWidget : ModuleWidget {
 
 		// Column 1: Input 1
 		for (int r = 0; r < 6; r++) {
-			addInput(createInputCentered<PJ301MPort>(mm2px(Vec(colX[0], rowY[r])), module, SumMixXLModule::X1_INPUT + r));
+			addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(colX[0], rowY[r])), module, SumMixXLModule::X1_INPUT + r));
 		}
 
 		// Column 2: Input 2
 		for (int r = 0; r < 6; r++) {
-			addInput(createInputCentered<PJ301MPort>(mm2px(Vec(colX[1], rowY[r])), module, SumMixXLModule::X2_INPUT + r));
+			addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(colX[1], rowY[r])), module, SumMixXLModule::X2_INPUT + r));
 		}
 
 		// Column 3: Sum Output
 		for (int r = 0; r < 6; r++) {
-			addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(colX[2], rowY[r])), module, SumMixXLModule::SUM_X_OUTPUT + r));
+			addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(colX[2], rowY[r])), module, SumMixXLModule::SUM_X_OUTPUT + r));
 		}
 
 		// Column 4: Mult Output
 		for (int r = 0; r < 6; r++) {
-			addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(colX[3], rowY[r])), module, SumMixXLModule::MULT_X_OUTPUT + r));
+			addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(colX[3], rowY[r])), module, SumMixXLModule::MULT_X_OUTPUT + r));
 		}
 	}
 };

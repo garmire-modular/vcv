@@ -113,66 +113,11 @@ struct Annette : Module {
 		return figures::clampVal(m, 0, (int)figures::NUM_MODES - 1);
 	}
 
-	float calculateBaseFrequency(float coarse, float fine) {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float periodCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float period = periodCoarse * (1.0f - fine * 0.10f);
-			if (period < 0.001f) period = 0.001f;
-			return 1.0f / period;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + (200.0f - 0.01f) * (coarse * coarse);
-			return clampf(fCoarse + fine * 20.0f, 0.001f, 250.0f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-		}
+	float calculateBaseFrequency(float coarse, float fine) const {
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
 	}
 
-	struct FreqParamQuantity : ParamQuantity {
-		Annette* getAnnette() {
-			return dynamic_cast<Annette*>(this->module);
-		}
-
-		float getDisplayValue() override {
-			Annette* annette = getAnnette();
-			if (!annette) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (annette->paramQuantities.size() > Annette::FINE_PARAM) ? annette->params[Annette::FINE_PARAM].getValue() : 0.f;
-			float freq = annette->calculateBaseFrequency(coarse, fine);
-
-			if (annette->rangeMode == Annette::RANGE_VERY_SLOW) {
-				return (freq > 1e-6f) ? (1.0f / freq) : 600.0f;
-			}
-			return freq;
-		}
-
-		std::string getUnit() override {
-			Annette* annette = getAnnette();
-			if (!annette) return " Hz";
-			return (annette->rangeMode == Annette::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-
-		std::string getDisplayValueString() override {
-			Annette* annette = getAnnette();
-			if (!annette) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (annette->rangeMode == Annette::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				if (val < 10.0f) {
-					std::snprintf(buf, sizeof(buf), "%.3f", val);
-				} else if (val < 100.0f) {
-					std::snprintf(buf, sizeof(buf), "%.2f", val);
-				} else {
-					std::snprintf(buf, sizeof(buf), "%.1f", val);
-				}
-			}
-			return std::string(buf);
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Annette, FINE_PARAM>;
 
 	struct FigureParamQuantity : ParamQuantity {
 		std::string getDisplayValueString() override {
@@ -259,7 +204,7 @@ struct Annette : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Row 1: FREQ, RANGE, FINE
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", " Hz");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 		configButton(RANGE_PARAM, "Range time-scale");
 
@@ -289,6 +234,11 @@ struct Annette : Module {
 		configOutput(X_OUTPUT, "X");
 		configOutput(Y_OUTPUT, "Y");
 		configOutput(SYNC_OUTPUT, "Sync");
+	}
+
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
 	}
 
 	void process(const ProcessArgs& args) override {
@@ -346,15 +296,17 @@ struct Annette : Module {
 						vs.syncPeriod = vs.timeSinceSync;
 					}
 					vs.timeSinceSync = 0.f;
-					vs.basePhase = 0.f;
-					syncTriggered = true;
-					vs.syncPulse.trigger(1e-4f);
+					if (garmire::freq::shouldHardResetOnSync(fineParam)) {
+						vs.basePhase = 0.f;
+						syncTriggered = true;
+						vs.syncPulse.trigger(1e-4f);
+					}
 				}
 			} else {
 				vs.syncPeriod = 0.f;
 			}
 
-			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? (1.f / vs.syncPeriod) : defaultF0;
+			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? garmire::freq::applySyncWithFine(vs.syncPeriod, fineParam) : defaultF0;
 
 			// Frequency modulation (1V/Oct)
 			float freqCv = inputs[FREQ_CV_INPUT].getPolyVoltage(c);
@@ -650,6 +602,8 @@ struct AnnetteWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 };
 

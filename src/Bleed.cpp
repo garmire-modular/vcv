@@ -390,52 +390,52 @@ struct BleedWidget : ModuleWidget {
 
 		// Knob Columns: X = 10.82 mm, Y = 29.82 mm
 		// Row 1: Bleed Knobs (Center Y = 20.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(10.82, 20.00)), module, Bleed::X_BLEED_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(29.82, 20.00)), module, Bleed::Y_BLEED_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 20.00)), module, Bleed::X_BLEED_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 20.00)), module, Bleed::Y_BLEED_PARAM));
 
 		// Row 2: Feedback Knobs (Center Y = 34.50 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(10.82, 34.50)), module, Bleed::X_FEEDBACK_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(29.82, 34.50)), module, Bleed::Y_FEEDBACK_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 34.50)), module, Bleed::X_FEEDBACK_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 34.50)), module, Bleed::Y_FEEDBACK_PARAM));
 
 		// Row 3: Phase Knobs (Center Y = 49.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(10.82, 49.00)), module, Bleed::X_PHASE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(29.82, 49.00)), module, Bleed::Y_PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 49.00)), module, Bleed::X_PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 49.00)), module, Bleed::Y_PHASE_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots
 		// Row 1: Bleed CV Depth (Center Y = 61.50 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(10.82, 61.50)), module, Bleed::X_BLEED_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(29.82, 61.50)), module, Bleed::Y_BLEED_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(10.82, 61.50)), module, Bleed::X_BLEED_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(29.82, 61.50)), module, Bleed::Y_BLEED_TRIM_PARAM));
 
 		// Row 2: Feedback CV Depth (Center Y = 69.50 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(10.82, 69.50)), module, Bleed::X_FEEDBACK_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(29.82, 69.50)), module, Bleed::Y_FEEDBACK_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(10.82, 69.50)), module, Bleed::X_FEEDBACK_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(29.82, 69.50)), module, Bleed::Y_FEEDBACK_TRIM_PARAM));
 
 		// Row 3: Phase CV Depth (Center Y = 77.50 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(10.82, 77.50)), module, Bleed::X_PHASE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(29.82, 77.50)), module, Bleed::Y_PHASE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(10.82, 77.50)), module, Bleed::X_PHASE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(29.82, 77.50)), module, Bleed::Y_PHASE_TRIM_PARAM));
 
 		// Zone 4: I/O Jacks (4 Columns: 6.07, 15.57, 25.07, 34.57 mm)
 		// Row 1: Signal Inputs (Center Y = 89.50 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(6.07, 89.50)), module, Bleed::X1_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(15.57, 89.50)), module, Bleed::Y1_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(25.07, 89.50)), module, Bleed::X2_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(34.57, 89.50)), module, Bleed::Y2_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(6.07, 89.50)), module, Bleed::X1_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(15.57, 89.50)), module, Bleed::Y1_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.07, 89.50)), module, Bleed::X2_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(34.57, 89.50)), module, Bleed::Y2_INPUT));
 
 		// Row 2: Bleed & Feedback CV Inputs (Center Y = 99.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(6.07, 99.00)), module, Bleed::X_BLEED_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(15.57, 99.00)), module, Bleed::Y_BLEED_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(25.07, 99.00)), module, Bleed::X_FEEDBACK_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(34.57, 99.00)), module, Bleed::Y_FEEDBACK_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(6.07, 99.00)), module, Bleed::X_BLEED_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(15.57, 99.00)), module, Bleed::Y_BLEED_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.07, 99.00)), module, Bleed::X_FEEDBACK_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(34.57, 99.00)), module, Bleed::Y_FEEDBACK_CV_INPUT));
 
 		// Row 3: Phase CV Inputs (Center Y = 108.50 mm, at 10.82 and 29.82 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(10.82, 108.50)), module, Bleed::X_PHASE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(29.82, 108.50)), module, Bleed::Y_PHASE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(10.82, 108.50)), module, Bleed::X_PHASE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(29.82, 108.50)), module, Bleed::Y_PHASE_CV_INPUT));
 
 		// Row 4: Signal Outputs (Center Y = 118.00 mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(6.07, 118.00)), module, Bleed::X1_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(15.57, 118.00)), module, Bleed::Y1_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(25.07, 118.00)), module, Bleed::X2_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(34.57, 118.00)), module, Bleed::Y2_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(6.07, 118.00)), module, Bleed::X1_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(15.57, 118.00)), module, Bleed::Y1_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(25.07, 118.00)), module, Bleed::X2_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(34.57, 118.00)), module, Bleed::Y2_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -475,6 +475,8 @@ struct BleedWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

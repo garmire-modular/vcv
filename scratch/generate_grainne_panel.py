@@ -160,7 +160,6 @@ def generate_panel(skin):
         '',
         '  <!-- Zone 1: Header & Title -->',
         render_text_centered(ddin_bold, 'GRÁINNE', panel_w / 2.0, 8.000, 0.005644, title_color, 'GRÁINNE'),
-        render_text_right(quicksand, 'v1.0.1', panel_w - 2.150, 8.000, 0.001600, version_color, 'v1.0.1'),
         '',
         '  <!-- Zone 2: Primary Controls -->',
         '  <!-- Row 1 (Center Y = 18.00 mm, Label Baseline = 12.25 mm): FREQ, SCALE, FINE -->',

@@ -39,6 +39,19 @@ except Exception:
 
 from PIL import Image, ImageDraw
 
+def render_section_divider(center_y, panel_w, hi_color='#999999', sh_color='#5e5e5e'):
+    divider_w = panel_w * 0.80
+    x_start = panel_w - divider_w
+    top_y = center_y - 0.150
+    bot_y = center_y
+    return (
+        f'  <!-- Section Divider at Center Y = {center_y:.2f}mm (Width = {divider_w:.3f}mm, Right-Aligned) -->\n'
+        f'  <g>\n'
+        f'    <rect x="{x_start:.3f}" y="{top_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{hi_color}" />\n'
+        f'    <rect x="{x_start:.3f}" y="{bot_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{sh_color}" />\n'
+        f'  </g>'
+    )
+
 def get_simplified_glyph_path(font, char):
     cmap = font.getBestCmap()
     gname = cmap[ord(char)] if cmap and ord(char) in cmap else char
@@ -114,11 +127,6 @@ def main():
         render_qs_text(ddin_bold, "ROUTE", panel_w / 2.0, 7.620, title_scale, "#ffffff", "ROUTE")
     ]
 
-    v220_version_block = [
-        '  <!-- Label: "v2.0.0" -->',
-        render_qs_text(qs_reg_font, "v2.0.0", panel_w / 2.0, 10.414, 0.001600, "#aaaaaa", "v2.0.0")
-    ]
-
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<svg xmlns="http://www.w3.org/2000/svg" width="15.24mm" height="128.5mm" viewBox="0 0 15.24 128.5">',
@@ -131,18 +139,16 @@ def main():
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Between IN & SWITCH at Y = 41.50mm) -->',
-        '  <line x1="1.50" y1="41.50" x2="13.74" y2="41.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(41.50, panel_w),
         '',
         '  <!-- Delineator Line 2 (Between SWITCH & OUT 1 at Y = 69.00mm) -->',
-        '  <line x1="1.50" y1="69.00" x2="13.74" y2="69.00" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(69.00, panel_w),
         '',
         '  <!-- Delineator Line 3 (Between OUT 1 & OUT 2 at Y = 96.50mm) -->',
-        '  <line x1="1.50" y1="96.50" x2="13.74" y2="96.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(96.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
-    svg_parts.extend(v220_version_block)
-
     # 8 Jack positions (all centered at x = 7.62 mm)
     # Pair 1: Signal Inputs
     # Jack 1: Y = 23.00 (X)

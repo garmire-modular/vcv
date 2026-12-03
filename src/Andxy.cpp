@@ -182,6 +182,8 @@ struct AndxyWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 
 	AndxyWidget(AndxyModule* module) {
@@ -207,20 +209,20 @@ struct AndxyWidget : ModuleWidget {
 
 		// Center column of jacks (x = 7.62 mm)
 		// Pair 1: Input 1 (X1, Y1)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 23.00)), module, AndxyModule::X1_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 35.50)), module, AndxyModule::Y1_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 23.00)), module, AndxyModule::X1_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 35.50)), module, AndxyModule::Y1_INPUT));
 
 		// Pair 2: Input 2 (X2, Y2)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 50.50)), module, AndxyModule::X2_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 63.00)), module, AndxyModule::Y2_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 50.50)), module, AndxyModule::X2_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 63.00)), module, AndxyModule::Y2_INPUT));
 
 		// Pair 3: AND Outputs
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 78.00)), module, AndxyModule::AND_X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 90.50)), module, AndxyModule::AND_Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 78.00)), module, AndxyModule::AND_X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 90.50)), module, AndxyModule::AND_Y_OUTPUT));
 
 		// Pair 4: NAND Outputs
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 105.50)), module, AndxyModule::NAND_X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, AndxyModule::NAND_Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 105.50)), module, AndxyModule::NAND_X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, AndxyModule::NAND_Y_OUTPUT));
 	}
 };
 

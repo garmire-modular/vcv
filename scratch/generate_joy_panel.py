@@ -136,11 +136,6 @@ def main():
         render_qs_text(ddin_bold, "JOY", panel_w / 2.0, 7.620, title_scale, "#ffffff", "JOY")
     ]
 
-    version_block = [
-        '  <!-- Label: "v1.5.0" -->',
-        render_qs_text(qs_reg_font, "v1.5.0", panel_w - 2.15, 8.000, 0.001600, "#aaaaaa", "v1.5.0", align="right")
-    ]
-
     badge_svg = get_palette_badge_svg("Joy")
 
     svg_parts = [
@@ -159,8 +154,6 @@ def main():
         ''
     ]
     svg_parts.extend(joy_title_block)
-    svg_parts.extend(version_block)
-
     # ── Zone 1 & 2: Main Parameter Knobs (3 Rows of 4 Knobs) ──
     # Row 1 Labels (Knob center Y = 18.50 mm, Label Y = 12.20 mm, Scale 0.0024, Color #1c1c1c)
     row1_labels = ["FREQ", "RANGE", "FINE", "HEIGHT"]

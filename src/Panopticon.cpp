@@ -869,6 +869,8 @@ struct PanopticonWidget : ModuleWidget {
 				));
 			}
 		}));
+
+		garmire::addModuleVersionMenuItem(menu, "1.01");
 	}
 };
 

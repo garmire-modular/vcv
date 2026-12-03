@@ -39,6 +39,19 @@ except Exception:
 
 from PIL import Image, ImageDraw
 
+def render_section_divider(center_y, panel_w, hi_color='#999999', sh_color='#5e5e5e'):
+    divider_w = panel_w * 0.80
+    x_start = panel_w - divider_w
+    top_y = center_y - 0.150
+    bot_y = center_y
+    return (
+        f'  <!-- Section Divider at Center Y = {center_y:.2f}mm (Width = {divider_w:.3f}mm, Right-Aligned) -->\n'
+        f'  <g>\n'
+        f'    <rect x="{x_start:.3f}" y="{top_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{hi_color}" />\n'
+        f'    <rect x="{x_start:.3f}" y="{bot_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{sh_color}" />\n'
+        f'  </g>'
+    )
+
 def get_simplified_glyph_path(font, char):
     cmap = font.getBestCmap()
     gname = cmap[ord(char)] if cmap and ord(char) in cmap else char
@@ -115,11 +128,6 @@ def main():
         render_qs_text(ddin_bold, "CHOP XL", panel_w / 2.0, 7.620, title_scale, "#ffffff", "CHOP XL")
     ]
 
-    version_block = [
-        '  <!-- Label: "v2.0.0" -->',
-        render_qs_text(qs_reg_font, "v2.0.0", panel_w / 2.0, 10.414, 0.001600, "#aaaaaa", "v2.0.0")
-    ]
-
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
@@ -134,15 +142,13 @@ def main():
         '  </g>',
         '',
         '  <!-- Horizontal Line 1 (Between Knobs & Trim Labels at Y = 33.50mm) -->',
-        f'  <line x1="2.54" y1="33.50" x2="{panel_w - 2.54:.2f}" y2="33.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(33.50, panel_w),
         '',
         '  <!-- Horizontal Line 2 (Between Trims & CV Inputs at Y = 53.50mm) -->',
-        f'  <line x1="2.54" y1="53.50" x2="{panel_w - 2.54:.2f}" y2="53.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(53.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
-    svg_parts.extend(version_block)
-
     # 4 Control Columns (x = 7.62, 22.86, 38.10, 53.34 mm)
     ctrl_x = [7.62, 22.86, 38.10, 53.34]
     ctrl_names = ["COUNT", "LENGTH", "POSITION", "VARIETY"]

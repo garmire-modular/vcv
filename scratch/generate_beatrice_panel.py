@@ -139,8 +139,6 @@ def generate_panel(skin_dict):
     
     # Title & Version (v1.0.3)
     svg.append(render_text(ddin_bold, 'BEATRICE', W / 2.0, 6.8, 14.0, title_color))
-    svg.append(render_text(quicksand, 'v1.0.3', W - 2.15, 6.8, 4.5, version_color))
-    
     # LCD Display Frame placeholder (34.00 x 8.50 mm, centered at X = 20.32mm, Y = 10.75 - 19.25mm)
     lcd_y = 10.75
     lcd_w = 34.00
@@ -163,8 +161,8 @@ def generate_panel(skin_dict):
     delineator_y = 32.00
     delin_x_start = 0.20 * W
     delin_w = W - delin_x_start
-    svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delineator_y:.3f}" width="{delin_w:.3f}" height="0.150" fill="{hi_color}" />')
-    svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delineator_y + 0.150:.3f}" width="{delin_w:.3f}" height="0.150" fill="{sh_color}" />')
+    svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delineator_y - 0.150:.3f}" width="{delin_w:.3f}" height="0.150" fill="{hi_color}" />')
+    svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delineator_y:.3f}" width="{delin_w:.3f}" height="0.150" fill="{sh_color}" />')
     
     # Row 1 Jack labels (BPM CV, START, RESET) at Y = jack_rows[0] - 5.0mm = 34.00mm
     r1_y = jack_rows[0]

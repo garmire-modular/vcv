@@ -244,9 +244,9 @@ struct Matrix3x3Widget : ModuleWidget {
 
 		// Row 1: Three Knobs (Center Y = 21.00 mm)
 		float knobY = 21.00f;
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(colX[0], knobY)), module, Matrix3x3::SCAN_X_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(colX[1], knobY)), module, Matrix3x3::SCAN_Y_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(colX[2], knobY)), module, Matrix3x3::BLEED_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(colX[0], knobY)), module, Matrix3x3::SCAN_X_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(colX[1], knobY)), module, Matrix3x3::SCAN_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(colX[2], knobY)), module, Matrix3x3::BLEED_PARAM));
 
 		// Row 2: Square Shaped Matrix with 5mm LEDs (Center Y = 45.50 mm)
 		// 3x3 LED centers: X = [22.48, 30.48, 38.48], Y = [37.50, 45.50, 53.50]
@@ -261,9 +261,9 @@ struct Matrix3x3Widget : ModuleWidget {
 
 		// Row 3: Three CV Depth Input Jacks (Center Y = 70.00 mm)
 		float cvY = 70.00f;
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(colX[0], cvY)), module, Matrix3x3::SCAN_X_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(colX[1], cvY)), module, Matrix3x3::SCAN_Y_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(colX[2], cvY)), module, Matrix3x3::BLEED_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(colX[0], cvY)), module, Matrix3x3::SCAN_X_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(colX[1], cvY)), module, Matrix3x3::SCAN_Y_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(colX[2], cvY)), module, Matrix3x3::BLEED_CV_INPUT));
 
 		// Lower Section: Left Attenuverters & Right Outputs
 		// Anchored from bottom row at fixed Y = 118.00 mm (pitch 13.5 mm -> 91.00, 104.50, 118.00 mm)
@@ -274,8 +274,8 @@ struct Matrix3x3Widget : ModuleWidget {
 		for (int r = 0; r < 3; ++r) {
 			for (int c = 0; c < 3; ++c) {
 				int idx = r * 3 + c;
-				addParam(createParamCentered<Trimpot>(mm2px(Vec(trimX[c], cellY[r])), module, Matrix3x3::ATTEN_1_PARAM + idx));
-				addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(outX[c], cellY[r])), module, Matrix3x3::OUT_1_OUTPUT + idx));
+				addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(trimX[c], cellY[r])), module, Matrix3x3::ATTEN_1_PARAM + idx));
+				addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(outX[c], cellY[r])), module, Matrix3x3::OUT_1_OUTPUT + idx));
 			}
 		}
 	}
@@ -320,6 +320,8 @@ struct Matrix3x3Widget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

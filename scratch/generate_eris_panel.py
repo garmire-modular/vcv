@@ -76,7 +76,7 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
 
 
 def render_section_divider(center_y, panel_w, hi_color="#999999", sh_color="#505050"):
-    divider_w = panel_w * 0.81
+    divider_w = panel_w * 0.80
     x_start = panel_w - divider_w
     top_y = center_y - 0.150
     bot_y = center_y
@@ -108,11 +108,6 @@ def main():
         render_qs_text(ddin_bold, "ERIS", panel_w / 2.0, 7.620, title_scale, "#ffffff", "ERIS")
     ]
 
-    version_block = [
-        '  <!-- Label: "v1.0.3" -->',
-        render_qs_text(qs_reg_font, "v1.0.3", panel_w / 2.0, 10.414, 0.001600, "#aaaaaa", "v1.0.3")
-    ]
-
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.1f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.1f}">',
@@ -139,8 +134,6 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    svg_parts.extend(version_block)
-
     # 4 Columns across 71.12 mm: x = [8.56, 26.23, 44.89, 62.56] mm
     col_x = [8.56, 26.23, 44.89, 62.56]
 

@@ -104,164 +104,13 @@ struct Circe : Module {
 
 	VoiceState voices[16];
 
-	struct FreqParamQuantity : ParamQuantity {
-		Circe* getCirce() {
-			return dynamic_cast<Circe*>(module);
-		}
-
-		float getDisplayValue() override {
-			Circe* circe = getCirce();
-			if (!circe) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (circe->paramQuantities.size() > Circe::FINE_PARAM) ? circe->params[Circe::FINE_PARAM].getValue() : 0.f;
-
-			if (circe->rangeMode == Circe::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (circe->rangeMode == Circe::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Circe* circe = getCirce();
-			if (!circe) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (circe->rangeMode == Circe::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float rawVal, bool isPeriod) {
-			Circe* circe = getCirce();
-			if (!circe) return;
-
-			float fine = (circe->paramQuantities.size() > Circe::FINE_PARAM) ? circe->params[Circe::FINE_PARAM].getValue() : 0.f;
-			float newCoarse = getValue();
-
-			if (circe->rangeMode == Circe::RANGE_VERY_SLOW) {
-				float targetPeriodS = isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 1e6f);
-				if (targetPeriodS <= 1e-5f) targetPeriodS = 1e-5f;
-
-				float fineFactor = 1.0f - fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float tCoarse = targetPeriodS / fineFactor;
-				if (tCoarse <= 1e-6f) tCoarse = 1e-6f;
-
-				float ratio = tCoarse / 600.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(0.1f / 600.0f);
-			} else if (circe->rangeMode == Circe::RANGE_LFO) {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 0.01f);
-				float fCoarse = targetHz - fine * 20.0f;
-				if (fCoarse <= 0.01f) {
-					newCoarse = 0.0f;
-				} else {
-					newCoarse = std::sqrt((fCoarse - 0.01f) / 199.99f);
-				}
-			} else {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 100.f);
-				float fineFactor = 1.0f + fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float fCoarse = targetHz / fineFactor;
-				if (fCoarse <= 1.0f) fCoarse = 1.0f;
-
-				float ratio = fCoarse / 150.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(2000.0f / 150.0f);
-			}
-
-			setValue(clampf(newCoarse, 0.0f, 1.0f));
-		}
-
-		void setDisplayValue(float displayValue) override {
-			Circe* circe = getCirce();
-			if (!circe) {
-				ParamQuantity::setDisplayValue(displayValue);
-				return;
-			}
-			bool isPeriod = (circe->rangeMode == Circe::RANGE_VERY_SLOW);
-			setFrequencyValue(displayValue, isPeriod);
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Circe* circe = getCirce();
-			if (!circe) {
-				ParamQuantity::setDisplayValueString(s);
-				return;
-			}
-
-			std::string str = s;
-			std::string lowerStr = s;
-			for (char& c : lowerStr) c = (char)std::tolower((unsigned char)c);
-
-			enum UnitType { UNIT_NONE, UNIT_HZ, UNIT_KHZ, UNIT_MHZ, UNIT_SEC, UNIT_MS };
-			UnitType unitType = UNIT_NONE;
-
-			if (lowerStr.find("khz") != std::string::npos) {
-				unitType = UNIT_KHZ;
-			} else if (lowerStr.find("mhz") != std::string::npos) {
-				unitType = UNIT_MHZ;
-			} else if (lowerStr.find("hz") != std::string::npos) {
-				unitType = UNIT_HZ;
-			} else if (lowerStr.find("ms") != std::string::npos) {
-				unitType = UNIT_MS;
-			} else if (lowerStr.find("s") != std::string::npos || lowerStr.find("sec") != std::string::npos) {
-				unitType = UNIT_SEC;
-			}
-
-			char* endPtr = nullptr;
-			float rawVal = std::strtof(str.c_str(), &endPtr);
-			if (endPtr == str.c_str()) return;
-
-			bool isPeriod;
-			float finalVal;
-
-			if (unitType == UNIT_SEC) {
-				isPeriod = true;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_MS) {
-				isPeriod = true;
-				finalVal = rawVal * 0.001f;
-			} else if (unitType == UNIT_HZ) {
-				isPeriod = false;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_KHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000.0f;
-			} else if (unitType == UNIT_MHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000000.0f;
-			} else {
-				isPeriod = (circe->rangeMode == Circe::RANGE_VERY_SLOW);
-				finalVal = rawVal;
-			}
-
-			setFrequencyValue(finalVal, isPeriod);
-		}
-
-		std::string getUnit() override {
-			Circe* circe = getCirce();
-			if (!circe) return "";
-			return (circe->rangeMode == Circe::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Circe, FINE_PARAM>;
 
 	Circe() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Coarse Frequency (0.0 to 1.0)
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5477f, "Frequency", "");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 
 		// Fine Frequency (-1.0 to +1.0 for +/- 10% trim)
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
@@ -312,17 +161,12 @@ struct Circe : Module {
 	}
 
 	float calculateBaseFrequency(float coarse, float fine) const {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float t = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			return 1.0f / t;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + 199.99f * coarse * coarse;
-			return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-		}
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
+	}
+
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
 	}
 
 	void process(const ProcessArgs& args) override {
@@ -384,16 +228,18 @@ struct Circe : Module {
 						vs.syncPeriod = vs.timeSinceSync;
 					}
 					vs.timeSinceSync = 0.f;
-					vs.basePhase = 0.f;
-					syncTriggered = true;
-					vs.syncPulse.trigger(1e-4f);
+					if (garmire::freq::shouldHardResetOnSync(fineParam)) {
+						vs.basePhase = 0.f;
+						syncTriggered = true;
+						vs.syncPulse.trigger(1e-4f);
+					}
 				}
 			} else {
 				vs.syncPeriod = 0.f;
 			}
 
 			// Base Frequency: track sync frequency if locked, else internal reference
-			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? (1.f / vs.syncPeriod) : defaultF0;
+			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? garmire::freq::applySyncWithFine(vs.syncPeriod, fineParam) : defaultF0;
 
 			// Frequency 1V/Oct modulation
 			float freqCv = inputs[FREQ_CV_INPUT].getPolyVoltage(c);
@@ -647,8 +493,8 @@ struct CirceWidget : ModuleWidget {
 		setPanel(panel);
 
 		// Row 1: FREQ & FINE Knobs (10.82 and 29.82 mm at Center Y = 21.59 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(10.82, 21.59)), module, Circe::FREQ_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(29.82, 21.59)), module, Circe::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 21.59)), module, Circe::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 21.59)), module, Circe::FINE_PARAM));
 
 		// Concentric Illuminated Ring and Range Button at center X = 20.32 mm (21.59 mm)
 		// 1. Light ring added FIRST via addChild (renders in background under button cap)
@@ -657,40 +503,40 @@ struct CirceWidget : ModuleWidget {
 		addParam(createParamCentered<CirceCustomButton>(mm2px(Vec(20.32, 21.59)), module, Circe::RANGE_PARAM));
 
 		// Row 2: CROP & ECLIPSE Knobs (Center Y = 37.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(10.82, 37.00)), module, Circe::CROP_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(29.82, 37.00)), module, Circe::ECLIPSE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 37.00)), module, Circe::CROP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 37.00)), module, Circe::ECLIPSE_PARAM));
 
 		// Row 3: PHASE & STRETCH Knobs (Center Y = 52.50 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(10.82, 52.50)), module, Circe::PHASE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(29.82, 52.50)), module, Circe::STRETCH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 52.50)), module, Circe::PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 52.50)), module, Circe::STRETCH_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots (3 Columns: 8.82, 20.32, 31.82 mm)
 		// Row 1 Attenuverters: FREQ, CROP, ECLIPSE (Center Y = 70.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(8.82, 70.00)), module, Circe::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(20.32, 70.00)), module, Circe::CROP_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(31.82, 70.00)), module, Circe::ECLIPSE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(8.82, 70.00)), module, Circe::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 70.00)), module, Circe::CROP_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.82, 70.00)), module, Circe::ECLIPSE_TRIM_PARAM));
 
 		// Row 2 Attenuverters: FM, PHASE, STRETCH (Center Y = 79.50 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(8.82, 79.50)), module, Circe::FM_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(20.32, 79.50)), module, Circe::PHASE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(31.82, 79.50)), module, Circe::STRETCH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(8.82, 79.50)), module, Circe::FM_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 79.50)), module, Circe::PHASE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.82, 79.50)), module, Circe::STRETCH_TRIM_PARAM));
 
 		// Zone 4: I/O Jacks
 		// Row 1 (Inputs): FREQ, CROP, ECLIPSE (Center Y = 94.50 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(8.82, 94.50)), module, Circe::FREQ_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(20.32, 94.50)), module, Circe::CROP_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(31.82, 94.50)), module, Circe::ECLIPSE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 94.50)), module, Circe::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 94.50)), module, Circe::CROP_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 94.50)), module, Circe::ECLIPSE_CV_INPUT));
 
 		// Row 2 (Inputs): FM, PHASE, STRETCH (Center Y = 106.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(8.82, 106.00)), module, Circe::FM_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(20.32, 106.00)), module, Circe::PHASE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(31.82, 106.00)), module, Circe::STRETCH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 106.00)), module, Circe::FM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 106.00)), module, Circe::PHASE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 106.00)), module, Circe::STRETCH_CV_INPUT));
 
 		// Row 3 (Sync & Outputs): SYNC IN, X OUT, Y OUT, SYNC OUT (Center Y = 118.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(6.07, 118.00)), module, Circe::SYNC_INPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(15.57, 118.00)), module, Circe::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(25.07, 118.00)), module, Circe::Y_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(34.57, 118.00)), module, Circe::SYNC_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(6.07, 118.00)), module, Circe::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(15.57, 118.00)), module, Circe::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(25.07, 118.00)), module, Circe::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(34.57, 118.00)), module, Circe::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -732,6 +578,8 @@ struct CirceWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

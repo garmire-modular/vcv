@@ -117,115 +117,7 @@ struct Polly : Module {
 
 	VoiceState voices[16];
 
-	struct FreqParamQuantity : ParamQuantity {
-		Polly* getPolly() {
-			return dynamic_cast<Polly*>(this->module);
-		}
-
-		std::string getDisplayValueString() override {
-			Polly* polly = getPolly();
-			if (!polly) return "0.0";
-			float coarse = getValue();
-			float fine = polly->params[FINE_PARAM].getValue();
-			float freq = polly->calculateBaseFrequency(coarse, fine);
-
-			char buf[32];
-			if (polly->rangeMode == RANGE_VERY_SLOW) {
-				float period = (freq > 1e-6f) ? (1.0f / freq) : 600.0f;
-				std::snprintf(buf, sizeof(buf), "%.2f", period);
-			} else {
-				if (freq < 10.0f) {
-					std::snprintf(buf, sizeof(buf), "%.3f", freq);
-				} else if (freq < 100.0f) {
-					std::snprintf(buf, sizeof(buf), "%.2f", freq);
-				} else {
-					std::snprintf(buf, sizeof(buf), "%.1f", freq);
-				}
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float val, bool isPeriod) {
-			Polly* polly = getPolly();
-			if (!polly) return;
-			float fine = polly->params[FINE_PARAM].getValue();
-
-			if (polly->rangeMode == RANGE_VERY_SLOW) {
-				float period = isPeriod ? val : ((val > 1e-6f) ? (1.0f / val) : 600.0f);
-				period = clampf(period, 0.05f, 1000.0f);
-				float tCoarse = period / (1.0f - fine * 0.10f);
-				tCoarse = clampf(tCoarse, 0.1f, 600.0f);
-				float coarse = std::log(tCoarse / 600.0f) / std::log(0.1f / 600.0f);
-				setValue(clampf(coarse, 0.0f, 1.0f));
-			} else if (polly->rangeMode == RANGE_LFO) {
-				float freq = isPeriod ? ((val > 1e-6f) ? (1.0f / val) : 0.01f) : val;
-				freq = clampf(freq, 0.01f, 250.0f);
-				float fCoarse = freq - fine * 20.0f;
-				fCoarse = clampf(fCoarse, 0.01f, 200.0f);
-				float coarse = std::sqrt((fCoarse - 0.01f) / 199.99f);
-				setValue(clampf(coarse, 0.0f, 1.0f));
-			} else {
-				float freq = isPeriod ? ((val > 1e-6f) ? (1.0f / val) : 150.0f) : val;
-				freq = clampf(freq, 100.0f, 2500.0f);
-				float fCoarse = freq - fine * 0.10f;
-				fCoarse = clampf(fCoarse, 150.0f, 2000.0f);
-				float coarse = std::log(fCoarse / 150.0f) / std::log(2000.0f / 150.0f);
-				setValue(clampf(coarse, 0.0f, 1.0f));
-			}
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Polly* polly = getPolly();
-			if (!polly) return;
-
-			std::string lowerStr = s;
-			for (char& c : lowerStr) c = (char)std::tolower((unsigned char)c);
-
-			enum UnitType { UNIT_DEFAULT, UNIT_SEC, UNIT_MS, UNIT_HZ, UNIT_KHZ, UNIT_MHZ };
-			UnitType unitType = UNIT_DEFAULT;
-
-			if (lowerStr.find("mhz") != std::string::npos) unitType = UNIT_MHZ;
-			else if (lowerStr.find("khz") != std::string::npos) unitType = UNIT_KHZ;
-			else if (lowerStr.find("hz") != std::string::npos) unitType = UNIT_HZ;
-			else if (lowerStr.find("ms") != std::string::npos) unitType = UNIT_MS;
-			else if (lowerStr.find("s") != std::string::npos || lowerStr.find("sec") != std::string::npos) unitType = UNIT_SEC;
-
-			char* endPtr = nullptr;
-			float rawVal = std::strtof(lowerStr.c_str(), &endPtr);
-			if (endPtr == lowerStr.c_str()) return;
-
-			float finalVal = rawVal;
-			bool isPeriod = false;
-
-			if (unitType == UNIT_SEC) {
-				isPeriod = true;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_MS) {
-				isPeriod = true;
-				finalVal = rawVal / 1000.0f;
-			} else if (unitType == UNIT_HZ) {
-				isPeriod = false;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_KHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000.0f;
-			} else if (unitType == UNIT_MHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000000.0f;
-			} else {
-				isPeriod = (polly->rangeMode == Polly::RANGE_VERY_SLOW);
-				finalVal = rawVal;
-			}
-
-			setFrequencyValue(finalVal, isPeriod);
-		}
-
-		std::string getUnit() override {
-			Polly* polly = getPolly();
-			if (!polly) return "";
-			return (polly->rangeMode == Polly::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Polly, FINE_PARAM>;
 
 	struct SidesParamQuantity : ParamQuantity {
 		std::string getDisplayValueString() override {
@@ -246,7 +138,7 @@ struct Polly : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Row 1: FREQ, RANGE, FINE, SIDES, ANGLE
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5477f, "Frequency", "");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 		configParam<SidesParamQuantity>(SIDES_PARAM, 3.f, 32.f, 4.f, "Sides", "");
@@ -305,17 +197,12 @@ struct Polly : Module {
 	}
 
 	float calculateBaseFrequency(float coarse, float fine) const {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float t = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			return 1.0f / t;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + 199.99f * coarse * coarse;
-			return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse + fine * 0.10f, 100.0f, 2500.0f);
-		}
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
+	}
+
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
 	}
 
 	void process(const ProcessArgs& args) override {
@@ -389,16 +276,18 @@ struct Polly : Module {
 						vs.syncPeriod = vs.timeSinceSync;
 					}
 					vs.timeSinceSync = 0.f;
-					vs.basePhase = 0.f;
-					syncTriggered = true;
-					vs.syncPulse.trigger(1e-4f);
+					if (garmire::freq::shouldHardResetOnSync(fineParam)) {
+						vs.basePhase = 0.f;
+						syncTriggered = true;
+						vs.syncPulse.trigger(1e-4f);
+					}
 				}
 			} else {
 				vs.syncPeriod = 0.f;
 			}
 
 			// Base Frequency
-			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? (1.f / vs.syncPeriod) : defaultF0;
+			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? garmire::freq::applySyncWithFine(vs.syncPeriod, fineParam) : defaultF0;
 			float freqCv = inputs[FREQ_CV_INPUT].getPolyVoltage(c);
 			float fCarrier = f0 * std::pow(2.f, freqCv * fTrim);
 
@@ -845,6 +734,8 @@ struct PollyWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.09");
 	}
 };
 

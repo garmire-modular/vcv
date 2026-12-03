@@ -157,6 +157,8 @@ struct SumMultWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 
 	SumMultWidget(SumMultModule* module) {
@@ -182,20 +184,20 @@ struct SumMultWidget : ModuleWidget {
 
 		// Center column of jacks (x = 7.62 mm)
 		// Pair 1: Input 1 (X1, Y1)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 23.00)), module, SumMultModule::X1_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 35.50)), module, SumMultModule::Y1_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 23.00)), module, SumMultModule::X1_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 35.50)), module, SumMultModule::Y1_INPUT));
 
 		// Pair 2: Input 2 (X2, Y2)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 50.50)), module, SumMultModule::X2_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 63.00)), module, SumMultModule::Y2_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 50.50)), module, SumMultModule::X2_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 63.00)), module, SumMultModule::Y2_INPUT));
 
 		// Pair 3: Sum Outputs (X1 + X2, Y1 + Y2)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 78.00)), module, SumMultModule::SUM_X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 90.50)), module, SumMultModule::SUM_Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 78.00)), module, SumMultModule::SUM_X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 90.50)), module, SumMultModule::SUM_Y_OUTPUT));
 
 		// Pair 4: Mult Outputs ((X1 * X2)/5V, (Y1 * Y2)/5V)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 105.50)), module, SumMultModule::MULT_X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, SumMultModule::MULT_Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 105.50)), module, SumMultModule::MULT_X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, SumMultModule::MULT_Y_OUTPUT));
 	}
 };
 

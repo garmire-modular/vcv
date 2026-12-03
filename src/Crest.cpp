@@ -229,37 +229,37 @@ struct CrestWidget : ModuleWidget {
 
 		// Top 2/3: Main Controls & Attenuverters
 		// Row 1: X & Y Crest Knobs (Center Y = 21.59 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 21.59)), module, Crest::CREST_X_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 21.59)), module, Crest::CREST_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Crest::CREST_X_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Crest::CREST_Y_PARAM));
 
 		// Row 2: X & Y Tilt Knobs (Center Y = 43.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 43.00)), module, Crest::TILT_X_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 43.00)), module, Crest::TILT_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Crest::TILT_X_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Crest::TILT_Y_PARAM));
 
 		// Row 3: Crest CV Depth Trimpots (Aligned with Smooth/Wiggle: Center Y = 61.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 61.00)), module, Crest::CREST_X_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 61.00)), module, Crest::CREST_Y_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Crest::CREST_X_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 61.00)), module, Crest::CREST_Y_TRIM_PARAM));
 
 		// Row 4: Tilt CV Depth Trimpots (Aligned with Smooth/Wiggle: Center Y = 73.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 73.00)), module, Crest::TILT_X_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 73.00)), module, Crest::TILT_Y_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 73.00)), module, Crest::TILT_X_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 73.00)), module, Crest::TILT_Y_TRIM_PARAM));
 
 		// Bottom 1/3: I/O Jacks
 		// Row 1: Signal Inputs (Center Y = 89.50 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 89.50)), module, Crest::X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 89.50)), module, Crest::Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 89.50)), module, Crest::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 89.50)), module, Crest::Y_INPUT));
 
 		// Row 2: Crest CV Inputs (Center Y = 99.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 99.00)), module, Crest::CREST_X_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 99.00)), module, Crest::CREST_Y_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 99.00)), module, Crest::CREST_X_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 99.00)), module, Crest::CREST_Y_CV_INPUT));
 
 		// Row 3: Tilt CV Inputs (Center Y = 108.50 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 108.50)), module, Crest::TILT_X_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 108.50)), module, Crest::TILT_Y_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 108.50)), module, Crest::TILT_X_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 108.50)), module, Crest::TILT_Y_CV_INPUT));
 
 		// Row 4: Signal Outputs (Center Y = 118.00 mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, Crest::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 118.00)), module, Crest::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, Crest::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 118.00)), module, Crest::Y_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -285,6 +285,8 @@ struct CrestWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

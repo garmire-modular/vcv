@@ -4,6 +4,19 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 import pathops
 
+def render_section_divider(center_y, panel_w, hi_color='#999999', sh_color='#5e5e5e'):
+    divider_w = panel_w * 0.80
+    x_start = panel_w - divider_w
+    top_y = center_y - 0.150
+    bot_y = center_y
+    return (
+        f'  <!-- Section Divider at Center Y = {center_y:.2f}mm (Width = {divider_w:.3f}mm, Right-Aligned) -->\n'
+        f'  <g>\n'
+        f'    <rect x="{x_start:.3f}" y="{top_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{hi_color}" />\n'
+        f'    <rect x="{x_start:.3f}" y="{bot_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{sh_color}" />\n'
+        f'  </g>'
+    )
+
 def get_simplified_glyph_path(font, char):
     cmap = font.getBestCmap()
     gname = cmap[ord(char)] if cmap and ord(char) in cmap else char
@@ -58,10 +71,6 @@ def main():
     ]
 
     # Version "v2.0.0" (keep existing baseline 10.414)
-    v210_version_block = [
-        render_qs_text(qs_reg_font, "v2.0.0", 25.40, 10.414, ver_scale, "#aaaaaa", "Version v2.0.0")
-    ]
-
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<svg xmlns="http://www.w3.org/2000/svg" width="50.80mm" height="128.5mm" viewBox="0 0 50.80 128.5">',
@@ -75,16 +84,14 @@ def main():
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Positioned at Y = 52.50mm) -->',
-        '  <line x1="2.54" y1="52.50" x2="48.26" y2="52.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(52.50, 50.80),
         '',
         '  <!-- Delineator Line 2 (Positioned at Y = 80.50mm) -->',
-        '  <line x1="2.54" y1="80.50" x2="48.26" y2="80.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(80.50, 50.80),
         '',
         ''
     ]
     svg_parts.extend(chromance_title_block)
-    svg_parts.extend(v210_version_block)
-
     # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
     # Row 1 Main Knobs: FREQ (10.16), FINE (25.40), MULT/DIV (40.64) (Header Y = 13.070mm)
     svg_parts.append(render_qs_text(ddin_cond_bold, "FREQ", 10.16, 13.070, knob_scale, "#1c1c1c", "FREQ"))

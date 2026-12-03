@@ -5,6 +5,19 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 import pathops
 
+def render_section_divider(center_y, panel_w, hi_color='#999999', sh_color='#5e5e5e'):
+    divider_w = panel_w * 0.80
+    x_start = panel_w - divider_w
+    top_y = center_y - 0.150
+    bot_y = center_y
+    return (
+        f'  <!-- Section Divider at Center Y = {center_y:.2f}mm (Width = {divider_w:.3f}mm, Right-Aligned) -->\n'
+        f'  <g>\n'
+        f'    <rect x="{x_start:.3f}" y="{top_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{hi_color}" />\n'
+        f'    <rect x="{x_start:.3f}" y="{bot_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{sh_color}" />\n'
+        f'  </g>'
+    )
+
 def get_simplified_glyph_path(font, char):
     cmap = font.getBestCmap()
     gname = cmap[ord(char)] if cmap and ord(char) in cmap else char
@@ -88,11 +101,6 @@ def main():
         render_qs_text(ddin_bold, "BITTERROOT", panel_w / 2.0, 7.620, title_scale, "#ffffff", "BITTERROOT")
     ]
 
-    version_block = [
-        '  <!-- Label: "v2.0.0" -->',
-        render_qs_text(qs_reg_font, "v2.0.0", panel_w / 2.0, 10.414, 0.001600, "#aaaaaa", "v2.0.0")
-    ]
-
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
@@ -104,10 +112,10 @@ def main():
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Between Effects and Master Section at Y = 70.00mm) -->',
-        f'  <line x1="3.00" y1="70.00" x2="{panel_w - 3.00:.2f}" y2="70.00" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(70.00, panel_w),
         '',
         '  <!-- Delineator Line 2 (Between Master Section and 12x3 CV Matrix at Y = 88.50mm) -->',
-        f'  <line x1="3.00" y1="88.50" x2="{panel_w - 3.00:.2f}" y2="88.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(88.50, panel_w),
         '',
         '  <!-- 3x3 Activity LED Matrix Bezel & Apertures (Centered at 49.50mm, 79.50mm) -->',
         '  <rect x="43.500" y="73.500" width="12.000" height="12.000" rx="1.500" fill="#222222" stroke="#444444" stroke-width="0.300"/>',
@@ -124,8 +132,6 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    svg_parts.extend(version_block)
-
     # ---------------- Zone 2: Effect Blocks (Rows 1, 2, 3) ----------------
     # Row 1 Block Titles & Knobs (Knobs Center Y = 23.50, Header Y = 13.80, Subheader Y = 16.50)
     svg_parts.append(render_qs_text(qs_font, "MORTON", col_1, 13.800, 0.002400, "#1c1c1c", "MORTON"))

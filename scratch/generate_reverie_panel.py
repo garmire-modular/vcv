@@ -123,9 +123,7 @@ def render_skin(skin: dict):
 
     # Header: Module Title (centered at W/2 = 50.80 mm) & Version Tag
     title_d = text_to_svg_path("REVERIE", FONT_TITLE, SCALE_16PT, W / 2.0, 8.000, align='center', tracking=0.35)
-    ver_d   = text_to_svg_path(VERSION, FONT_VER, SCALE_4_5PT, W - 2.15, 8.000, align='right')
     svg.append(f'  <path d="{title_d}" fill="{title_color}" />')
-    svg.append(f'  <path d="{ver_d}" fill="#aaaaaa" />')
 
     # =========================================================================
     # LEFT CONTROLS (Columns: 7.00, 22.65, 38.30 mm)

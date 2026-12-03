@@ -127,7 +127,6 @@ def generate_panel(skin):
         '',
         '  <!-- Zone 1: Header & Title (Fixed Y = 8.000 mm) -->',
         render_text_centered(ddin_bold, 'SWAP XL', panel_w / 2.0, 8.000, 0.005644, title_color, 'SWAP XL'),
-        render_text_right(quicksand, 'v1.0.0', panel_w - 2.150, 8.000, 0.001600, version_color, 'v1.0.0'),
         '',
         '  <!-- Column Headers (Y = 15.500 mm) -->',
     ]

@@ -7,6 +7,19 @@ import pathops
 import resvg_py
 from skin_generator_helper import write_triple_skins
 
+def render_section_divider(center_y, panel_w, hi_color='#999999', sh_color='#5e5e5e'):
+    divider_w = panel_w * 0.80
+    x_start = panel_w - divider_w
+    top_y = center_y - 0.150
+    bot_y = center_y
+    return (
+        f'  <!-- Section Divider at Center Y = {center_y:.2f}mm (Width = {divider_w:.3f}mm, Right-Aligned) -->\n'
+        f'  <g>\n'
+        f'    <rect x="{x_start:.3f}" y="{top_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{hi_color}" />\n'
+        f'    <rect x="{x_start:.3f}" y="{bot_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{sh_color}" />\n'
+        f'  </g>'
+    )
+
 def get_simplified_glyph_path(font, char):
     cmap = font.getBestCmap()
     gname = cmap[ord(char)] if cmap and ord(char) in cmap else char
@@ -121,11 +134,6 @@ def generate_panel_svg(m, ddin_bold, ddin_cond_bold, ddin_cond, qs_reg_font):
     ]
 
     # Version tag "v2.0.0" (keep existing baseline Y = 10.414)
-    version_block = [
-        '  <!-- Label: "v2.0.0" -->',
-        render_font_text(qs_reg_font, "v2.0.0", center_x, 10.414, 0.001600, "#aaaaaa", "v2.0.0")
-    ]
-
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
@@ -137,15 +145,13 @@ def generate_panel_svg(m, ddin_bold, ddin_cond_bold, ddin_cond, qs_reg_font):
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 52.50mm) -->',
-        '  <line x1="2.54" y1="52.50" x2="27.94" y2="52.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(52.50, panel_w),
         '',
         '  <!-- Delineator Line 2 (Attenuverters / I/O Jacks at Y = 80.50mm) -->',
-        '  <line x1="2.54" y1="80.50" x2="27.94" y2="80.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(80.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
-    svg_parts.extend(version_block)
-
     # Knob Columns: X1 = 7.62 mm, X2 = 22.86 mm
     x1 = 7.62
     x2 = 22.86

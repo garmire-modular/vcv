@@ -239,38 +239,38 @@ struct AntsWidget : ModuleWidget {
 
 		// Main Controls
 		// Row 1: COUNT (7.62 mm) & LENGTH (22.86 mm) Knobs (Center Y = 21.59 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 21.59)), module, Ants::COUNT_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 21.59)), module, Ants::LENGTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Ants::COUNT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Ants::LENGTH_PARAM));
 
 		// Row 2: POSITION (7.62 mm) & VARIETY (22.86 mm) Knobs (Center Y = 43.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 43.00)), module, Ants::POSITION_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 43.00)), module, Ants::VARIETY_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Ants::POSITION_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Ants::VARIETY_PARAM));
 
 		// Attenuverter Trimpots
 		// Trimpot Row 1: COUNT (7.62 mm) & LENGTH (22.86 mm) (Center Y = 61.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 61.00)), module, Ants::COUNT_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 61.00)), module, Ants::LENGTH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Ants::COUNT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 61.00)), module, Ants::LENGTH_TRIM_PARAM));
 
 		// Trimpot Row 2: POSITION (7.62 mm) & VARIETY (22.86 mm) (Center Y = 73.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 73.00)), module, Ants::POSITION_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 73.00)), module, Ants::VARIETY_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 73.00)), module, Ants::POSITION_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 73.00)), module, Ants::VARIETY_TRIM_PARAM));
 
 		// Bottom I/O Jacks
 		// Row 1: Signal Inputs (Center Y = 89.50 mm): X IN (7.62), Y IN (22.86)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 89.50)), module, Ants::X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 89.50)), module, Ants::Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 89.50)), module, Ants::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 89.50)), module, Ants::Y_INPUT));
 
 		// Row 2: COUNT CV (7.62 mm), LENGTH CV (22.86 mm) (Center Y = 99.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 99.00)), module, Ants::COUNT_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 99.00)), module, Ants::LENGTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 99.00)), module, Ants::COUNT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 99.00)), module, Ants::LENGTH_CV_INPUT));
 
 		// Row 3: POSITION CV (7.62 mm), VARIETY CV (22.86 mm) (Center Y = 108.50 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 108.50)), module, Ants::POSITION_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 108.50)), module, Ants::VARIETY_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 108.50)), module, Ants::POSITION_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 108.50)), module, Ants::VARIETY_CV_INPUT));
 
 		// Row 4: Signal Outputs (Center Y = 118.00 mm): X OUT (7.62), Y OUT (22.86)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, Ants::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 118.00)), module, Ants::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, Ants::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 118.00)), module, Ants::Y_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -296,6 +296,8 @@ struct AntsWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

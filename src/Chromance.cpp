@@ -263,10 +263,14 @@ struct Chromance : Module {
 			internalGateHigh = (state[0].shClockPhase < 0.5f);
 		}
 
+		float fineParamKnob = params[FINE_PARAM].getValue();
 		for (int c = 0; c < channels; c++) {
 			ChannelState& cs = state[c];
 
-			// Hard sync
+			float fineParam = getModParam(FINE_PARAM, FINE_TRIM_PARAM, FINE_CV_INPUT, c);
+			float fineTune = std::pow(1.5f, clamp(fineParam, -1.f, 1.f));
+
+			// Hard sync (fine frequency decouples from hard reset when non-zero)
 			bool hasSync = inputs[SYNC_INPUT].isConnected();
 			if (hasSync) {
 				cs.timeSinceSync += args.sampleTime;
@@ -275,19 +279,18 @@ struct Chromance : Module {
 						cs.syncPeriod = cs.timeSinceSync;
 					}
 					cs.timeSinceSync = 0.f;
-					cs.phase = 0.f;
+					if (garmire::freq::shouldHardResetOnSync(fineParamKnob) && garmire::freq::shouldHardResetOnSync(fineParam)) {
+						cs.phase = 0.f;
+					}
 				}
 			}
 
-			// Freq & Mult/Div & Fine
+			// Freq & Mult/Div
 			float baseFreqParam = getModParam(FREQ_PARAM, FREQ_TRIM_PARAM, FREQ_CV_INPUT, c);
 			float baseFreqPitch = std::pow(2.f, clamp(baseFreqParam, -4.f, 4.f));
 
 			float multDivParam = getModParam(MULTDIV_PARAM, MULTDIV_TRIM_PARAM, MULTDIV_CV_INPUT, c);
 			float multDiv = std::pow(2.f, clamp(multDivParam, -5.f, 5.f));
-
-			float fineParam = getModParam(FINE_PARAM, FINE_TRIM_PARAM, FINE_CV_INPUT, c);
-			float fineTune = std::pow(1.5f, clamp(fineParam, -1.f, 1.f));
 
 			float freq;
 			if (hasSync && cs.syncPeriod > 0.f) {
@@ -387,44 +390,44 @@ struct ChromanceWidget : ModuleWidget {
 
 		// 3 Centered Main Knob Columns: X1 = 10.16mm, X2 = 25.40mm (Midline), X3 = 40.64mm
 		// Row 1 Main Knobs (Frequency Group): FREQ (10.16), FINE (25.40), MULT/DIV (40.64) at Center Y = 21.59mm
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(10.16, 21.59)), module, Chromance::FREQ_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(25.40, 21.59)), module, Chromance::FINE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(40.64, 21.59)), module, Chromance::MULTDIV_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.16, 21.59)), module, Chromance::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(25.40, 21.59)), module, Chromance::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(40.64, 21.59)), module, Chromance::MULTDIV_PARAM));
 
 		// Row 2 Main Knobs (Waveform & Output Group): WAVE (10.16), PHASE (25.40), AMP (40.64) at Center Y = 43.00mm
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(10.16, 43.00)), module, Chromance::WAVE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(25.40, 43.00)), module, Chromance::PHASE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(40.64, 43.00)), module, Chromance::AMP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.16, 43.00)), module, Chromance::WAVE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(25.40, 43.00)), module, Chromance::PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(40.64, 43.00)), module, Chromance::AMP_PARAM));
 
 		// Attenuverters & S/T&H Horizontal Plane (4 Columns: 6.35mm, 19.05mm, 31.75mm, 44.45mm)
 		// Row 1 (Frequency Group): FREQ ATTV (6.35), FINE ATTV (19.05), MULT ATTV (31.75), S/T&H SWITCH + LED (44.45) (Center Y = 61.50mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(6.35, 61.50)), module, Chromance::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(19.05, 61.50)), module, Chromance::FINE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(31.75, 61.50)), module, Chromance::MULTDIV_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(6.35, 61.50)), module, Chromance::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(19.05, 61.50)), module, Chromance::FINE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.75, 61.50)), module, Chromance::MULTDIV_TRIM_PARAM));
 		addParam(createParamCentered<SmallCKSSThree>(mm2px(Vec(42.70, 61.50)), module, Chromance::SH_MODE_PARAM));
 		addChild(createLightCentered<SmallLight<RedLight>>(mm2px(Vec(46.20, 61.50)), module, Chromance::SH_CLK_LIGHT));
 
 		// Row 2 (Waveform & Output Group): WAVE ATTV (6.35), PHASE ATTV (19.05), AMP ATTV (31.75), S/T&H RATE TRIMPOT (44.45) (Center Y = 72.50mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(6.35, 72.50)), module, Chromance::WAVE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(19.05, 72.50)), module, Chromance::PHASE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(31.75, 72.50)), module, Chromance::AMP_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(44.45, 72.50)), module, Chromance::SH_RATE_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(6.35, 72.50)), module, Chromance::WAVE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(19.05, 72.50)), module, Chromance::PHASE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.75, 72.50)), module, Chromance::AMP_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(44.45, 72.50)), module, Chromance::SH_RATE_PARAM));
 
 		// Jack Grid (3 Rows x 3 Columns: 10.16mm, 25.40mm, 40.64mm) with generous 13mm pitch
 		// Jack Row 1 (Frequency CV Inputs, Center Y = 92.00mm): FREQ (10.16), FINE (25.40), MULT (40.64)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(10.16, 92.00)), module, Chromance::FREQ_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(25.40, 92.00)), module, Chromance::FINE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(40.64, 92.00)), module, Chromance::MULTDIV_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(10.16, 92.00)), module, Chromance::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 92.00)), module, Chromance::FINE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(40.64, 92.00)), module, Chromance::MULTDIV_CV_INPUT));
 
 		// Jack Row 2 (Waveform & Output CV Inputs, Center Y = 105.00mm): WAVE (10.16), PHASE (25.40), AMP (40.64)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(10.16, 105.00)), module, Chromance::WAVE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(25.40, 105.00)), module, Chromance::PHASE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(40.64, 105.00)), module, Chromance::AMP_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(10.16, 105.00)), module, Chromance::WAVE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 105.00)), module, Chromance::PHASE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(40.64, 105.00)), module, Chromance::AMP_CV_INPUT));
 
 		// Jack Row 3 (Bottom Row Outputs & Auxiliary Inputs, Center Y = 118.00mm): SYNC IN (10.16), OUT (25.40), S/T&H IN (40.64)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(10.16, 118.00)), module, Chromance::SYNC_INPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(25.40, 118.00)), module, Chromance::OUT_OUTPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(40.64, 118.00)), module, Chromance::CLK_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(10.16, 118.00)), module, Chromance::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 118.00)), module, Chromance::OUT_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(40.64, 118.00)), module, Chromance::CLK_INPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -481,6 +484,8 @@ struct ChromanceWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

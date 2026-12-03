@@ -106,10 +106,6 @@ def main():
     ]
 
     # Version tag "v1.0.3" in Quicksand-Regular (4.5 pt, scale 0.001600, right margin X = W - 2.15 mm = 38.490 mm, baseline 8.000)
-    version_block = [
-        render_text_right(qs_reg_font, "v1.0.3", panel_w - 2.150, 8.000, 0.001600, "#aaaaaa", "v1.0.3")
-    ]
-
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.1f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.1f}">',
@@ -172,7 +168,6 @@ def main():
     ]
 
     svg_parts.extend(title_block)
-    svg_parts.extend(version_block)
     svg_parts.append('</svg>')
 
     os.makedirs('res', exist_ok=True)

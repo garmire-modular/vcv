@@ -6,6 +6,10 @@ using namespace rack;
 // Forward-declare the plugin instance
 extern Plugin* pluginInstance;
 
+#define GARMIRE_HAVE_RACK
+#include "GarmireWidgets.hpp"
+#include "GarmireFreq.hpp"
+
 // Forward-declare each module Model
 extern Model* modelChromance;
 extern Model* modelAnts;

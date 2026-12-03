@@ -245,100 +245,22 @@ struct Reverie : Module {
     struct RangeParamQuantity : ParamQuantity {
         std::string getDisplayValueString() override {
             Reverie* m = dynamic_cast<Reverie*>(module);
-            if (!m) return "Medium (0.01 - 200 Hz)";
-            if (m->rangeMode == 0) return "Slow (5 min - 2 Hz)";
-            if (m->rangeMode == 1) return "Medium (0.01 - 200 Hz)";
-            return "Audio (10 - 20,000 Hz)";
+            if (!m) return "LFO (0.01 Hz - 200 Hz)";
+            if (m->rangeMode == 0) return "Very Slow (600s - 0.1s)";
+            if (m->rangeMode == 1) return "LFO (0.01 Hz - 200 Hz)";
+            return "VCO (150 Hz - 2000 Hz)";
         }
     };
 
-    struct FreqParamQuantity : ParamQuantity {
-        float computeFreq(int mode, float normVal, float fineVal) const {
-            float fineMult = std::pow(2.f, (fineVal * 100.f) / 1200.f);
-            if (mode == 0) {
-                float p = (1.f / 300.f) * std::pow(600.f, normVal);
-                return clamp(p * fineMult, 1.f / 300.f, 2.0f);
-            } else if (mode == 1) {
-                float p = 0.01f * std::pow(20000.f, normVal);
-                return clamp(p * fineMult, 0.01f, 200.f);
-            } else {
-                float p = 10.f * std::pow(2000.f, normVal);
-                return clamp(p * fineMult, 10.f, 20000.f);
-            }
-        }
-
-        std::string getDisplayValueString() override {
-            Reverie* mod = dynamic_cast<Reverie*>(module);
-            int mode = mod ? mod->rangeMode : 1;
-            float fineVal = mod ? mod->params[FINE_PARAM].getValue() : 0.f;
-            float f = computeFreq(mode, getValue(), fineVal);
-            if (f < 1.0f) {
-                float period = 1.0f / std::max(f, 1e-6f);
-                if (period >= 60.0f) {
-                    return string::f("%.2f min (%.4f Hz)", period / 60.0f, f);
-                }
-                return string::f("%.2f s (%.3f Hz)", period, f);
-            } else if (f >= 1000.0f) {
-                return string::f("%.2f kHz", f / 1000.0f);
-            }
-            return string::f("%.2f Hz", f);
-        }
-
-        void setDisplayValueString(std::string s) override {
-            Reverie* mod = dynamic_cast<Reverie*>(module);
-            int mode = mod ? mod->rangeMode : 1;
-
-            std::string clean;
-            for (char c : s) {
-                if (!std::isspace((unsigned char)c))
-                    clean += (char)std::tolower((unsigned char)c);
-            }
-            if (clean.empty()) return;
-
-            char* endptr = nullptr;
-            float val = std::strtof(clean.c_str(), &endptr);
-            if (endptr == clean.c_str() || val <= 0.f) return;
-
-            std::string unit(endptr);
-            float targetHz = val;
-            if (unit == "ms" || unit == "msec" || unit == "millisecond" || unit == "milliseconds") {
-                targetHz = 1000.0f / val;
-            } else if (unit == "s" || unit == "sec" || unit == "secs" || unit == "second" || unit == "seconds") {
-                targetHz = 1.0f / val;
-            } else if (unit == "m" || unit == "min" || unit == "mins" || unit == "minute" || unit == "minutes") {
-                targetHz = 1.0f / (val * 60.0f);
-            } else if (unit == "khz") {
-                targetHz = val * 1000.0f;
-            } else if (unit == "hz" || unit.empty()) {
-                targetHz = val;
-            }
-
-            float norm = 0.5f;
-            if (mode == 0) {
-                targetHz = clamp(targetHz, 1.f / 300.f, 2.0f);
-                norm = std::log(targetHz * 300.f) / std::log(600.f);
-            } else if (mode == 1) {
-                targetHz = clamp(targetHz, 0.01f, 200.f);
-                norm = std::log(targetHz / 0.01f) / std::log(20000.f);
-            } else {
-                targetHz = clamp(targetHz, 10.f, 20000.f);
-                norm = std::log(targetHz / 10.f) / std::log(2000.f);
-            }
-            setValue(clamp(norm, 0.f, 1.f));
-        }
-
-        std::string getUnit() override {
-            return "";
-        }
-    };
+    using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Reverie, FINE_PARAM>;
 
     Reverie() {
         config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
 
-        // Default FREQ_PARAM = 0.878321f -> 60.00 Hz in Medium (LFO) range
-        configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.878321f, "Frequency");
+        // Default FREQ_PARAM = 0.5f -> 60.00 Hz in LFO range, 523.25 Hz in VCO range, 5.00 s in Very Slow range
+        configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
         configParam<RangeParamQuantity>(RANGE_PARAM, 0.f, 1.f, 0.f, "Range time-scale");
-        configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", " cents", 0.f, 100.f);
+        configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 
         // Default CYCLES_PARAM = 2.0f -> 16 cycles
         configParam<CyclesParamQuantity>(CYCLES_PARAM, 0.f, 6.f, 2.f, "Capture cycles");
@@ -390,23 +312,20 @@ struct Reverie : Module {
         return CYCLE_OPTIONS[idx];
     }
 
-    float computePlaybackFreq() {
+    void onReset(const ResetEvent& e) override {
+        Module::onReset(e);
+        rangeMode = 1;
+    }
+
+    float computePlaybackFreq(bool isSynced = false) {
         float freqNorm = params[FREQ_PARAM].getValue();
         float fineVal = params[FINE_PARAM].getValue();
-        float fineMult = std::pow(2.f, (fineVal * 100.f) / 1200.f);
         float cvOct = inputs[FREQ_CV_INPUT].isConnected() ? clamp(inputs[FREQ_CV_INPUT].getVoltage(), -10.f, 10.f) : 0.f;
         float cvMult = std::pow(2.f, cvOct);
-
-        if (rangeMode == 0) {
-            float p = (1.f / 300.f) * std::pow(600.f, freqNorm);
-            return clamp(p * fineMult * cvMult, 1.f / 300.f, 20.0f);
-        } else if (rangeMode == 1) {
-            float p = 0.01f * std::pow(20000.f, freqNorm);
-            return clamp(p * fineMult * cvMult, 0.01f, 2000.f);
-        } else {
-            float p = 10.f * std::pow(2000.f, freqNorm);
-            return clamp(p * fineMult * cvMult, 1.f, 24000.f);
-        }
+        float baseFreq = (isSynced && measuredSyncFreq > 0.f)
+            ? garmire::freq::applySyncWithFine(1.0f / measuredSyncFreq, fineVal)
+            : garmire::freq::calculateBaseFrequency(rangeMode, freqNorm, fineVal);
+        return clamp(baseFreq * cvMult, 0.001f, 24000.f);
     }
 
     // Request capture on a slot
@@ -584,7 +503,7 @@ struct Reverie : Module {
             }
         } else {
             // Internal fallback sync trigger for un-synced capture based on current playback frequency
-            float fPlay = computePlaybackFreq();
+            float fPlay = computePlaybackFreq(syncConnected);
             float fallbackPeriod = 1.0f / std::max(fPlay, 0.01f);
             if (syncPeriodTimer >= fallbackPeriod) {
                 syncRising = true;
@@ -754,7 +673,7 @@ struct Reverie : Module {
 
         // 4. Advance Playback Oscillator Phase
         // 1.0 unit of cyclePhase = 1 single recorded cycle, so 60 Hz internal frequency plays back 60 cycles/sec
-        float fPlay = computePlaybackFreq();
+        float fPlay = computePlaybackFreq(syncConnected);
         double prevCycleFloor = std::floor(cyclePhase);
         cyclePhase += (double)fPlay * (double)args.sampleTime;
         if (std::floor(cyclePhase) > prevCycleFloor) {
@@ -1363,6 +1282,8 @@ struct ReverieWidget : ModuleWidget {
         menu->addChild(createMenuItem("Clear all 16 preset slots", "", [=]() {
             mod->clearAllSlots();
         }));
+
+        garmire::addModuleVersionMenuItem(menu, "1.12");
     }
 };
 

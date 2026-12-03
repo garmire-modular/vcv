@@ -128,164 +128,13 @@ struct Grainne : Module {
 
 	VoiceState voices[16];
 
-	struct FreqParamQuantity : ParamQuantity {
-		Grainne* getGrainne() {
-			return dynamic_cast<Grainne*>(module);
-		}
-
-		float getDisplayValue() override {
-			Grainne* mod = getGrainne();
-			if (!mod) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (mod->paramQuantities.size() > Grainne::FINE_PARAM) ? mod->params[Grainne::FINE_PARAM].getValue() : 0.f;
-
-			if (mod->rangeMode == Grainne::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (mod->rangeMode == Grainne::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Grainne* mod = getGrainne();
-			if (!mod) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (mod->rangeMode == Grainne::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float rawVal, bool isPeriod) {
-			Grainne* mod = getGrainne();
-			if (!mod) return;
-
-			float fine = (mod->paramQuantities.size() > Grainne::FINE_PARAM) ? mod->params[Grainne::FINE_PARAM].getValue() : 0.f;
-			float newCoarse = getValue();
-
-			if (mod->rangeMode == Grainne::RANGE_VERY_SLOW) {
-				float targetPeriodS = isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 1e6f);
-				if (targetPeriodS <= 1e-5f) targetPeriodS = 1e-5f;
-
-				float fineFactor = 1.0f - fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float tCoarse = targetPeriodS / fineFactor;
-				if (tCoarse <= 1e-6f) tCoarse = 1e-6f;
-
-				float ratio = tCoarse / 600.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(0.1f / 600.0f);
-			} else if (mod->rangeMode == Grainne::RANGE_LFO) {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 0.01f);
-				float fCoarse = targetHz - fine * 20.0f;
-				if (fCoarse <= 0.01f) {
-					newCoarse = 0.0f;
-				} else {
-					newCoarse = std::sqrt((fCoarse - 0.01f) / 199.99f);
-				}
-			} else {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 100.f);
-				float fineFactor = 1.0f + fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float fCoarse = targetHz / fineFactor;
-				if (fCoarse <= 1.0f) fCoarse = 1.0f;
-
-				float ratio = fCoarse / 150.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(2000.0f / 150.0f);
-			}
-
-			setValue(clampf(newCoarse, 0.0f, 1.0f));
-		}
-
-		void setDisplayValue(float displayValue) override {
-			Grainne* mod = getGrainne();
-			if (!mod) {
-				ParamQuantity::setDisplayValue(displayValue);
-				return;
-			}
-			bool isPeriod = (mod->rangeMode == Grainne::RANGE_VERY_SLOW);
-			setFrequencyValue(displayValue, isPeriod);
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Grainne* mod = getGrainne();
-			if (!mod) {
-				ParamQuantity::setDisplayValueString(s);
-				return;
-			}
-
-			std::string str = s;
-			std::string lowerStr = s;
-			for (char& c : lowerStr) c = (char)std::tolower((unsigned char)c);
-
-			enum UnitType { UNIT_NONE, UNIT_HZ, UNIT_KHZ, UNIT_MHZ, UNIT_SEC, UNIT_MS };
-			UnitType unitType = UNIT_NONE;
-
-			if (lowerStr.find("khz") != std::string::npos) {
-				unitType = UNIT_KHZ;
-			} else if (lowerStr.find("mhz") != std::string::npos) {
-				unitType = UNIT_MHZ;
-			} else if (lowerStr.find("hz") != std::string::npos) {
-				unitType = UNIT_HZ;
-			} else if (lowerStr.find("ms") != std::string::npos) {
-				unitType = UNIT_MS;
-			} else if (lowerStr.find("s") != std::string::npos || lowerStr.find("sec") != std::string::npos) {
-				unitType = UNIT_SEC;
-			}
-
-			char* endPtr = nullptr;
-			float rawVal = std::strtof(str.c_str(), &endPtr);
-			if (endPtr == str.c_str()) return;
-
-			bool isPeriod;
-			float finalVal;
-
-			if (unitType == UNIT_SEC) {
-				isPeriod = true;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_MS) {
-				isPeriod = true;
-				finalVal = rawVal * 0.001f;
-			} else if (unitType == UNIT_HZ) {
-				isPeriod = false;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_KHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000.0f;
-			} else if (unitType == UNIT_MHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000000.0f;
-			} else {
-				isPeriod = (mod->rangeMode == Grainne::RANGE_VERY_SLOW);
-				finalVal = rawVal;
-			}
-
-			setFrequencyValue(finalVal, isPeriod);
-		}
-
-		std::string getUnit() override {
-			Grainne* mod = getGrainne();
-			if (!mod) return "";
-			return (mod->rangeMode == Grainne::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Grainne, FINE_PARAM>;
 
 	Grainne() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Row 1: Coarse Frequency (default 0.5477f matching Circe: 60.00 Hz LFO / 5.1s Very Slow / 619.22 Hz VCO)
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5477f, "Frequency", "");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 
@@ -325,17 +174,7 @@ struct Grainne : Module {
 	}
 
 	float calculateBaseFrequency(float coarse, float fine) const {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float t = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			return 1.0f / t;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + 199.99f * coarse * coarse;
-			return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-		}
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
 	}
 
 	float scaleVoltage(float normUnipolar) const {
@@ -384,6 +223,11 @@ struct Grainne : Module {
 		outR = (1.0f - t) * stopRgb[idxA][0] + t * stopRgb[idxB][0];
 		outG = (1.0f - t) * stopRgb[idxA][1] + t * stopRgb[idxB][1];
 		outB = (1.0f - t) * stopRgb[idxA][2] + t * stopRgb[idxB][2];
+	}
+
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
 	}
 
 	void process(const ProcessArgs& args) override {
@@ -439,16 +283,18 @@ struct Grainne : Module {
 						vs.syncPeriod = vs.timeSinceSync;
 					}
 					vs.timeSinceSync = 0.f;
-					vs.basePhase = 0.f;
-					syncTriggered = true;
-					vs.syncPulse.trigger(1e-4f);
+					if (garmire::freq::shouldHardResetOnSync(fineParam)) {
+						vs.basePhase = 0.f;
+						syncTriggered = true;
+						vs.syncPulse.trigger(1e-4f);
+					}
 				}
 			} else {
 				vs.syncPeriod = 0.f;
 			}
 
 			// Base Frequency: track sync frequency if locked, else internal reference
-			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? (1.f / vs.syncPeriod) : defaultF0;
+			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? garmire::freq::applySyncWithFine(vs.syncPeriod, fineParam) : defaultF0;
 
 			// Frequency 1V/Oct modulation
 			float freqCv = inputs[FREQ_CV_INPUT].getPolyVoltage(c);
@@ -830,6 +676,8 @@ struct GrainneWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 
 	GrainneWidget(Grainne* module) {

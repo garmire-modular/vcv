@@ -849,6 +849,8 @@ struct SalusWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.07");
 	}
 
 	SalusWidget(Salus* module) {

@@ -316,189 +316,13 @@ struct Silvia : Module {
 	VoiceState voices[16];
 
 	// ── Standard Garmire Generate FreqParamQuantity ──
-	struct FreqParamQuantity : ParamQuantity {
-		Silvia* getSilvia() {
-			return dynamic_cast<Silvia*>(module);
-		}
-
-		float getDisplayValue() override {
-			Silvia* mod = getSilvia();
-			if (!mod) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (mod->paramQuantities.size() > Silvia::FINE_PARAM) ? mod->params[Silvia::FINE_PARAM].getValue() : 0.f;
-
-			if (mod->rangeMode == Silvia::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (mod->rangeMode == Silvia::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Silvia* mod = getSilvia();
-			if (!mod) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (mod->rangeMode == Silvia::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				if (val < 10.0f) {
-					std::snprintf(buf, sizeof(buf), "%.3f", val);
-				} else if (val < 100.0f) {
-					std::snprintf(buf, sizeof(buf), "%.2f", val);
-				} else {
-					std::snprintf(buf, sizeof(buf), "%.1f", val);
-				}
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float rawVal, bool isPeriod) {
-			Silvia* mod = getSilvia();
-			if (!mod) return;
-
-			float fine = (mod->paramQuantities.size() > Silvia::FINE_PARAM) ? mod->params[Silvia::FINE_PARAM].getValue() : 0.f;
-			float newCoarse = getValue();
-
-			if (mod->rangeMode == Silvia::RANGE_VERY_SLOW) {
-				float targetPeriodS = isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 1e6f);
-				if (targetPeriodS <= 1e-5f) targetPeriodS = 1e-5f;
-
-				float fineFactor = 1.0f - fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float tCoarse = targetPeriodS / fineFactor;
-				if (tCoarse <= 1e-6f) tCoarse = 1e-6f;
-
-				float ratio = tCoarse / 600.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(0.1f / 600.0f);
-			} else if (mod->rangeMode == Silvia::RANGE_LFO) {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 0.01f);
-				float fCoarse = targetHz - fine * 20.0f;
-				if (fCoarse <= 0.01f) {
-					newCoarse = 0.0f;
-				} else {
-					newCoarse = std::sqrt((fCoarse - 0.01f) / 199.99f);
-				}
-			} else {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 100.f);
-				float fineFactor = 1.0f + fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float fCoarse = targetHz / fineFactor;
-				if (fCoarse <= 1.0f) fCoarse = 1.0f;
-
-				float ratio = fCoarse / 150.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(2000.0f / 150.0f);
-			}
-
-			setValue(clampf(newCoarse, 0.0f, 1.0f));
-		}
-
-		void setDisplayValue(float displayValue) override {
-			Silvia* mod = getSilvia();
-			if (!mod) {
-				ParamQuantity::setDisplayValue(displayValue);
-				return;
-			}
-			bool isPeriod = (mod->rangeMode == Silvia::RANGE_VERY_SLOW);
-			setFrequencyValue(displayValue, isPeriod);
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Silvia* mod = getSilvia();
-			if (!mod) {
-				ParamQuantity::setDisplayValueString(s);
-				return;
-			}
-
-			std::string str = trimCopy(s);
-			if (str.empty()) return;
-
-			std::string lowerStr = str;
-			for (char& c : lowerStr) {
-				c = (char)std::tolower((unsigned char)c);
-			}
-
-			enum UnitType { UNIT_DEFAULT, UNIT_HZ, UNIT_KHZ, UNIT_MHZ, UNIT_SEC, UNIT_MS };
-			UnitType unitType = UNIT_DEFAULT;
-
-			if (lowerStr.length() >= 4 && lowerStr.substr(lowerStr.length() - 4) == "secs") {
-				unitType = UNIT_SEC;
-				str = str.substr(0, str.length() - 4);
-			} else if (lowerStr.length() >= 3 && lowerStr.substr(lowerStr.length() - 3) == "sec") {
-				unitType = UNIT_SEC;
-				str = str.substr(0, str.length() - 3);
-			} else if (lowerStr.length() >= 3 && lowerStr.substr(lowerStr.length() - 3) == "khz") {
-				unitType = UNIT_KHZ;
-				str = str.substr(0, str.length() - 3);
-			} else if (lowerStr.length() >= 3 && lowerStr.substr(lowerStr.length() - 3) == "mhz") {
-				unitType = UNIT_MHZ;
-				str = str.substr(0, str.length() - 3);
-			} else if (lowerStr.length() >= 2 && lowerStr.substr(lowerStr.length() - 2) == "hz") {
-				unitType = UNIT_HZ;
-				str = str.substr(0, str.length() - 2);
-			} else if (lowerStr.length() >= 2 && lowerStr.substr(lowerStr.length() - 2) == "ms") {
-				unitType = UNIT_MS;
-				str = str.substr(0, str.length() - 2);
-			} else if (!lowerStr.empty() && lowerStr.back() == 's') {
-				unitType = UNIT_SEC;
-				str.pop_back();
-			} else if (!lowerStr.empty() && lowerStr.back() == 'k') {
-				unitType = UNIT_KHZ;
-				str.pop_back();
-			}
-
-			str = trimCopy(str);
-			char* endPtr = nullptr;
-			float rawVal = std::strtof(str.c_str(), &endPtr);
-			if (endPtr == str.c_str()) return;
-
-			bool isPeriod;
-			float finalVal;
-
-			if (unitType == UNIT_SEC) {
-				isPeriod = true;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_MS) {
-				isPeriod = true;
-				finalVal = rawVal * 0.001f;
-			} else if (unitType == UNIT_HZ) {
-				isPeriod = false;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_KHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000.0f;
-			} else if (unitType == UNIT_MHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000000.0f;
-			} else {
-				isPeriod = (mod->rangeMode == Silvia::RANGE_VERY_SLOW);
-				finalVal = rawVal;
-			}
-
-			setFrequencyValue(finalVal, isPeriod);
-		}
-
-		std::string getUnit() override {
-			Silvia* mod = getSilvia();
-			if (!mod) return "";
-			return (mod->rangeMode == Silvia::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Silvia, FINE_PARAM>;
 
 	Silvia() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Row 1: Standard Freq, Time-scale (Range), Fine
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5477f, "Frequency", "");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 
@@ -543,17 +367,7 @@ struct Silvia : Module {
 	}
 
 	float calculateBaseFrequency(float coarse, float fine) const {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float t = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			return 1.0f / t;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + 199.99f * coarse * coarse;
-			return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-		}
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
 	}
 
 	// ── SVG Parsing & Trajectory Extraction (UI / Loader Thread Only) ──
@@ -1138,6 +952,11 @@ struct Silvia : Module {
 		outY = rx * sinRot + ry * cosRot;
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
+	}
+
 	void process(const ProcessArgs& args) override {
 		// Wait-free check for new trajectory from UI thread
 		int m = midBufIdx.load(std::memory_order_relaxed);
@@ -1204,16 +1023,18 @@ struct Silvia : Module {
 						vs.syncPeriod = vs.timeSinceSync;
 					}
 					vs.timeSinceSync = 0.f;
-					vs.basePhase = 0.f;
-					vs.lastIdx = 0;
-					syncTriggered = true;
-					vs.syncPulse.trigger(1e-4f);
+					if (garmire::freq::shouldHardResetOnSync(fineParam)) {
+						vs.basePhase = 0.f;
+						vs.lastIdx = 0;
+						syncTriggered = true;
+						vs.syncPulse.trigger(1e-4f);
+					}
 				}
 			} else {
 				vs.syncPeriod = 0.f;
 			}
 
-			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? (1.f / vs.syncPeriod) : defaultF0;
+			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? garmire::freq::applySyncWithFine(vs.syncPeriod, fineParam) : defaultF0;
 
 			// Advance trajectory phase
 			vs.basePhase += f0 * args.sampleTime;
@@ -1792,6 +1613,8 @@ struct SilviaWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.11");
 	}
 };
 

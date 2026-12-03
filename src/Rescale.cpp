@@ -216,6 +216,8 @@ struct RescaleWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 
 	RescaleWidget(RescaleModule* module) {
@@ -242,28 +244,28 @@ struct RescaleWidget : ModuleWidget {
 		// Left Column: X = 7.62 mm | Right Column: X = 22.86 mm
 
 		// Row 1 (Inputs 1V): Y = 32.00 mm
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 32.00)), module, RescaleModule::UNI_1V_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 32.00)), module, RescaleModule::BI_1V_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 32.00)), module, RescaleModule::UNI_1V_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 32.00)), module, RescaleModule::BI_1V_INPUT));
 
 		// Row 2 (Inputs 5V): Y = 47.00 mm
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 47.00)), module, RescaleModule::UNI_5V_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 47.00)), module, RescaleModule::BI_5V_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 47.00)), module, RescaleModule::UNI_5V_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 47.00)), module, RescaleModule::BI_5V_INPUT));
 
 		// Row 3 (Inputs 10V): Y = 62.00 mm
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 62.00)), module, RescaleModule::UNI_10V_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 62.00)), module, RescaleModule::BI_10V_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 62.00)), module, RescaleModule::UNI_10V_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 62.00)), module, RescaleModule::BI_10V_INPUT));
 
 		// Row 4 (Outputs 1V): Y = 88.00 mm
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 88.00)), module, RescaleModule::UNI_1V_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 88.00)), module, RescaleModule::BI_1V_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 88.00)), module, RescaleModule::UNI_1V_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 88.00)), module, RescaleModule::BI_1V_OUTPUT));
 
 		// Row 5 (Outputs 5V): Y = 103.00 mm
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 103.00)), module, RescaleModule::UNI_5V_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 103.00)), module, RescaleModule::BI_5V_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 103.00)), module, RescaleModule::UNI_5V_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 103.00)), module, RescaleModule::BI_5V_OUTPUT));
 
 		// Row 6 (Outputs 10V): Y = 118.00 mm (Fixed bottom anchor)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, RescaleModule::UNI_10V_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 118.00)), module, RescaleModule::BI_10V_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, RescaleModule::UNI_10V_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 118.00)), module, RescaleModule::BI_10V_OUTPUT));
 	}
 };
 

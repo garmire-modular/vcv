@@ -340,126 +340,12 @@ struct Ilda : Module {
 	VoiceState voices[16];
 	float autoSpinDeg = 0.f;
 
-	// ── Standard Garmire Generate FreqParamQuantity ──
-	struct FreqParamQuantity : ParamQuantity {
-		Ilda* getIlda() { return dynamic_cast<Ilda*>(module); }
-
-		float getDisplayValue() override {
-			Ilda* mod = getIlda();
-			if (!mod) return ParamQuantity::getDisplayValue();
-			float coarse = getValue();
-			float fine = (mod->paramQuantities.size() > Ilda::FINE_PARAM) ? mod->params[Ilda::FINE_PARAM].getValue() : 0.f;
-			if (mod->rangeMode == Ilda::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (mod->rangeMode == Ilda::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Ilda* mod = getIlda();
-			if (!mod) return ParamQuantity::getDisplayValueString();
-			float val = getDisplayValue();
-			char buf[32];
-			if (mod->rangeMode == Ilda::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else if (val < 10.0f) {
-				std::snprintf(buf, sizeof(buf), "%.3f", val);
-			} else if (val < 100.0f) {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float rawVal, bool isPeriod) {
-			Ilda* mod = getIlda();
-			if (!mod) return;
-			float fine = (mod->paramQuantities.size() > Ilda::FINE_PARAM) ? mod->params[Ilda::FINE_PARAM].getValue() : 0.f;
-			float newCoarse = getValue();
-			if (mod->rangeMode == Ilda::RANGE_VERY_SLOW) {
-				float targetPeriodS = isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 1e6f);
-				targetPeriodS = std::max(targetPeriodS, 1e-5f);
-				float fineFactor = std::max(1e-4f, std::abs(1.0f - fine * 0.10f));
-				float tCoarse = std::max(targetPeriodS / fineFactor, 1e-6f);
-				float ratio = std::max(tCoarse / 600.0f, 1e-6f);
-				newCoarse = std::log(ratio) / std::log(0.1f / 600.0f);
-			} else if (mod->rangeMode == Ilda::RANGE_LFO) {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 0.01f);
-				float fCoarse = targetHz - fine * 20.0f;
-				newCoarse = (fCoarse <= 0.01f) ? 0.0f : std::sqrt((fCoarse - 0.01f) / 199.99f);
-			} else {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 100.f);
-				float fineFactor = std::max(1e-4f, std::abs(1.0f + fine * 0.10f));
-				float fCoarse = std::max(targetHz / fineFactor, 1.0f);
-				float ratio = std::max(fCoarse / 150.0f, 1e-6f);
-				newCoarse = std::log(ratio) / std::log(2000.0f / 150.0f);
-			}
-			setValue(clampf(newCoarse, 0.0f, 1.0f));
-		}
-
-		void setDisplayValue(float displayValue) override {
-			Ilda* mod = getIlda();
-			if (!mod) { ParamQuantity::setDisplayValue(displayValue); return; }
-			setFrequencyValue(displayValue, mod->rangeMode == Ilda::RANGE_VERY_SLOW);
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Ilda* mod = getIlda();
-			if (!mod) { ParamQuantity::setDisplayValueString(s); return; }
-			std::string str = trimCopy(s);
-			if (str.empty()) return;
-			std::string lowerStr = str;
-			for (char& c : lowerStr) c = (char)std::tolower((unsigned char)c);
-
-			enum UnitType { UNIT_DEFAULT, UNIT_HZ, UNIT_KHZ, UNIT_MHZ, UNIT_SEC, UNIT_MS };
-			UnitType unitType = UNIT_DEFAULT;
-			if (lowerStr.size() >= 4 && lowerStr.substr(lowerStr.size() - 4) == "secs") { unitType = UNIT_SEC; str.resize(str.size() - 4); }
-			else if (lowerStr.size() >= 3 && lowerStr.substr(lowerStr.size() - 3) == "sec") { unitType = UNIT_SEC; str.resize(str.size() - 3); }
-			else if (lowerStr.size() >= 3 && lowerStr.substr(lowerStr.size() - 3) == "khz") { unitType = UNIT_KHZ; str.resize(str.size() - 3); }
-			else if (lowerStr.size() >= 3 && lowerStr.substr(lowerStr.size() - 3) == "mhz") { unitType = UNIT_MHZ; str.resize(str.size() - 3); }
-			else if (lowerStr.size() >= 2 && lowerStr.substr(lowerStr.size() - 2) == "hz") { unitType = UNIT_HZ; str.resize(str.size() - 2); }
-			else if (lowerStr.size() >= 2 && lowerStr.substr(lowerStr.size() - 2) == "ms") { unitType = UNIT_MS; str.resize(str.size() - 2); }
-			else if (!lowerStr.empty() && lowerStr.back() == 's') { unitType = UNIT_SEC; str.pop_back(); }
-			else if (!lowerStr.empty() && lowerStr.back() == 'k') { unitType = UNIT_KHZ; str.pop_back(); }
-
-			str = trimCopy(str);
-			if (str.empty()) return;
-			char* endPtr = nullptr;
-			float val = std::strtof(str.c_str(), &endPtr);
-			if (endPtr == str.c_str()) return;
-
-			if (unitType == UNIT_KHZ) { val *= 1000.0f; setFrequencyValue(val, false); }
-			else if (unitType == UNIT_MHZ) { val *= 1000000.0f; setFrequencyValue(val, false); }
-			else if (unitType == UNIT_HZ) { setFrequencyValue(val, false); }
-			else if (unitType == UNIT_SEC) { setFrequencyValue(val, true); }
-			else if (unitType == UNIT_MS) { setFrequencyValue(val * 0.001f, true); }
-			else { setFrequencyValue(val, mod->rangeMode == Ilda::RANGE_VERY_SLOW); }
-		}
-
-		std::string getUnit() override {
-			Ilda* mod = getIlda();
-			if (!mod) return " Hz";
-			return (mod->rangeMode == Ilda::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-
-		std::string getLabel() override {
-			Ilda* mod = getIlda();
-			if (!mod) return "Frequency";
-			return (mod->rangeMode == Ilda::RANGE_VERY_SLOW) ? "Cycle Period" : "Frequency";
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Ilda, FINE_PARAM>;
 
 	Ilda() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Time-scale");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 		configParam(FRAME_RATE_PARAM, 0.f, 60.f, 24.f, "Frame rate", " fps");
@@ -490,18 +376,13 @@ struct Ilda : Module {
 		loadDefaultSequence();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
+	}
+
 	float calculateBaseFrequency(float coarse, float fine) const {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float periodSec = std::max(tCoarse * (1.0f - fine * 0.10f), 1e-4f);
-			return 1.0f / periodSec;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + 199.99f * coarse * coarse;
-			return std::max(fCoarse + fine * 20.0f, 0.005f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return std::max(fCoarse * (1.0f + fine * 0.10f), 1.0f);
-		}
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
 	}
 
 	void getRangeVoltages(float& vMin, float& vMax) const {
@@ -1108,9 +989,11 @@ struct Ilda : Module {
 						vs.syncPeriod = vs.timeSinceSync;
 					}
 					vs.timeSinceSync = 0.f;
-					vs.scanPhase = 0.f;
-					freqSyncTrig = true;
-					vs.syncPulse.trigger(1e-4f);
+					if (garmire::freq::shouldHardResetOnSync(fineParam)) {
+						vs.scanPhase = 0.f;
+						freqSyncTrig = true;
+						vs.syncPulse.trigger(1e-4f);
+					}
 				}
 			} else {
 				vs.syncPeriod = 0.f;
@@ -1123,7 +1006,7 @@ struct Ilda : Module {
 			if (totalPts > 0 && totalFrames > 0) {
 				if (show.isWav) {
 					if (wavSpeedMode == WAV_SINGLE_CYCLE) {
-						float f0 = (freqSyncConnected && vs.syncPeriod > 0.f) ? (1.f / vs.syncPeriod) : voiceFreq;
+						float f0 = (freqSyncConnected && vs.syncPeriod > 0.f) ? garmire::freq::applySyncWithFine(vs.syncPeriod, fineParam) : voiceFreq;
 						vs.scanPhase += f0 * args.sampleTime;
 						if (vs.scanPhase >= 1.f) {
 							vs.scanPhase -= std::floor(vs.scanPhase);
@@ -1187,7 +1070,7 @@ struct Ilda : Module {
 					}
 				} else {
 					// ILDA Multi-Frame Show
-					float f0 = (freqSyncConnected && vs.syncPeriod > 0.f) ? (1.f / vs.syncPeriod) : voiceFreq;
+					float f0 = (freqSyncConnected && vs.syncPeriod > 0.f) ? garmire::freq::applySyncWithFine(vs.syncPeriod, fineParam) : voiceFreq;
 					vs.scanPhase += f0 * args.sampleTime;
 					if (vs.scanPhase >= 1.f) {
 						vs.scanPhase -= std::floor(vs.scanPhase);
@@ -2021,6 +1904,8 @@ struct IldaWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.04");
 	}
 };
 

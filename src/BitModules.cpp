@@ -161,6 +161,7 @@ struct BaseBitModule : Module {
 struct BaseBitWidget : ModuleWidget {
 	SvgPanel* panel = nullptr;
 	std::string slugName;
+	std::string moduleVersion = "2.01";
 	BaseBitModule::SkinTheme currentTheme = BaseBitModule::THEME_MEDIUM;
 
 	void setTheme(BaseBitModule::SkinTheme theme) {
@@ -191,7 +192,7 @@ struct BaseBitWidget : ModuleWidget {
 		}
 	}
 
-	BaseBitWidget(BaseBitModule* module, const char* svgPath) {
+	BaseBitWidget(BaseBitModule* module, const char* svgPath, const char* versionStr = "2.01") : moduleVersion(versionStr ? versionStr : "2.01") {
 		setModule(module);
 
 		// Extract slug from svgPath (e.g. "res/BitMorton.svg" -> "BitMorton")
@@ -224,36 +225,36 @@ struct BaseBitWidget : ModuleWidget {
 		setPanel(panel);
 
 		// Row 1 Knobs (Center Y = 21.59 mm): P1 (7.62 mm), P2 (22.86 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 21.59)), module, BaseBitModule::P1_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 21.59)), module, BaseBitModule::P2_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, BaseBitModule::P1_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, BaseBitModule::P2_PARAM));
 
 		// Row 2 Knobs (Center Y = 43.00 mm): P3 (7.62 mm), MIX (22.86 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 43.00)), module, BaseBitModule::P3_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 43.00)), module, BaseBitModule::MIX_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, BaseBitModule::P3_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, BaseBitModule::MIX_PARAM));
 
 		// Attenuverter Row 1 (Center Y = 61.00 mm): P1 Trim (7.62 mm), P2 Trim (22.86 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 61.00)), module, BaseBitModule::P1_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 61.00)), module, BaseBitModule::P2_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, BaseBitModule::P1_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 61.00)), module, BaseBitModule::P2_TRIM_PARAM));
 
 		// Attenuverter Row 2 (Center Y = 73.00 mm): P3 Trim (7.62 mm), MIX Trim (22.86 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 73.00)), module, BaseBitModule::P3_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 73.00)), module, BaseBitModule::MIX_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 73.00)), module, BaseBitModule::P3_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 73.00)), module, BaseBitModule::MIX_TRIM_PARAM));
 
 		// Jack Row 1 (Center Y = 89.50 mm): X IN (7.62 mm), Y IN (22.86 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 89.50)), module, BaseBitModule::X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 89.50)), module, BaseBitModule::Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 89.50)), module, BaseBitModule::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 89.50)), module, BaseBitModule::Y_INPUT));
 
 		// Jack Row 2 (Center Y = 99.00 mm): P1 CV (7.62 mm), P2 CV (22.86 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 99.00)), module, BaseBitModule::P1_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 99.00)), module, BaseBitModule::P2_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 99.00)), module, BaseBitModule::P1_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 99.00)), module, BaseBitModule::P2_CV_INPUT));
 
 		// Jack Row 3 (Center Y = 108.50 mm): P3 CV (7.62 mm), MIX CV (22.86 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 108.50)), module, BaseBitModule::P3_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 108.50)), module, BaseBitModule::MIX_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 108.50)), module, BaseBitModule::P3_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 108.50)), module, BaseBitModule::MIX_CV_INPUT));
 
 		// Jack Row 4 (Center Y = 118.00 mm): X OUT (7.62 mm), Y OUT (22.86 mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, BaseBitModule::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 118.00)), module, BaseBitModule::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, BaseBitModule::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 118.00)), module, BaseBitModule::Y_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -295,6 +296,8 @@ struct BaseBitWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, moduleVersion.c_str());
 	}
 };
 
@@ -347,7 +350,7 @@ struct BitMortonModule : BaseBitModule {
 	}
 };
 struct BitMortonWidget : BaseBitWidget {
-	BitMortonWidget(BitMortonModule* module) : BaseBitWidget(module, "res/BitMorton.svg") {}
+	BitMortonWidget(BitMortonModule* module) : BaseBitWidget(module, "res/BitMorton.svg", "2.01") {}
 };
 Model* modelBitMorton = createModel<BitMortonModule, BitMortonWidget>("BitMorton");
 
@@ -400,7 +403,7 @@ struct BitReverseModule : BaseBitModule {
 	}
 };
 struct BitReverseWidget : BaseBitWidget {
-	BitReverseWidget(BitReverseModule* module) : BaseBitWidget(module, "res/BitReverse.svg") {}
+	BitReverseWidget(BitReverseModule* module) : BaseBitWidget(module, "res/BitReverse.svg", "2.01") {}
 };
 Model* modelBitReverse = createModel<BitReverseModule, BitReverseWidget>("BitReverse");
 
@@ -453,7 +456,7 @@ struct BitTransposeModule : BaseBitModule {
 	}
 };
 struct BitTransposeWidget : BaseBitWidget {
-	BitTransposeWidget(BitTransposeModule* module) : BaseBitWidget(module, "res/BitTranspose.svg") {}
+	BitTransposeWidget(BitTransposeModule* module) : BaseBitWidget(module, "res/BitTranspose.svg", "2.01") {}
 };
 Model* modelBitTranspose = createModel<BitTransposeModule, BitTransposeWidget>("BitTranspose");
 
@@ -506,7 +509,7 @@ struct BitValancheModule : BaseBitModule {
 	}
 };
 struct BitValancheWidget : BaseBitWidget {
-	BitValancheWidget(BitValancheModule* module) : BaseBitWidget(module, "res/BitValanche.svg") {}
+	BitValancheWidget(BitValancheModule* module) : BaseBitWidget(module, "res/BitValanche.svg", "2.01") {}
 };
 Model* modelBitValanche = createModel<BitValancheModule, BitValancheWidget>("BitValanche");
 
@@ -563,7 +566,7 @@ struct BitPermuteModule : BaseBitModule {
 	}
 };
 struct BitPermuteWidget : BaseBitWidget {
-	BitPermuteWidget(BitPermuteModule* module) : BaseBitWidget(module, "res/BitPermute.svg") {}
+	BitPermuteWidget(BitPermuteModule* module) : BaseBitWidget(module, "res/BitPermute.svg", "2.01") {}
 };
 Model* modelBitPermute = createModel<BitPermuteModule, BitPermuteWidget>("BitPermute");
 
@@ -616,7 +619,7 @@ struct BitGrayBinModule : BaseBitModule {
 	}
 };
 struct BitGrayBinWidget : BaseBitWidget {
-	BitGrayBinWidget(BitGrayBinModule* module) : BaseBitWidget(module, "res/BitGrayBin.svg") {}
+	BitGrayBinWidget(BitGrayBinModule* module) : BaseBitWidget(module, "res/BitGrayBin.svg", "2.01") {}
 };
 Model* modelBitGrayBin = createModel<BitGrayBinModule, BitGrayBinWidget>("BitGrayBin");
 
@@ -671,7 +674,7 @@ struct BitGaloisModule : BaseBitModule {
 	}
 };
 struct BitGaloisWidget : BaseBitWidget {
-	BitGaloisWidget(BitGaloisModule* module) : BaseBitWidget(module, "res/BitGalois.svg") {}
+	BitGaloisWidget(BitGaloisModule* module) : BaseBitWidget(module, "res/BitGalois.svg", "2.01") {}
 };
 Model* modelBitGalois = createModel<BitGaloisModule, BitGaloisWidget>("BitGalois");
 
@@ -724,7 +727,7 @@ struct BitomataModule : BaseBitModule {
 	}
 };
 struct BitomataWidget : BaseBitWidget {
-	BitomataWidget(BitomataModule* module) : BaseBitWidget(module, "res/Bitomata.svg") {}
+	BitomataWidget(BitomataModule* module) : BaseBitWidget(module, "res/Bitomata.svg", "2.01") {}
 };
 Model* modelBitomata = createModel<BitomataModule, BitomataWidget>("Bitomata");
 
@@ -777,6 +780,6 @@ struct BitHammingModule : BaseBitModule {
 	}
 };
 struct BitHammingWidget : BaseBitWidget {
-	BitHammingWidget(BitHammingModule* module) : BaseBitWidget(module, "res/BitHamming.svg") {}
+	BitHammingWidget(BitHammingModule* module) : BaseBitWidget(module, "res/BitHamming.svg", "2.01") {}
 };
 Model* modelBitHamming = createModel<BitHammingModule, BitHammingWidget>("BitHamming");

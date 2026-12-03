@@ -163,18 +163,18 @@ struct RgbIVcaWidget : ModuleWidget {
 		setPanel(panel);
 
 		// Section 1: Intensity / I Modulation
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 21.59)), module, RgbIVca::I_ATTV_PARAM));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 35.00)), module, RgbIVca::I_INPUT));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, RgbIVca::I_ATTV_PARAM));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 35.00)), module, RgbIVca::I_INPUT));
 
 		// Section 2: RGB Inputs
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 49.00)), module, RgbIVca::R_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 61.50)), module, RgbIVca::G_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 74.00)), module, RgbIVca::B_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 49.00)), module, RgbIVca::R_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 61.50)), module, RgbIVca::G_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 74.00)), module, RgbIVca::B_INPUT));
 
 		// Section 3: RGB Outputs
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 95.00)), module, RgbIVca::R_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 106.50)), module, RgbIVca::G_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, RgbIVca::B_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 95.00)), module, RgbIVca::R_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 106.50)), module, RgbIVca::G_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, RgbIVca::B_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -218,6 +218,8 @@ struct RgbIVcaWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

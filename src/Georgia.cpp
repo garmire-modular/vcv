@@ -134,158 +134,7 @@ struct Georgia : Module {
 	// Real-time safe 16-voice polyphonic core DSP engines
 	garmire::georgia::VoiceCore voices[16];
 
-	struct FreqParamQuantity : ParamQuantity {
-		Georgia* getGeorgia() {
-			return dynamic_cast<Georgia*>(module);
-		}
-
-		float getDisplayValue() override {
-			Georgia* georgia = getGeorgia();
-			if (!georgia) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (georgia->paramQuantities.size() > Georgia::FINE_PARAM) ? georgia->params[Georgia::FINE_PARAM].getValue() : 0.f;
-
-			if (georgia->rangeMode == garmire::georgia::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (georgia->rangeMode == garmire::georgia::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 50.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Georgia* georgia = getGeorgia();
-			if (!georgia) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (georgia->rangeMode == garmire::georgia::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float rawVal, bool isPeriod) {
-			Georgia* georgia = getGeorgia();
-			if (!georgia) return;
-
-			float fine = (georgia->paramQuantities.size() > Georgia::FINE_PARAM) ? georgia->params[Georgia::FINE_PARAM].getValue() : 0.f;
-			float newCoarse = getValue();
-
-			if (georgia->rangeMode == garmire::georgia::RANGE_VERY_SLOW) {
-				float targetPeriodS = isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 1e6f);
-				if (targetPeriodS <= 1e-5f) targetPeriodS = 1e-5f;
-
-				float fineFactor = 1.0f - fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float tCoarse = targetPeriodS / fineFactor;
-				if (tCoarse <= 1e-6f) tCoarse = 1e-6f;
-
-				float ratio = tCoarse / 600.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(0.1f / 600.0f);
-			} else if (georgia->rangeMode == garmire::georgia::RANGE_LFO) {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 0.01f);
-				float fCoarse = targetHz - fine * 20.0f;
-				if (fCoarse <= 0.01f) {
-					newCoarse = 0.0f;
-				} else {
-					newCoarse = std::sqrt((fCoarse - 0.01f) / 199.99f);
-				}
-			} else {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 100.f);
-				float fineFactor = 1.0f + fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float fCoarse = targetHz / fineFactor;
-				if (fCoarse <= 1.0f) fCoarse = 1.0f;
-
-				float ratio = fCoarse / 150.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(2000.0f / 150.0f);
-			}
-
-			setValue(clampf(newCoarse, 0.0f, 1.0f));
-		}
-
-		void setDisplayValue(float displayValue) override {
-			Georgia* georgia = getGeorgia();
-			if (!georgia) {
-				ParamQuantity::setDisplayValue(displayValue);
-				return;
-			}
-			bool isPeriod = (georgia->rangeMode == garmire::georgia::RANGE_VERY_SLOW);
-			setFrequencyValue(displayValue, isPeriod);
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Georgia* georgia = getGeorgia();
-			if (!georgia) {
-				ParamQuantity::setDisplayValueString(s);
-				return;
-			}
-
-			std::string str = s;
-			std::string lowerStr = s;
-			for (char& c : lowerStr) c = (char)std::tolower((unsigned char)c);
-
-			enum UnitType { UNIT_NONE, UNIT_HZ, UNIT_KHZ, UNIT_MHZ, UNIT_SEC, UNIT_MS };
-			UnitType unitType = UNIT_NONE;
-
-			if (lowerStr.find("khz") != std::string::npos) {
-				unitType = UNIT_KHZ;
-			} else if (lowerStr.find("mhz") != std::string::npos) {
-				unitType = UNIT_MHZ;
-			} else if (lowerStr.find("hz") != std::string::npos) {
-				unitType = UNIT_HZ;
-			} else if (lowerStr.find("ms") != std::string::npos) {
-				unitType = UNIT_MS;
-			} else if (lowerStr.find("s") != std::string::npos || lowerStr.find("sec") != std::string::npos) {
-				unitType = UNIT_SEC;
-			}
-
-			char* endPtr = nullptr;
-			float rawVal = std::strtof(str.c_str(), &endPtr);
-			if (endPtr == str.c_str()) return;
-
-			bool isPeriod;
-			float finalVal;
-
-			if (unitType == UNIT_SEC) {
-				isPeriod = true;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_MS) {
-				isPeriod = true;
-				finalVal = rawVal * 0.001f;
-			} else if (unitType == UNIT_HZ) {
-				isPeriod = false;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_KHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000.0f;
-			} else if (unitType == UNIT_MHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000000.0f;
-			} else {
-				isPeriod = (georgia->rangeMode == garmire::georgia::RANGE_VERY_SLOW);
-				finalVal = rawVal;
-			}
-
-			setFrequencyValue(finalVal, isPeriod);
-		}
-
-		std::string getUnit() override {
-			Georgia* georgia = getGeorgia();
-			if (!georgia) return "";
-			return (georgia->rangeMode == garmire::georgia::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Georgia, FINE_PARAM>;
 
 	struct ShapeParamQuantity : ParamQuantity {
 		std::string getDisplayValueString() override {
@@ -377,9 +226,9 @@ struct Georgia : Module {
 
 		// Knobs: Row 1
 		// FREQ, RANGE, FINE, SHAPE, MORPH
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5477226f, "Frequency", "");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
-		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine tune", "%", 0.f, 100.f);
+		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 		configParam<ShapeParamQuantity>(SHAPE_PARAM, 0.f, 3.f, 0.f, "Shape", "");
 		paramQuantities[SHAPE_PARAM]->snapEnabled = true;
 		configParam(MORPH_PARAM, 0.f, 1.f, 0.f, "Morph", "%", 0.f, 100.f);
@@ -564,7 +413,7 @@ struct Georgia : Module {
 			voices[c].scopeMode = scopeMode;
 			voices[c].process(
 				args.sampleRate,
-				coarseFreq, fineFreq + fineCV * 0.1f, rangeMode, freqCV,
+				coarseFreq, clampf(fineFreq + fineCV * 0.1f, -1.0f, 1.0f), rangeMode, freqCV,
 				shapeVal, shapeCV,
 				morphVal, morphCV,
 				densityVal, densityCV,
@@ -579,7 +428,8 @@ struct Georgia : Module {
 				stretchVal, stretchCV,
 				audioIn,
 				syncIn,
-				outX, outY, syncOut
+				outX, outY, syncOut,
+				inputs[SYNC_INPUT].isConnected()
 			);
 
 			outputs[X_OUTPUT].setVoltage(outX, c);
@@ -733,7 +583,7 @@ struct GeorgiaWidget : ModuleWidget {
 
 		// Row 1 Knobs (Center Y = 21.59 mm):
 		// FREQ, RANGE, FINE, SHAPE, MORPH
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[0], 21.59f)), module, Georgia::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 21.59f)), module, Georgia::FREQ_PARAM));
 		
 		// Concentric Illuminated Ring and Range Button at cols[1] (21.59 mm)
 		// 1. Light ring added FIRST via addChild (renders in background under button cap)
@@ -741,76 +591,76 @@ struct GeorgiaWidget : ModuleWidget {
 		// 2. Button added SECOND via addParam (renders on top, captures mouse events directly)
 		addParam(createParamCentered<GeorgiaCustomButton>(mm2px(Vec(cols[1], 21.59f)), module, Georgia::RANGE_PARAM));
 
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[2], 21.59f)), module, Georgia::FINE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[3], 21.59f)), module, Georgia::SHAPE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[4], 21.59f)), module, Georgia::MORPH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 21.59f)), module, Georgia::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 21.59f)), module, Georgia::SHAPE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 21.59f)), module, Georgia::MORPH_PARAM));
 
 		// Row 2 Knobs (Center Y = 34.50 mm):
 		// DENSITY, DEPTH, WINDOW, SPREAD, AMP
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[0], 34.50f)), module, Georgia::DENSITY_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[1], 34.50f)), module, Georgia::DEPTH_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[2], 34.50f)), module, Georgia::WINDOW_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[3], 34.50f)), module, Georgia::SPREAD_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[4], 34.50f)), module, Georgia::AMP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 34.50f)), module, Georgia::DENSITY_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[1], 34.50f)), module, Georgia::DEPTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 34.50f)), module, Georgia::WINDOW_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 34.50f)), module, Georgia::SPREAD_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 34.50f)), module, Georgia::AMP_PARAM));
 
 		// Row 3 Knobs (Center Y = 47.50 mm):
 		// TWIST, ROT X, ROT Y, ROT Z, STRETCH
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[0], 47.50f)), module, Georgia::TWIST_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[1], 47.50f)), module, Georgia::ROT_X_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[2], 47.50f)), module, Georgia::ROT_Y_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[3], 47.50f)), module, Georgia::ROT_Z_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[4], 47.50f)), module, Georgia::STRETCH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 47.50f)), module, Georgia::TWIST_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[1], 47.50f)), module, Georgia::ROT_X_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 47.50f)), module, Georgia::ROT_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 47.50f)), module, Georgia::ROT_Z_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 47.50f)), module, Georgia::STRETCH_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots (3 rows of 5 columns)
 		// Row 1 (Center Y = 59.50 mm): IN, FREQ, FINE, SHAPE, MORPH
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[0], 59.50f)), module, Georgia::IN_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[1], 59.50f)), module, Georgia::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[2], 59.50f)), module, Georgia::FINE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[3], 59.50f)), module, Georgia::SHAPE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[4], 59.50f)), module, Georgia::MORPH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 59.50f)), module, Georgia::IN_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 59.50f)), module, Georgia::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 59.50f)), module, Georgia::FINE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 59.50f)), module, Georgia::SHAPE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 59.50f)), module, Georgia::MORPH_TRIM_PARAM));
 
 		// Row 2 (Center Y = 68.50 mm): DENSITY, DEPTH, WINDOW, SPREAD, AMP
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[0], 68.50f)), module, Georgia::DENSITY_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[1], 68.50f)), module, Georgia::DEPTH_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[2], 68.50f)), module, Georgia::WINDOW_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[3], 68.50f)), module, Georgia::SPREAD_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[4], 68.50f)), module, Georgia::AMP_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 68.50f)), module, Georgia::DENSITY_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 68.50f)), module, Georgia::DEPTH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 68.50f)), module, Georgia::WINDOW_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 68.50f)), module, Georgia::SPREAD_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 68.50f)), module, Georgia::AMP_TRIM_PARAM));
 
 		// Row 3 (Center Y = 77.50 mm): TWIST, ROT X, ROT Y, ROT Z, STRETCH
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[0], 77.50f)), module, Georgia::TWIST_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[1], 77.50f)), module, Georgia::ROT_X_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[2], 77.50f)), module, Georgia::ROT_Y_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[3], 77.50f)), module, Georgia::ROT_Z_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[4], 77.50f)), module, Georgia::STRETCH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 77.50f)), module, Georgia::TWIST_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 77.50f)), module, Georgia::ROT_X_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 77.50f)), module, Georgia::ROT_Y_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 77.50f)), module, Georgia::ROT_Z_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 77.50f)), module, Georgia::STRETCH_TRIM_PARAM));
 
 		// Zone 4: Jacks
 		// Row 1 (Center Y = 89.50 mm): IN, FREQ, FINE, SHAPE, MORPH
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[0], 89.50f)), module, Georgia::IN_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[1], 89.50f)), module, Georgia::FREQ_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[2], 89.50f)), module, Georgia::FINE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[3], 89.50f)), module, Georgia::SHAPE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[4], 89.50f)), module, Georgia::MORPH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 89.50f)), module, Georgia::IN_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 89.50f)), module, Georgia::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 89.50f)), module, Georgia::FINE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 89.50f)), module, Georgia::SHAPE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 89.50f)), module, Georgia::MORPH_CV_INPUT));
 
 		// Row 2 (Center Y = 99.00 mm): DENSITY, DEPTH, WINDOW, SPREAD, AMP
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[0], 99.00f)), module, Georgia::DENSITY_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[1], 99.00f)), module, Georgia::DEPTH_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[2], 99.00f)), module, Georgia::WINDOW_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[3], 99.00f)), module, Georgia::SPREAD_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[4], 99.00f)), module, Georgia::AMP_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 99.00f)), module, Georgia::DENSITY_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 99.00f)), module, Georgia::DEPTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 99.00f)), module, Georgia::WINDOW_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 99.00f)), module, Georgia::SPREAD_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 99.00f)), module, Georgia::AMP_CV_INPUT));
 
 		// Row 3 (Center Y = 108.50 mm): TWIST, ROT X, ROT Y, ROT Z, STRETCH
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[0], 108.50f)), module, Georgia::TWIST_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[1], 108.50f)), module, Georgia::ROT_X_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[2], 108.50f)), module, Georgia::ROT_Y_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[3], 108.50f)), module, Georgia::ROT_Z_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[4], 108.50f)), module, Georgia::STRETCH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 108.50f)), module, Georgia::TWIST_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 108.50f)), module, Georgia::ROT_X_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 108.50f)), module, Georgia::ROT_Y_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 108.50f)), module, Georgia::ROT_Z_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 108.50f)), module, Georgia::STRETCH_CV_INPUT));
 
 		// Row 4 (Fixed Center Y = 118.00 mm): SYNC IN, X, Y, SYNC OUT
 		const float bottom_jacks[4] = {17.50f, 36.31f, 55.13f, 73.94f};
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(bottom_jacks[0], 118.00f)), module, Georgia::SYNC_INPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(bottom_jacks[1], 118.00f)), module, Georgia::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(bottom_jacks[2], 118.00f)), module, Georgia::Y_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(bottom_jacks[3], 118.00f)), module, Georgia::SYNC_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[0], 118.00f)), module, Georgia::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[1], 118.00f)), module, Georgia::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[2], 118.00f)), module, Georgia::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[3], 118.00f)), module, Georgia::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -853,6 +703,8 @@ struct GeorgiaWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

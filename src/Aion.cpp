@@ -850,6 +850,8 @@ struct AionWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.04");
 	}
 };
 

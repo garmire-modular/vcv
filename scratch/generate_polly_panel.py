@@ -156,8 +156,6 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, line_color, 
     # Version number "v2.0.8" in Quicksand-Regular, scale 0.001600, Y baseline 8mm (same as module name),
     # right-aligned at X = (panel_w - 2.15 mm)
     version_x = panel_w - 2.15
-    svg_parts.append(render_text(qs_reg_font, "v2.0.8", version_x, 8.000, 0.001600, "#aaaaaa", "v2.0.8", align="right"))
-
     # ── Zone 1 & 2: Knobs (D-DIN Condensed Bold, 10pt, baseline - 5.75mm) ──
     knob_label_scale = 10.0 * 25.4 / 72.0 / 1000.0  # 0.0035278
 

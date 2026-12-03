@@ -172,25 +172,25 @@ struct SpinWidget : ModuleWidget {
 
 		// Top 2/3: Main Controls & Attenuverters
 		// Row 1: X & Y Manual Spin Sweep Knobs (Center Y = 0.85 in = 21.59 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 21.59)), module, Spin::X_SPIN_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 21.59)), module, Spin::Y_SPIN_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Spin::X_SPIN_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Spin::Y_SPIN_PARAM));
 
 		// Row 2: Auto-Spin CV Depth Trimpots (Center Y = 3.15 in = 80.01 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 80.01)), module, Spin::X_CV_ATTEN_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 80.01)), module, Spin::Y_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 80.01)), module, Spin::X_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 80.01)), module, Spin::Y_CV_ATTEN_PARAM));
 
 		// Bottom 1/3: I/O Jacks
 		// Row 1: Signal Inputs (Center Y = 3.70 in = 93.98 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 93.98)), module, Spin::X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 93.98)), module, Spin::Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 93.98)), module, Spin::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 93.98)), module, Spin::Y_INPUT));
 
 		// Row 2: Auto-Spin CV Inputs (Center Y = 4.15 in = 105.41 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 105.41)), module, Spin::X_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 105.41)), module, Spin::Y_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 105.41)), module, Spin::X_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 105.41)), module, Spin::Y_CV_INPUT));
 
 		// Row 3: Signal Outputs (Center Y = 4.60 in = 116.84 mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 116.84)), module, Spin::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 116.84)), module, Spin::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 116.84)), module, Spin::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 116.84)), module, Spin::Y_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -216,6 +216,8 @@ struct SpinWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

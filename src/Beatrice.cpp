@@ -824,6 +824,8 @@ struct BeatriceWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.04");
 	}
 
 	BeatriceWidget(Beatrice* module) {

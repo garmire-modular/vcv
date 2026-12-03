@@ -180,6 +180,8 @@ struct SwitchWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 
 	SwitchWidget(SwitchModule* module) {
@@ -205,20 +207,20 @@ struct SwitchWidget : ModuleWidget {
 
 		// Center column of jacks (x = 7.62 mm)
 		// Group 1: Input 1 (Main)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 23.00)), module, SwitchModule::X1_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 35.50)), module, SwitchModule::Y1_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 23.00)), module, SwitchModule::X1_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 35.50)), module, SwitchModule::Y1_INPUT));
 
 		// Group 2: Input 2 (Alternate)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 50.50)), module, SwitchModule::X2_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 63.00)), module, SwitchModule::Y2_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 50.50)), module, SwitchModule::X2_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 63.00)), module, SwitchModule::Y2_INPUT));
 
 		// Group 3: Switch (Track CV)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 78.00)), module, SwitchModule::SW_X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 90.50)), module, SwitchModule::SW_Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 78.00)), module, SwitchModule::SW_X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 90.50)), module, SwitchModule::SW_Y_INPUT));
 
 		// Group 4: Outputs
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 105.50)), module, SwitchModule::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, SwitchModule::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 105.50)), module, SwitchModule::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, SwitchModule::Y_OUTPUT));
 	}
 };
 

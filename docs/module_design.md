@@ -42,7 +42,7 @@ All Garmire panels adhere strictly to universal vertical coordinates, anchors, a
 +-------------------------------------------------------------------+ Y = 0.00 mm
 | ZONE 1: HEADER & TITLE                                            |
 | - Module Title: Fixed Y = 8.000 mm (D-DIN-Bold, centered)          |
-| - Version Tag:  Fixed Y = 8.000 mm (Quicksand-Regular, X = W-2.15)|
+| - Module Version: Right-click context menu (`Module version: N.NN`)|
 +-------------------------------------------------------------------+
 | ZONE 2: PRIMARY KNOBS (Top-Down Spacing)                           |
 | - Knob Row 1 Center: Fixed Y = 18.00 mm (Label Y = 12.25 mm)       |
@@ -149,7 +149,7 @@ See also [TYPOGRAPHY.md](file:///g:/dupe/work/garmire/docs/TYPOGRAPHY.md) for fu
 | Feature / Label Role | Font File | Size (pt) | Scale Factor (`scale`) | Case | Vertical Anchor / Baseline Offset | Color (Medium Skin) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Module Title** | `res/D-DIN-Bold.otf` | **16 pt** | `0.005644` | UPPERCASE | Fixed $Y = 8.000\text{ mm}$ (horizontally centered) | `#ffffff` |
-| **Version Tag** | Any clean sans-serif | **4.5 pt** | `0.001600` | lowercase | Fixed $Y = 8.000\text{ mm}$ (right margin $X = W - 2.15\text{ mm}$) | `#aaaaaa` |
+| **Module Version** | Context menu only (`Module version: N.NN`) | N/A | N/A | Display-only label | Appended via `garmire::addModuleVersionMenuItem()` | N/A |
 | **Main Knobs (Zone 1 & 2)** | `res/D-DINCondensed-Bold.otf` | **10 pt** | `0.003528` | UPPERCASE | Offset **$-5.75\text{ mm}$** above knob center | `#222222` |
 | **CV Trimpots (Zone 3)** | `res/D-DINCondensed.otf` | **8 pt** | `0.002822` | UPPERCASE | Offset **$-4.00\text{ mm}$** above trimpot center | `#222222` |
 | **I/O Jacks (Zone 4)** | `res/D-DINCondensed.otf` | **8 pt** | `0.002822` | UPPERCASE | Offset **$-5.00\text{ mm}$** above jack center | `#222222` |

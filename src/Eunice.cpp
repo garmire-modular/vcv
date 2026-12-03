@@ -3,10 +3,13 @@
 #include <cmath>
 
 struct RateParamQuantity : ParamQuantity {
-	std::string getDisplayValueString() override {
+	float getDisplayValue() override {
 		float val = getValue(); // 0.0 to 1.0
 		float exponent = val * 15.2877f;
-		float freq = 0.05f * std::pow(2.f, exponent);
+		return 0.05f * std::pow(2.f, exponent);
+	}
+	std::string getDisplayValueString() override {
+		float freq = getDisplayValue();
 		char buf[32];
 		if (freq < 1.0f) {
 			snprintf(buf, sizeof(buf), "%.3f", freq);
@@ -18,6 +21,20 @@ struct RateParamQuantity : ParamQuantity {
 			snprintf(buf, sizeof(buf), "%.0f", freq);
 		}
 		return std::string(buf);
+	}
+	void setDisplayValue(float displayValue) override {
+		float hz = std::max(0.05f, std::min(2000.0f, displayValue));
+		float exponent = std::log2(hz / 0.05f);
+		float norm = exponent / 15.2877f;
+		setValue(std::max(0.0f, std::min(1.0f, norm)));
+	}
+	void setDisplayValueString(std::string s) override {
+		float val = 0.0f;
+		bool isPeriod = false;
+		if (garmire::freq::parseTypedFrequencyString(s, garmire::freq::RANGE_LFO, val, isPeriod)) {
+			float hz = isPeriod ? ((val > 1e-6f) ? (1.0f / val) : 0.05f) : val;
+			setDisplayValue(hz);
+		}
 	}
 	std::string getUnit() override { return " Hz"; }
 };
@@ -444,40 +461,40 @@ struct EuniceWidget : ModuleWidget {
 		const double col_c = 32.51;
 
 		// ---------------- Row 1: Primary Knobs (Center Y = 21.59 mm) ----------------
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_a, 21.59)), module, Eunice::RATE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_b, 21.59)), module, Eunice::DIST_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_c, 21.59)), module, Eunice::CORR_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_a, 21.59)), module, Eunice::RATE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_b, 21.59)), module, Eunice::DIST_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_c, 21.59)), module, Eunice::CORR_PARAM));
 
 		// ---------------- Row 2: Slew Destination Switch & Knobs (Center Y = 40.00 mm) ----------------
 		addParam(createParamCentered<EuniceCKSSThree>(mm2px(Vec(col_a, 40.00)), module, Eunice::SLEW_DEST_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_b, 40.00)), module, Eunice::SLEW_RISE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_c, 40.00)), module, Eunice::SLEW_FALL_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_b, 40.00)), module, Eunice::SLEW_RISE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_c, 40.00)), module, Eunice::SLEW_FALL_PARAM));
 
 		// ---------------- Row 3: Attenuverters (Center Y = 56.00 mm) ----------------
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_a, 56.00)), module, Eunice::RATE_CV_ATTEN_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_b, 56.00)), module, Eunice::DIST_CV_ATTEN_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_c, 56.00)), module, Eunice::CORR_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_a, 56.00)), module, Eunice::RATE_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_b, 56.00)), module, Eunice::DIST_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_c, 56.00)), module, Eunice::CORR_CV_ATTEN_PARAM));
 
 		// ---------------- Row 4: IN Attenuverter & Slew Attenuverters (Center Y = 68.00 mm) ----------------
 		// Order: IN, RISE, FALL
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_a, 68.00)), module, Eunice::IN_ATTEN_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_b, 68.00)), module, Eunice::SLEW_RISE_CV_ATTEN_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_c, 68.00)), module, Eunice::SLEW_FALL_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_a, 68.00)), module, Eunice::IN_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_b, 68.00)), module, Eunice::SLEW_RISE_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_c, 68.00)), module, Eunice::SLEW_FALL_CV_ATTEN_PARAM));
 
 		// ---------------- Row 5: Jacks (Center Y = 89.50 mm) ----------------
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_a, 89.50)), module, Eunice::SIGNAL_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_b, 89.50)), module, Eunice::DIST_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_c, 89.50)), module, Eunice::CORR_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_a, 89.50)), module, Eunice::SIGNAL_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_b, 89.50)), module, Eunice::DIST_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_c, 89.50)), module, Eunice::CORR_CV_INPUT));
 
 		// ---------------- Row 6: Jacks (Center Y = 103.75 mm) ----------------
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_a, 103.75)), module, Eunice::RATE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_b, 103.75)), module, Eunice::EXT_CLOCK_INPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_c, 103.75)), module, Eunice::SH_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_a, 103.75)), module, Eunice::RATE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_b, 103.75)), module, Eunice::EXT_CLOCK_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_c, 103.75)), module, Eunice::SH_OUTPUT));
 
 		// ---------------- Row 7: Jacks (Fixed Bottom Center Y = 118.00 mm) ----------------
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_a, 118.00)), module, Eunice::SLEW_RISE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_b, 118.00)), module, Eunice::SLEW_FALL_CV_INPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_c, 118.00)), module, Eunice::TH_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_a, 118.00)), module, Eunice::SLEW_RISE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_b, 118.00)), module, Eunice::SLEW_FALL_CV_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_c, 118.00)), module, Eunice::TH_OUTPUT));
 
 		// ---------------- 2mm LEDs (Above and to the right of their knobs / jacks) ----------------
 		// 1. Clock LED (Red 2mm): Above & right of Rate knob (Knob: 8.13, 21.59 -> LED: 13.50, 16.50)
@@ -567,6 +584,8 @@ struct EuniceWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

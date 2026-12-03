@@ -17,6 +17,19 @@ import pathops
 import cairosvg
 from PIL import Image, ImageDraw
 
+def render_section_divider(center_y, panel_w, hi_color='#999999', sh_color='#5e5e5e'):
+    divider_w = panel_w * 0.80
+    x_start = panel_w - divider_w
+    top_y = center_y - 0.150
+    bot_y = center_y
+    return (
+        f'  <!-- Section Divider at Center Y = {center_y:.2f}mm (Width = {divider_w:.3f}mm, Right-Aligned) -->\n'
+        f'  <g>\n'
+        f'    <rect x="{x_start:.3f}" y="{top_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{hi_color}" />\n'
+        f'    <rect x="{x_start:.3f}" y="{bot_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{sh_color}" />\n'
+        f'  </g>'
+    )
+
 def get_simplified_glyph_path(font, char):
     cmap = font.getBestCmap()
     gname = cmap[ord(char)] if cmap and ord(char) in cmap else char
@@ -92,11 +105,6 @@ def main():
         render_qs_text(ddin_bold, "CIRCE", panel_w / 2.0, 7.620, title_scale, "#ffffff", "CIRCE")
     ]
 
-    version_block = [
-        '  <!-- Label: "v2.0.1" -->',
-        render_qs_text(qs_reg_font, "v2.0.1", panel_w / 2.0, 10.414, 0.001600, "#aaaaaa", "v2.0.1")
-    ]
-
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.1f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.1f}">',
@@ -108,18 +116,16 @@ def main():
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 63.50mm) -->',
-        f'  <line x1="2.54" y1="63.50" x2="{panel_w - 2.54:.2f}" y2="63.50" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(63.50, panel_w),
         '',
         '  <!-- Delineator Line 2 (Attenuverters / I/O Jacks at Y = 86.00mm) -->',
-        f'  <line x1="2.54" y1="86.00" x2="{panel_w - 2.54:.2f}" y2="86.00" stroke="#999999" stroke-width="0.176"/>',
+        render_section_divider(86.00, panel_w),
         '',
         '  <!-- Range Button Indicator Ring Track (R = 4.12mm, Stroke = 1.40mm) -->',
         '  <circle cx="20.320" cy="21.590" r="4.120" fill="none" stroke="#3a3a3a" stroke-width="1.400"/>',
         ''
     ]
     svg_parts.extend(circe_title_block)
-    svg_parts.extend(version_block)
-
     # Columns:
     # 2-Knob Columns: 10.82, 29.82 mm (Center = 20.32 mm)
     # 3-Column Ports & Trimpots: 8.82, 20.32, 31.82 mm (Equal 11.50 mm pitch, 8.82 mm margin)

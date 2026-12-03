@@ -192,9 +192,9 @@ struct OklchRgbWidget : ModuleWidget {
 		setPanel(panel);
 
 		// Knobs (X = 15.24mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(15.24, 21.59)), module, OklchRgb::LIGHT_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(15.24, 40.00)), module, OklchRgb::CHROMA_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(15.24, 58.41)), module, OklchRgb::HUE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 21.59)), module, OklchRgb::LIGHT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 40.00)), module, OklchRgb::CHROMA_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 58.41)), module, OklchRgb::HUE_PARAM));
 
 		// Live Color Preview Rounded Rectangle (19.05mm x 3.81mm [0.15in] at center Y = 71.58mm)
 		OklchColorPreviewWidget* preview = createWidget<OklchColorPreviewWidget>(mm2px(Vec(5.715, 69.675)));
@@ -203,19 +203,19 @@ struct OklchRgbWidget : ModuleWidget {
 		addChild(preview);
 
 		// Trimpots (Row Y = 83.00mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(6.00, 83.00)), module, OklchRgb::LIGHT_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(15.24, 83.00)), module, OklchRgb::CHROMA_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(24.48, 83.00)), module, OklchRgb::HUE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(6.00, 83.00)), module, OklchRgb::LIGHT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 83.00)), module, OklchRgb::CHROMA_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(24.48, 83.00)), module, OklchRgb::HUE_TRIM_PARAM));
 
 		// CV Inputs (Middle Jack Row Y = 105.41mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(6.00, 105.41)), module, OklchRgb::LIGHT_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(15.24, 105.41)), module, OklchRgb::CHROMA_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(24.48, 105.41)), module, OklchRgb::HUE_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(6.00, 105.41)), module, OklchRgb::LIGHT_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(15.24, 105.41)), module, OklchRgb::CHROMA_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(24.48, 105.41)), module, OklchRgb::HUE_INPUT));
 
 		// Outputs (Bottom Jack Row Y = 116.84mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(6.00, 116.84)), module, OklchRgb::R_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(15.24, 116.84)), module, OklchRgb::G_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(24.48, 116.84)), module, OklchRgb::B_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(6.00, 116.84)), module, OklchRgb::R_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(15.24, 116.84)), module, OklchRgb::G_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(24.48, 116.84)), module, OklchRgb::B_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -241,6 +241,8 @@ struct OklchRgbWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

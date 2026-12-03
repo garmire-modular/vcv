@@ -430,6 +430,8 @@ struct PanopiaWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 };
 

@@ -116,158 +116,7 @@ struct Ampara : Module {
 	// Real-time safe 16-voice polyphonic core DSP engines
 	garmire::ampara::VoiceCore voices[16];
 
-	struct FreqParamQuantity : ParamQuantity {
-		Ampara* getAmpara() {
-			return dynamic_cast<Ampara*>(module);
-		}
-
-		float getDisplayValue() override {
-			Ampara* ampara = getAmpara();
-			if (!ampara) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (ampara->paramQuantities.size() > Ampara::FINE_PARAM) ? ampara->params[Ampara::FINE_PARAM].getValue() : 0.f;
-
-			if (ampara->rangeMode == garmire::ampara::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (ampara->rangeMode == garmire::ampara::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 50.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Ampara* ampara = getAmpara();
-			if (!ampara) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (ampara->rangeMode == garmire::ampara::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float rawVal, bool isPeriod) {
-			Ampara* ampara = getAmpara();
-			if (!ampara) return;
-
-			float fine = (ampara->paramQuantities.size() > Ampara::FINE_PARAM) ? ampara->params[Ampara::FINE_PARAM].getValue() : 0.f;
-			float newCoarse = getValue();
-
-			if (ampara->rangeMode == garmire::ampara::RANGE_VERY_SLOW) {
-				float targetPeriodS = isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 1e6f);
-				if (targetPeriodS <= 1e-5f) targetPeriodS = 1e-5f;
-
-				float fineFactor = 1.0f - fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float tCoarse = targetPeriodS / fineFactor;
-				if (tCoarse <= 1e-6f) tCoarse = 1e-6f;
-
-				float ratio = tCoarse / 600.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(0.1f / 600.0f);
-			} else if (ampara->rangeMode == garmire::ampara::RANGE_LFO) {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 0.01f);
-				float fCoarse = targetHz - fine * 20.0f;
-				if (fCoarse <= 0.01f) {
-					newCoarse = 0.0f;
-				} else {
-					newCoarse = std::sqrt((fCoarse - 0.01f) / 199.99f);
-				}
-			} else {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 100.f);
-				float fineFactor = 1.0f + fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float fCoarse = targetHz / fineFactor;
-				if (fCoarse <= 1.0f) fCoarse = 1.0f;
-
-				float ratio = fCoarse / 150.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(2000.0f / 150.0f);
-			}
-
-			setValue(clampf(newCoarse, 0.0f, 1.0f));
-		}
-
-		void setDisplayValue(float displayValue) override {
-			Ampara* ampara = getAmpara();
-			if (!ampara) {
-				ParamQuantity::setDisplayValue(displayValue);
-				return;
-			}
-			bool isPeriod = (ampara->rangeMode == garmire::ampara::RANGE_VERY_SLOW);
-			setFrequencyValue(displayValue, isPeriod);
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Ampara* ampara = getAmpara();
-			if (!ampara) {
-				ParamQuantity::setDisplayValueString(s);
-				return;
-			}
-
-			std::string str = s;
-			std::string lowerStr = s;
-			for (char& c : lowerStr) c = (char)std::tolower((unsigned char)c);
-
-			enum UnitType { UNIT_NONE, UNIT_HZ, UNIT_KHZ, UNIT_MHZ, UNIT_SEC, UNIT_MS };
-			UnitType unitType = UNIT_NONE;
-
-			if (lowerStr.find("khz") != std::string::npos) {
-				unitType = UNIT_KHZ;
-			} else if (lowerStr.find("mhz") != std::string::npos) {
-				unitType = UNIT_MHZ;
-			} else if (lowerStr.find("hz") != std::string::npos) {
-				unitType = UNIT_HZ;
-			} else if (lowerStr.find("ms") != std::string::npos) {
-				unitType = UNIT_MS;
-			} else if (lowerStr.find("s") != std::string::npos || lowerStr.find("sec") != std::string::npos) {
-				unitType = UNIT_SEC;
-			}
-
-			char* endPtr = nullptr;
-			float rawVal = std::strtof(str.c_str(), &endPtr);
-			if (endPtr == str.c_str()) return;
-
-			bool isPeriod;
-			float finalVal;
-
-			if (unitType == UNIT_SEC) {
-				isPeriod = true;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_MS) {
-				isPeriod = true;
-				finalVal = rawVal * 0.001f;
-			} else if (unitType == UNIT_HZ) {
-				isPeriod = false;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_KHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000.0f;
-			} else if (unitType == UNIT_MHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000000.0f;
-			} else {
-				isPeriod = (ampara->rangeMode == garmire::ampara::RANGE_VERY_SLOW);
-				finalVal = rawVal;
-			}
-
-			setFrequencyValue(finalVal, isPeriod);
-		}
-
-		std::string getUnit() override {
-			Ampara* ampara = getAmpara();
-			if (!ampara) return "";
-			return (ampara->rangeMode == garmire::ampara::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Ampara, FINE_PARAM>;
 
 	struct ShapeParamQuantity : ParamQuantity {
 		std::string getDisplayValueString() override {
@@ -371,9 +220,9 @@ struct Ampara : Module {
 
 		// Knobs: Row 1
 		// Freq (Range) Fine Shape Warp Window
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5477226f, "Frequency", "");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
-		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine tune", "%", 0.f, 100.f);
+		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 		configParam<ShapeParamQuantity>(SHAPE_PARAM, 2.f, 8.f, 2.f, "Shape", "");
 		configParam(WARP_PARAM, -1.f, 1.f, 0.f, "Warp", "%", 0.f, 100.f);
 		configParam<WindowParamQuantity>(WINDOW_PARAM, 0.f, 1.f, 0.5f, "Buffer Window", " ms");
@@ -537,7 +386,8 @@ struct Ampara : Module {
 				stretchVal, stretchCV,
 				audioL, audioR,
 				syncIn,
-				outX, outY, syncOut
+				outX, outY, syncOut,
+				inputs[SYNC_INPUT].isConnected()
 			);
 
 			outputs[X_OUTPUT].setVoltage(outX, c);
@@ -686,7 +536,7 @@ struct AmparaWidget : ModuleWidget {
 
 		// Row 1 (Center Y = 21.59 mm):
 		// Col 0: FREQ
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[0], 21.59f)), module, Ampara::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 21.59f)), module, Ampara::FREQ_PARAM));
 		
 		// Concentric Illuminated Ring and Range Button at cols[1] (21.59 mm)
 		// 1. Light ring added FIRST via addChild (renders in background under button cap)
@@ -695,59 +545,59 @@ struct AmparaWidget : ModuleWidget {
 		addParam(createParamCentered<AmparaCustomButton>(mm2px(Vec(cols[1], 21.59f)), module, Ampara::RANGE_PARAM));
 
 		// Col 2..5: FINE, SHAPE, WARP, WINDOW
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[2], 21.59f)), module, Ampara::FINE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[3], 21.59f)), module, Ampara::SHAPE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[4], 21.59f)), module, Ampara::WARP_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[5], 21.59f)), module, Ampara::WINDOW_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 21.59f)), module, Ampara::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 21.59f)), module, Ampara::SHAPE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 21.59f)), module, Ampara::WARP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[5], 21.59f)), module, Ampara::WINDOW_PARAM));
 
 		// Row 2 Knobs (Center Y = 43.00 mm): Routing Amp Rise Fall Phase Stretch
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[0], 43.00f)), module, Ampara::ROUTING_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[1], 43.00f)), module, Ampara::AMP_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[2], 43.00f)), module, Ampara::RISE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[3], 43.00f)), module, Ampara::FALL_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[4], 43.00f)), module, Ampara::PHASE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(cols[5], 43.00f)), module, Ampara::STRETCH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 43.00f)), module, Ampara::ROUTING_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[1], 43.00f)), module, Ampara::AMP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 43.00f)), module, Ampara::RISE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 43.00f)), module, Ampara::FALL_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 43.00f)), module, Ampara::PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[5], 43.00f)), module, Ampara::STRETCH_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots
 		// Row 1 (Center Y = 63.50 mm): Left Input, Right Input, Freq, Shape, Warp, Window
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[0], 63.50f)), module, Ampara::L_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[1], 63.50f)), module, Ampara::R_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[2], 63.50f)), module, Ampara::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[3], 63.50f)), module, Ampara::SHAPE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[4], 63.50f)), module, Ampara::WARP_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[5], 63.50f)), module, Ampara::WINDOW_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 63.50f)), module, Ampara::L_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 63.50f)), module, Ampara::R_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 63.50f)), module, Ampara::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 63.50f)), module, Ampara::SHAPE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 63.50f)), module, Ampara::WARP_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[5], 63.50f)), module, Ampara::WINDOW_TRIM_PARAM));
 
 		// Row 2 (Center Y = 75.50 mm): Routing, Amp, Rise, Fall, Phase, Stretch
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[0], 75.50f)), module, Ampara::ROUTING_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[1], 75.50f)), module, Ampara::AMP_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[2], 75.50f)), module, Ampara::RISE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[3], 75.50f)), module, Ampara::FALL_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[4], 75.50f)), module, Ampara::PHASE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(cols[5], 75.50f)), module, Ampara::STRETCH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 75.50f)), module, Ampara::ROUTING_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 75.50f)), module, Ampara::AMP_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 75.50f)), module, Ampara::RISE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 75.50f)), module, Ampara::FALL_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 75.50f)), module, Ampara::PHASE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[5], 75.50f)), module, Ampara::STRETCH_TRIM_PARAM));
 
 		// Zone 4: Jacks
 		// Row 1 (Center Y = 94.00 mm): Left Input, Right Input, Freq, Shape, Warp, Window
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[0], 94.00f)), module, Ampara::L_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[1], 94.00f)), module, Ampara::R_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[2], 94.00f)), module, Ampara::FREQ_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[3], 94.00f)), module, Ampara::SHAPE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[4], 94.00f)), module, Ampara::WARP_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[5], 94.00f)), module, Ampara::WINDOW_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 94.00f)), module, Ampara::L_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 94.00f)), module, Ampara::R_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 94.00f)), module, Ampara::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 94.00f)), module, Ampara::SHAPE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 94.00f)), module, Ampara::WARP_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[5], 94.00f)), module, Ampara::WINDOW_CV_INPUT));
 
 		// Row 2 (Center Y = 106.00 mm): Routing, Amp, Rise, Fall, Phase, Stretch
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[0], 106.00f)), module, Ampara::ROUTING_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[1], 106.00f)), module, Ampara::AMP_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[2], 106.00f)), module, Ampara::RISE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[3], 106.00f)), module, Ampara::FALL_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[4], 106.00f)), module, Ampara::PHASE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(cols[5], 106.00f)), module, Ampara::STRETCH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 106.00f)), module, Ampara::ROUTING_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 106.00f)), module, Ampara::AMP_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 106.00f)), module, Ampara::RISE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 106.00f)), module, Ampara::FALL_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 106.00f)), module, Ampara::PHASE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[5], 106.00f)), module, Ampara::STRETCH_CV_INPUT));
 
 		// Row 3 (Center Y = 118.00 mm): Sync input, X Out, Y Out, Sync output
 		const float bottom_jacks[4] = {20.00f, 40.53f, 61.07f, 81.60f};
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(bottom_jacks[0], 118.00f)), module, Ampara::SYNC_INPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(bottom_jacks[1], 118.00f)), module, Ampara::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(bottom_jacks[2], 118.00f)), module, Ampara::Y_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(bottom_jacks[3], 118.00f)), module, Ampara::SYNC_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[0], 118.00f)), module, Ampara::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[1], 118.00f)), module, Ampara::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[2], 118.00f)), module, Ampara::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[3], 118.00f)), module, Ampara::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -790,6 +640,8 @@ struct AmparaWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

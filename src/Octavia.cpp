@@ -111,66 +111,16 @@ struct Octavia : Module {
 	dsp::BooleanTrigger rangeTrigger;
 	float phase = 0.0f; // Master phase [0, 1)
 
-	float calculateBaseFrequency(float coarse, float fine) {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			// Period T in seconds: 600.0s to 0.1s
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float period = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			return (period > 1e-6f) ? (1.0f / period) : 0.001f;
-		} else if (rangeMode == RANGE_LFO) {
-			// Frequency in Hz: 0.01 to 200.00 Hz
-			float fCoarse = 0.01f + 199.99f * coarse * coarse;
-			return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-		} else {
-			// Frequency in Hz: 150.00 to 2000.00 Hz
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-		}
+	float calculateBaseFrequency(float coarse, float fine) const {
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
 	}
 
-	struct FreqParamQuantity : ParamQuantity {
-		Octavia* getOctavia() {
-			return dynamic_cast<Octavia*>(module);
-		}
-
-		float getDisplayValue() override {
-			Octavia* mod = getOctavia();
-			if (!mod) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (mod->paramQuantities.size() > Octavia::FINE_PARAM) ? mod->params[Octavia::FINE_PARAM].getValue() : 0.f;
-
-			if (mod->rangeMode == Octavia::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (mod->rangeMode == Octavia::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Octavia* mod = getOctavia();
-			if (!mod) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (mod->rangeMode == Octavia::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			}
-			return std::string(buf);
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Octavia, FINE_PARAM>;
 
 	Octavia() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", " Hz");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 
@@ -204,6 +154,11 @@ struct Octavia : Module {
 			case RANGE_BIPOLAR_10V:
 				return normBipolar * 10.0f;
 		}
+	}
+
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
 	}
 
 	void process(const ProcessArgs& args) override {
@@ -420,6 +375,8 @@ struct OctaviaWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.01");
 	}
 
 	OctaviaWidget(Octavia* module) {

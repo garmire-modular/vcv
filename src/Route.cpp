@@ -188,6 +188,8 @@ struct RouteWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 
 	RouteWidget(RouteModule* module) {
@@ -213,20 +215,20 @@ struct RouteWidget : ModuleWidget {
 
 		// Center column of jacks (x = 7.62 mm)
 		// Group 1: Inputs (X, Y)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 23.00)), module, RouteModule::X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 35.50)), module, RouteModule::Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 23.00)), module, RouteModule::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 35.50)), module, RouteModule::Y_INPUT));
 
 		// Group 2: Switch Clock / Trigger (SW X, SW Y)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 50.50)), module, RouteModule::SW_X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 63.00)), module, RouteModule::SW_Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 50.50)), module, RouteModule::SW_X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 63.00)), module, RouteModule::SW_Y_INPUT));
 
 		// Group 3: Output 1 (X1, Y1)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 78.00)), module, RouteModule::X1_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 90.50)), module, RouteModule::Y1_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 78.00)), module, RouteModule::X1_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 90.50)), module, RouteModule::Y1_OUTPUT));
 
 		// Group 4: Output 2 (X2, Y2)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 105.50)), module, RouteModule::X2_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 118.00)), module, RouteModule::Y2_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 105.50)), module, RouteModule::X2_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, RouteModule::Y2_OUTPUT));
 	}
 };
 

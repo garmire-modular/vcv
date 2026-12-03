@@ -163,25 +163,25 @@ struct FoldWidget : ModuleWidget {
 
 		// Top 2/3: Main Controls & Attenuverters
 		// Row 1: X & Y Fold Depth Knobs (Center Y = 0.85 in = 21.59 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(7.62, 21.59)), module, Fold::X_FOLD_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(22.86, 21.59)), module, Fold::Y_FOLD_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Fold::X_FOLD_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Fold::Y_FOLD_PARAM));
 
 		// Row 2: CV Depth Trimpots (Center Y = 3.15 in = 80.01 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(7.62, 80.01)), module, Fold::X_CV_ATTEN_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(22.86, 80.01)), module, Fold::Y_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 80.01)), module, Fold::X_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 80.01)), module, Fold::Y_CV_ATTEN_PARAM));
 
 		// Bottom 1/3: I/O Jacks
 		// Row 1: Signal Inputs (Center Y = 3.70 in = 93.98 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 93.98)), module, Fold::X_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 93.98)), module, Fold::Y_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 93.98)), module, Fold::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 93.98)), module, Fold::Y_INPUT));
 
 		// Row 2: CV Inputs (Center Y = 4.15 in = 105.41 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 105.41)), module, Fold::X_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(22.86, 105.41)), module, Fold::Y_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 105.41)), module, Fold::X_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 105.41)), module, Fold::Y_CV_INPUT));
 
 		// Row 3: Signal Outputs (Center Y = 4.60 in = 116.84 mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 116.84)), module, Fold::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(22.86, 116.84)), module, Fold::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 116.84)), module, Fold::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 116.84)), module, Fold::Y_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -207,6 +207,8 @@ struct FoldWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

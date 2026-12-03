@@ -204,9 +204,9 @@ struct HsvRgbWidget : ModuleWidget {
 		setPanel(panel);
 
 		// Main Knobs (Center X = 15.24mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(15.24, 21.59)), module, HsvRgb::HUE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(15.24, 40.00)), module, HsvRgb::SAT_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(15.24, 58.41)), module, HsvRgb::VAL_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 21.59)), module, HsvRgb::HUE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 40.00)), module, HsvRgb::SAT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 58.41)), module, HsvRgb::VAL_PARAM));
 
 		// Small & Offset Mode Switch (X = 24.48mm, Y = 58.41mm, next to VAL knob)
 		addParam(createParamCentered<CKSS>(mm2px(Vec(24.48, 58.41)), module, HsvRgb::MODE_PARAM));
@@ -218,19 +218,19 @@ struct HsvRgbWidget : ModuleWidget {
 		addChild(preview);
 
 		// Trimpots (Row Y = 83.00mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(6.00, 83.00)), module, HsvRgb::HUE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(15.24, 83.00)), module, HsvRgb::SAT_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(24.48, 83.00)), module, HsvRgb::VAL_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(6.00, 83.00)), module, HsvRgb::HUE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 83.00)), module, HsvRgb::SAT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(24.48, 83.00)), module, HsvRgb::VAL_TRIM_PARAM));
 
 		// CV Inputs (Middle Jack Row Y = 105.41mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(6.00, 105.41)), module, HsvRgb::HUE_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(15.24, 105.41)), module, HsvRgb::SAT_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(24.48, 105.41)), module, HsvRgb::VAL_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(6.00, 105.41)), module, HsvRgb::HUE_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(15.24, 105.41)), module, HsvRgb::SAT_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(24.48, 105.41)), module, HsvRgb::VAL_INPUT));
 
 		// Outputs (Bottom Jack Row Y = 116.84mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(6.00, 116.84)), module, HsvRgb::R_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(15.24, 116.84)), module, HsvRgb::G_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(24.48, 116.84)), module, HsvRgb::B_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(6.00, 116.84)), module, HsvRgb::R_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(15.24, 116.84)), module, HsvRgb::G_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(24.48, 116.84)), module, HsvRgb::B_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -256,6 +256,8 @@ struct HsvRgbWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.01");
 	}
 };
 

@@ -140,168 +140,13 @@ struct Maude : Module {
 	dsp::BooleanTrigger rangeTrigger;
 	MaudeChannel channels[16];
 
-	struct FreqParamQuantity : ParamQuantity {
-		Maude* getMaude() {
-			return dynamic_cast<Maude*>(module);
-		}
-
-		float getDisplayValue() override {
-			Maude* maude = getMaude();
-			if (!maude) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (maude->paramQuantities.size() > Maude::FINE_PARAM) ? maude->params[Maude::FINE_PARAM].getValue() : 0.f;
-
-			if (maude->rangeMode == Maude::RANGE_VERY_SLOW) {
-				float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-				return clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			} else if (maude->rangeMode == Maude::RANGE_LFO) {
-				float fCoarse = 0.01f + 199.99f * coarse * coarse;
-				return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-			} else {
-				float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-				return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-			}
-		}
-
-		std::string getDisplayValueString() override {
-			Maude* maude = getMaude();
-			if (!maude) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (maude->rangeMode == Maude::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				std::snprintf(buf, sizeof(buf), "%.2f", val);
-			}
-			return std::string(buf);
-		}
-
-		void setFrequencyValue(float rawVal, bool isPeriod) {
-			Maude* maude = getMaude();
-			if (!maude) return;
-
-			float fine = (maude->paramQuantities.size() > Maude::FINE_PARAM) ? maude->params[Maude::FINE_PARAM].getValue() : 0.f;
-			float newCoarse = getValue();
-
-			if (maude->rangeMode == Maude::RANGE_VERY_SLOW) {
-				float targetPeriodS = isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 1e6f);
-				if (targetPeriodS <= 1e-5f) targetPeriodS = 1e-5f;
-
-				float fineFactor = 1.0f - fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float tCoarse = targetPeriodS / fineFactor;
-				if (tCoarse <= 1e-6f) tCoarse = 1e-6f;
-
-				float ratio = tCoarse / 600.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(0.1f / 600.0f);
-			} else if (maude->rangeMode == Maude::RANGE_LFO) {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 0.01f);
-				float fCoarse = targetHz - fine * 20.0f;
-				if (fCoarse <= 0.01f) {
-					newCoarse = 0.0f;
-				} else {
-					newCoarse = std::sqrt((fCoarse - 0.01f) / 199.99f);
-				}
-			} else {
-				float targetHz = !isPeriod ? rawVal : (rawVal > 1e-6f ? 1.0f / rawVal : 100.f);
-				float fineFactor = 1.0f + fine * 0.10f;
-				if (std::abs(fineFactor) < 1e-4f) fineFactor = 1e-4f;
-				float fCoarse = targetHz / fineFactor;
-				if (fCoarse <= 1.0f) fCoarse = 1.0f;
-
-				float ratio = fCoarse / 150.0f;
-				if (ratio <= 0.f) ratio = 1e-6f;
-				newCoarse = std::log(ratio) / std::log(2000.0f / 150.0f);
-			}
-
-			setValue(clampf(newCoarse, 0.0f, 1.0f));
-		}
-
-		void setDisplayValue(float displayValue) override {
-			Maude* maude = getMaude();
-			if (!maude) {
-				ParamQuantity::setDisplayValue(displayValue);
-				return;
-			}
-			bool isPeriod = (maude->rangeMode == Maude::RANGE_VERY_SLOW);
-			setFrequencyValue(displayValue, isPeriod);
-		}
-
-		void setDisplayValueString(std::string s) override {
-			Maude* maude = getMaude();
-			if (!maude) {
-				ParamQuantity::setDisplayValueString(s);
-				return;
-			}
-
-			std::string str = s;
-			std::string lowerStr = s;
-			for (char& c : lowerStr) c = (char)std::tolower((unsigned char)c);
-
-			enum UnitType { UNIT_NONE, UNIT_HZ, UNIT_KHZ, UNIT_MHZ, UNIT_SEC, UNIT_MS };
-			UnitType unitType = UNIT_NONE;
-
-			if (lowerStr.find("khz") != std::string::npos) {
-				unitType = UNIT_KHZ;
-			} else if (lowerStr.find("mhz") != std::string::npos) {
-				unitType = UNIT_MHZ;
-			} else if (lowerStr.find("hz") != std::string::npos) {
-				unitType = UNIT_HZ;
-			} else if (lowerStr.find("ms") != std::string::npos) {
-				unitType = UNIT_MS;
-			} else if (lowerStr.find("s") != std::string::npos || lowerStr.find("sec") != std::string::npos) {
-				unitType = UNIT_SEC;
-			}
-
-			while (!str.empty() && (std::isalpha((unsigned char)str.back()) || std::isspace((unsigned char)str.back()))) {
-				str.pop_back();
-			}
-
-			char* endPtr = nullptr;
-			float rawVal = std::strtof(str.c_str(), &endPtr);
-			if (endPtr == str.c_str()) return;
-
-			bool isPeriod;
-			float finalVal;
-
-			if (unitType == UNIT_SEC) {
-				isPeriod = true;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_MS) {
-				isPeriod = true;
-				finalVal = rawVal * 0.001f;
-			} else if (unitType == UNIT_HZ) {
-				isPeriod = false;
-				finalVal = rawVal;
-			} else if (unitType == UNIT_KHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000.0f;
-			} else if (unitType == UNIT_MHZ) {
-				isPeriod = false;
-				finalVal = rawVal * 1000000.0f;
-			} else {
-				isPeriod = (maude->rangeMode == Maude::RANGE_VERY_SLOW);
-				finalVal = rawVal;
-			}
-
-			setFrequencyValue(finalVal, isPeriod);
-		}
-
-		std::string getUnit() override {
-			Maude* maude = getMaude();
-			if (!maude) return "";
-			return (maude->rangeMode == Maude::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Maude, FINE_PARAM>;
 
 	Maude() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Row 1: Timebase & Phase (Exact Generator Standard matching Lisa/Daisy/Circe/Polly)
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5477f, "Frequency", "");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 		configParam(PHASE_PARAM, -180.f, 180.f, 0.f, "Phase offset", "°", 0.f, 1.f);
@@ -374,23 +219,14 @@ struct Maude : Module {
 	}
 
 	void onReset() override {
+		rangeMode = RANGE_LFO;
 		for (int c = 0; c < 16; c++) {
 			channels[c].reset();
 		}
 	}
 
 	float calculateBaseFrequency(float coarse, float fine) const {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float tCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float t = clampf(tCoarse * (1.0f - fine * 0.10f), 0.05f, 1000.0f);
-			return 1.0f / t;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + 199.99f * coarse * coarse;
-			return clampf(fCoarse + fine * 20.0f, 0.01f, 250.0f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-		}
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
 	}
 
 	void process(const ProcessArgs& args) override {
@@ -418,7 +254,6 @@ struct Maude : Module {
 
 		float coarseParam = params[FREQ_PARAM].getValue();
 		float fineParam   = params[FINE_PARAM].getValue();
-		float defaultF0   = calculateBaseFrequency(coarseParam, fineParam);
 
 		float phaseParam   = params[PHASE_PARAM].getValue();
 		float divParam     = params[DIV_PARAM].getValue();
@@ -449,7 +284,10 @@ struct Maude : Module {
 		for (int c = 0; c < maxChannels; c++) {
 			auto& chan = channels[c];
 
-			// Handle Sync Input
+			float fineCv = inputs[FINE_CV_INPUT].getPolyVoltage(c) / 5.f;
+			float fineTotal = clampf(fineParam + fineCv * fineTrim, -1.f, 1.f);
+
+			// Handle Sync Input (fine frequency decouples from hard reset when non-zero)
 			bool syncTriggered = false;
 			chan.timeSinceSync += args.sampleTime;
 			if (syncConnected) {
@@ -459,23 +297,25 @@ struct Maude : Module {
 						chan.syncPeriod = chan.timeSinceSync;
 					}
 					chan.timeSinceSync = 0.f;
-					chan.carrierPhase = 0.f;
-					chan.subPhase = 0.f;
-					syncTriggered = true;
-					chan.syncPulse.trigger(1e-4f);
+					if (garmire::freq::shouldHardResetOnSync(fineTotal)) {
+						chan.carrierPhase = 0.f;
+						chan.subPhase = 0.f;
+						syncTriggered = true;
+						chan.syncPulse.trigger(1e-4f);
+					}
 				}
 			} else {
 				chan.syncPeriod = 0.f;
 			}
 
 			// Base Frequency tracking
-			float f0 = (syncConnected && chan.syncPeriod > 0.f) ? (1.f / chan.syncPeriod) : defaultF0;
+			float f0 = (syncConnected && chan.syncPeriod > 0.f)
+				? garmire::freq::applySyncWithFine(chan.syncPeriod, fineTotal)
+				: calculateBaseFrequency(coarseParam, fineTotal);
 
 			// Frequency 1V/Oct modulation
 			float freqCv = inputs[FREQ_CV_INPUT].getPolyVoltage(c);
-			float fineCv = inputs[FINE_CV_INPUT].getPolyVoltage(c) / 5.f;
-			float fineTotal = clampf(fineParam + fineCv * fineTrim, -1.f, 1.f);
-			float fCarrier = f0 * std::pow(2.f, freqCv * fTrim + fineTotal * 0.10f);
+			float fCarrier = f0 * std::pow(2.f, freqCv * fTrim);
 
 			// Linear FM modulation (matching Circe/Lisa/Daisy/Polly standard)
 			float fActual;
@@ -711,70 +551,70 @@ struct MaudeWidget : ModuleWidget {
 
 		// ── Zone 1 & 2: Primary Parameter Knobs ──
 		// Row 1: FREQ, RANGE (Button + Ring), FINE, PHASE (Center Y = 18.50 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[0], 18.50)), module, Maude::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 18.50)), module, Maude::FREQ_PARAM));
 		// Concentric Illuminated Ring and Range Button at col_x[1] (18.50 mm)
 		// 1. Light ring added FIRST via addChild (renders in background under button cap)
 		addChild(createLightCentered<MaudeRangeLightRing>(mm2px(Vec(col_x[1], 18.50)), module, Maude::RANGE_LIGHT_YELLOW));
 		// 2. Button added SECOND via addParam (renders on top, captures mouse events directly)
 		addParam(createParamCentered<MaudeCustomButton>(mm2px(Vec(col_x[1], 18.50)), module, Maude::RANGE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[2], 18.50)), module, Maude::FINE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[3], 18.50)), module, Maude::PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 18.50)), module, Maude::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 18.50)), module, Maude::PHASE_PARAM));
 
 		// Row 2: DIV, RATIO, SHAPE, DEPTH (Center Y = 32.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[0], 32.00)), module, Maude::DIV_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[1], 32.00)), module, Maude::RATIO_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[2], 32.00)), module, Maude::SHAPE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[3], 32.00)), module, Maude::DEPTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 32.00)), module, Maude::DIV_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[1], 32.00)), module, Maude::RATIO_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 32.00)), module, Maude::SHAPE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 32.00)), module, Maude::DEPTH_PARAM));
 
 		// Row 3: SPLIT, FOLD, TWIST, STRETCH (Center Y = 45.50 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[0], 45.50)), module, Maude::SPLIT_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[1], 45.50)), module, Maude::FOLD_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[2], 45.50)), module, Maude::TWIST_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[3], 45.50)), module, Maude::STRETCH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 45.50)), module, Maude::SPLIT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[1], 45.50)), module, Maude::FOLD_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 45.50)), module, Maude::TWIST_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 45.50)), module, Maude::STRETCH_PARAM));
 
 		// ── Zone 3: CV Attenuverter Trimpots (3 Rows x 4 Trimpots) ──
 		// Trim Row 1: FREQ, FM, FINE, PHASE (Center Y = 56.50 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[0], 56.50)), module, Maude::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[1], 56.50)), module, Maude::FM_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[2], 56.50)), module, Maude::FINE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[3], 56.50)), module, Maude::PHASE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[0], 56.50)), module, Maude::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 56.50)), module, Maude::FM_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 56.50)), module, Maude::FINE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 56.50)), module, Maude::PHASE_TRIM_PARAM));
 
 		// Trim Row 2: DIV, RATIO, SHAPE, DEPTH (Center Y = 64.50 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[0], 64.50)), module, Maude::DIV_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[1], 64.50)), module, Maude::RATIO_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[2], 64.50)), module, Maude::SHAPE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[3], 64.50)), module, Maude::DEPTH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[0], 64.50)), module, Maude::DIV_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 64.50)), module, Maude::RATIO_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 64.50)), module, Maude::SHAPE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 64.50)), module, Maude::DEPTH_TRIM_PARAM));
 
 		// Trim Row 3: SPLIT, FOLD, TWIST, STRETCH (Center Y = 72.50 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[0], 72.50)), module, Maude::SPLIT_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[1], 72.50)), module, Maude::FOLD_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[2], 72.50)), module, Maude::TWIST_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[3], 72.50)), module, Maude::STRETCH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[0], 72.50)), module, Maude::SPLIT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 72.50)), module, Maude::FOLD_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 72.50)), module, Maude::TWIST_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 72.50)), module, Maude::STRETCH_TRIM_PARAM));
 
 		// ── Zone 4: I/O Jacks (4 Rows x 4 Jacks) ──
 		// Jack Row 1 (CV): FREQ, FM, FINE, PHASE (Center Y = 85.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 85.00)), module, Maude::FREQ_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 85.00)), module, Maude::FM_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 85.00)), module, Maude::FINE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[3], 85.00)), module, Maude::PHASE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 85.00)), module, Maude::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 85.00)), module, Maude::FM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 85.00)), module, Maude::FINE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 85.00)), module, Maude::PHASE_CV_INPUT));
 
 		// Jack Row 2 (CV): DIV, RATIO, SHAPE, DEPTH (Center Y = 96.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 96.00)), module, Maude::DIV_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 96.00)), module, Maude::RATIO_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 96.00)), module, Maude::SHAPE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[3], 96.00)), module, Maude::DEPTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 96.00)), module, Maude::DIV_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 96.00)), module, Maude::RATIO_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 96.00)), module, Maude::SHAPE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 96.00)), module, Maude::DEPTH_CV_INPUT));
 
 		// Jack Row 3 (CV): SPLIT, FOLD, TWIST, STRETCH (Center Y = 107.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 107.00)), module, Maude::SPLIT_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 107.00)), module, Maude::FOLD_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 107.00)), module, Maude::TWIST_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[3], 107.00)), module, Maude::STRETCH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 107.00)), module, Maude::SPLIT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 107.00)), module, Maude::FOLD_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 107.00)), module, Maude::TWIST_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 107.00)), module, Maude::STRETCH_CV_INPUT));
 
 		// Jack Row 4 (Fixed Bottom Signal/Sync Row: SYNC IN, X OUT, Y OUT, SYNC OUT, Center Y = 118.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 118.00)), module, Maude::SYNC_INPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 118.00)), module, Maude::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 118.00)), module, Maude::Y_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[3], 118.00)), module, Maude::SYNC_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 118.00)), module, Maude::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 118.00)), module, Maude::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 118.00)), module, Maude::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 118.00)), module, Maude::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -816,6 +656,8 @@ struct MaudeWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

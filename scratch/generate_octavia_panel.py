@@ -84,8 +84,6 @@ def generate_panel(skin):
     
     # Header: Title "OCTAVIA" & Version tag "v1.0.0" at Y = 8.000 mm
     svg.append(render_text(ddin_bold, 'OCTAVIA', panel_w / 2.0, 8.000, 14.0, title_color))
-    svg.append(render_text(quicksand, 'v1.0.0', panel_w - 2.15, 8.000, 4.5, version_color))
-    
     # Row 1 Controls: FREQ, RANGE, FINE at Y = 17.50 mm (labels at Y = 12.25 mm)
     ctrl_y = 17.50
     label_y = 12.25
@@ -102,8 +100,8 @@ def generate_panel(skin):
     delin_y = 21.75
     delin_start_x = 0.20 * panel_w
     delin_end_x = panel_w
-    svg.append(f'  <line x1="{delin_start_x:.3f}" y1="{delin_y - 0.075:.3f}" x2="{delin_end_x:.3f}" y2="{delin_y - 0.075:.3f}" stroke="{hi_color}" stroke-width="0.150" />')
-    svg.append(f'  <line x1="{delin_start_x:.3f}" y1="{delin_y + 0.075:.3f}" x2="{delin_end_x:.3f}" y2="{delin_y + 0.075:.3f}" stroke="{sh_color}" stroke-width="0.150" />')
+    svg.append(f'  <rect x="{delin_start_x:.3f}" y="{delin_y - 0.150:.3f}" width="{delin_end_x - delin_start_x:.3f}" height="0.150" fill="{hi_color}" />')
+    svg.append(f'  <rect x="{delin_start_x:.3f}" y="{delin_y:.3f}" width="{delin_end_x - delin_start_x:.3f}" height="0.150" fill="{sh_color}" />')
     
     # 8 Jack Rows (Y = 26.00 mm down to 117.00 mm, pitch 13.00 mm)
     pitch = 13.00

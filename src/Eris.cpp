@@ -140,66 +140,11 @@ struct Eris : Module {
 
 	VoiceState voices[16];
 
-	float calculateBaseFrequency(float coarse, float fine) {
-		if (rangeMode == RANGE_VERY_SLOW) {
-			float periodCoarse = 600.0f * std::pow(0.1f / 600.0f, coarse);
-			float period = periodCoarse * (1.0f - fine * 0.10f);
-			if (period < 0.001f) period = 0.001f;
-			return 1.0f / period;
-		} else if (rangeMode == RANGE_LFO) {
-			float fCoarse = 0.01f + (200.0f - 0.01f) * (coarse * coarse);
-			return clampf(fCoarse + fine * 20.0f, 0.001f, 250.0f);
-		} else {
-			float fCoarse = 150.0f * std::pow(2000.0f / 150.0f, coarse);
-			return clampf(fCoarse * (1.0f + fine * 0.10f), 100.0f, 2500.0f);
-		}
+	float calculateBaseFrequency(float coarse, float fine) const {
+		return garmire::freq::calculateBaseFrequency((int)rangeMode, coarse, fine);
 	}
 
-	struct FreqParamQuantity : ParamQuantity {
-		Eris* getEris() {
-			return dynamic_cast<Eris*>(this->module);
-		}
-
-		float getDisplayValue() override {
-			Eris* eris = getEris();
-			if (!eris) return ParamQuantity::getDisplayValue();
-
-			float coarse = getValue();
-			float fine = (eris->paramQuantities.size() > Eris::FINE_PARAM) ? eris->params[Eris::FINE_PARAM].getValue() : 0.f;
-			float freq = eris->calculateBaseFrequency(coarse, fine);
-
-			if (eris->rangeMode == Eris::RANGE_VERY_SLOW) {
-				return (freq > 1e-6f) ? (1.0f / freq) : 600.0f;
-			}
-			return freq;
-		}
-
-		std::string getUnit() override {
-			Eris* eris = getEris();
-			if (!eris) return " Hz";
-			return (eris->rangeMode == Eris::RANGE_VERY_SLOW) ? " s" : " Hz";
-		}
-
-		std::string getDisplayValueString() override {
-			Eris* eris = getEris();
-			if (!eris) return ParamQuantity::getDisplayValueString();
-
-			float val = getDisplayValue();
-			char buf[32];
-			if (eris->rangeMode == Eris::RANGE_VERY_SLOW) {
-				std::snprintf(buf, sizeof(buf), "%.1f", val);
-			} else {
-				if (val < 10.0f) {
-					std::snprintf(buf, sizeof(buf), "%.3f", val);
-				} else if (val < 100.0f) {
-					std::snprintf(buf, sizeof(buf), "%.2f", val);
-				} else {
-					std::snprintf(buf, sizeof(buf), "%.1f", val);
-				}
-			}
-			return std::string(buf);
-		}
-	};
+	using FreqParamQuantity = garmire::freq::StandardFreqParamQuantity<Eris, FINE_PARAM>;
 
 	struct ModelParamQuantity : ParamQuantity {
 		std::string getDisplayValueString() override {
@@ -316,7 +261,7 @@ struct Eris : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Row 1: FREQ, RANGE, FINE, MODEL
-		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", " Hz");
+		configParam<FreqParamQuantity>(FREQ_PARAM, 0.f, 1.f, 0.5f, "Frequency", "");
 		configButton(RANGE_PARAM, "Range time-scale");
 		configParam(FINE_PARAM, -1.f, 1.f, 0.f, "Fine frequency", "%", 0.f, 10.f);
 		// 1-based MODEL_PARAM: 1.0 to 18.0, integer snap, default 1
@@ -378,6 +323,11 @@ struct Eris : Module {
 		vs.isCrossfading = true;
 		vs.syncPulse.trigger(1e-4f);
 		reseedFlashPulse.trigger(0.005f); // 5 ms flash pulse
+	}
+
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		rangeMode = RANGE_LFO;
 	}
 
 	void process(const ProcessArgs& args) override {
@@ -447,15 +397,17 @@ struct Eris : Module {
 						vs.syncPeriod = vs.timeSinceSync;
 					}
 					vs.timeSinceSync = 0.f;
-					vs.basePhase = 0.f;
-					syncTriggered = true;
-					vs.syncPulse.trigger(1e-4f);
+					if (garmire::freq::shouldHardResetOnSync(fineParam)) {
+						vs.basePhase = 0.f;
+						syncTriggered = true;
+						vs.syncPulse.trigger(1e-4f);
+					}
 				}
 			} else {
 				vs.syncPeriod = 0.f;
 			}
 
-			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? (1.f / vs.syncPeriod) : defaultF0;
+			float f0 = (syncConnected && vs.syncPeriod > 0.f) ? garmire::freq::applySyncWithFine(vs.syncPeriod, fineParam) : defaultF0;
 
 			// Frequency modulation (1V/Oct)
 			float freqCv = inputs[FREQ_CV_INPUT].getPolyVoltage(c);
@@ -760,50 +712,50 @@ struct ErisWidget : ModuleWidget {
 		const float col_x[4] = { 8.56f, 26.23f, 44.89f, 62.56f };
 
 		// Row 1: FREQ, RANGE, FINE, MODEL (Center Y = 20.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[0], 20.00f)), module, Eris::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 20.00f)), module, Eris::FREQ_PARAM));
 		addChild(createLightCentered<ErisRangeLightRing>(mm2px(Vec(col_x[1], 20.00f)), module, Eris::RANGE_LIGHT_YELLOW));
 		addParam(createParamCentered<ErisCustomButton>(mm2px(Vec(col_x[1], 20.00f)), module, Eris::RANGE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[2], 20.00f)), module, Eris::FINE_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[3], 20.00f)), module, Eris::MODEL_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 20.00f)), module, Eris::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 20.00f)), module, Eris::MODEL_PARAM));
 
 		// Row 2: COMPLEX, ORBIT, RESEED BUTTON, 2mm RED LIGHT, RATE (Center Y = 37.00 mm)
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[0], 37.00f)), module, Eris::COMPLEX_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[1], 37.00f)), module, Eris::ORBIT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 37.00f)), module, Eris::COMPLEX_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[1], 37.00f)), module, Eris::ORBIT_PARAM));
 		addParam(createParamCentered<ErisCustomButton>(mm2px(Vec(col_x[2], 37.00f)), module, Eris::RESEED_BUTTON_PARAM));
 		// 2mm Red Light horizontally centered between Reseed Button and Rate Knob: (44.89 + 62.56) / 2 = 53.725 mm
 		addChild(createLightCentered<MediumLight<RedLight>>(mm2px(Vec(53.725f, 37.00f)), module, Eris::RESEED_LIGHT));
-		addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(col_x[3], 37.00f)), module, Eris::RATE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 37.00f)), module, Eris::RATE_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots
 		// Row 1: FREQ, FM, MODEL, COMPLEX (Center Y = 66.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[0], 66.00f)), module, Eris::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[1], 66.00f)), module, Eris::FM_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[2], 66.00f)), module, Eris::MODEL_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[3], 66.00f)), module, Eris::COMPLEX_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[0], 66.00f)), module, Eris::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 66.00f)), module, Eris::FM_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 66.00f)), module, Eris::MODEL_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 66.00f)), module, Eris::COMPLEX_TRIM_PARAM));
 
 		// Row 2 (Right-aligned): ORBIT, RATE, Z OUT (Center Y = 77.00 mm)
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[1], 77.00f)), module, Eris::ORBIT_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[2], 77.00f)), module, Eris::RATE_TRIM_PARAM));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col_x[3], 77.00f)), module, Eris::Z_AMOUNT_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 77.00f)), module, Eris::ORBIT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 77.00f)), module, Eris::RATE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 77.00f)), module, Eris::Z_AMOUNT_PARAM));
 
 		// Zone 4: I/O Jacks
 		// Row 1 (Inputs): FREQ, FM, MODEL, COMPLEX (Center Y = 93.00 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 93.00f)), module, Eris::FREQ_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 93.00f)), module, Eris::FM_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 93.00f)), module, Eris::MODEL_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[3], 93.00f)), module, Eris::COMPLEX_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 93.00f)), module, Eris::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 93.00f)), module, Eris::FM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 93.00f)), module, Eris::MODEL_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 93.00f)), module, Eris::COMPLEX_CV_INPUT));
 
 		// Row 2 (Inputs): ORBIT, RESEED, RATE, SYNC (Center Y = 106.50 mm)
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 106.50f)), module, Eris::ORBIT_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 106.50f)), module, Eris::RESEED_TRIG_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 106.50f)), module, Eris::RATE_CV_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col_x[3], 106.50f)), module, Eris::SYNC_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 106.50f)), module, Eris::ORBIT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 106.50f)), module, Eris::RESEED_TRIG_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 106.50f)), module, Eris::RATE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 106.50f)), module, Eris::SYNC_INPUT));
 
 		// Row 3 (Outputs): X, Y, Z, SYNC (Center Y = 120.00 mm)
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[0], 120.00f)), module, Eris::X_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[1], 120.00f)), module, Eris::Y_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[2], 120.00f)), module, Eris::Z_OUTPUT));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(col_x[3], 120.00f)), module, Eris::SYNC_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 120.00f)), module, Eris::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 120.00f)), module, Eris::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 120.00f)), module, Eris::Z_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 120.00f)), module, Eris::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -864,6 +816,8 @@ struct ErisWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.04");
 	}
 };
 

@@ -150,7 +150,6 @@ def generate_hecate_svg(skin):
     # ZONE 1: HEADER & TITLE
     svg.append(f'  <!-- ZONE 1: HEADER & TITLE -->')
     svg.append(render_text(ddin_bold, "HECATE", mid_x, 8.000, s_title, title_color, "HECATE Title"))
-    svg.append(render_text(qs_reg_font, "v1.0.0", panel_w - 2.150, 8.000, s_version, title_color, "v1.0.0", align="right"))
     svg.append(f'')
     
     # ZONE 2: 3-BAND DISPLAY FRAME (spanning Columns 1, 2, 3)
@@ -193,8 +192,8 @@ def generate_hecate_svg(skin):
     delin1_y = 70.500
     delin_x_start = panel_w * 0.20 # 16.256 mm
     svg.append(f'  <!-- Delineator Line 1 -->')
-    svg.append(f'  <line x1="{delin_x_start:.3f}" y1="{delin1_y:.3f}" x2="{panel_w:.3f}" y2="{delin1_y:.3f}" stroke="{hi_color}" stroke-width="0.150"/>')
-    svg.append(f'  <line x1="{delin_x_start:.3f}" y1="{delin1_y + 0.150:.3f}" x2="{panel_w:.3f}" y2="{delin1_y + 0.150:.3f}" stroke="{sh_color}" stroke-width="0.150"/>')
+    svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delin1_y - 0.150:.3f}" width="{panel_w - delin_x_start:.3f}" height="0.150" fill="{hi_color}" />')
+    svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delin1_y:.3f}" width="{panel_w - delin_x_start:.3f}" height="0.150" fill="{sh_color}" />')
     svg.append(f'')
     
     # ZONE 4: CV ATTENUVERTERS (TRIMPOTS)
@@ -215,8 +214,8 @@ def generate_hecate_svg(skin):
     # DELINEATOR LINE 2 (Y = 91.000 mm)
     delin2_y = 91.000
     svg.append(f'  <!-- Delineator Line 2 -->')
-    svg.append(f'  <line x1="{delin_x_start:.3f}" y1="{delin2_y:.3f}" x2="{panel_w:.3f}" y2="{delin2_y:.3f}" stroke="{hi_color}" stroke-width="0.150"/>')
-    svg.append(f'  <line x1="{delin_x_start:.3f}" y1="{delin2_y + 0.150:.3f}" x2="{panel_w:.3f}" y2="{delin2_y + 0.150:.3f}" stroke="{sh_color}" stroke-width="0.150"/>')
+    svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delin2_y - 0.150:.3f}" width="{panel_w - delin_x_start:.3f}" height="0.150" fill="{hi_color}" />')
+    svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delin2_y:.3f}" width="{panel_w - delin_x_start:.3f}" height="0.150" fill="{sh_color}" />')
     svg.append(f'')
     
     # ZONE 5: JACKS (3 ROWS)

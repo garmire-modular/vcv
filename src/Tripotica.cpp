@@ -263,6 +263,8 @@ struct TripoticaWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.01");
 	}
 
 	TripoticaWidget(Tripotica* module) {

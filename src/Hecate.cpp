@@ -571,6 +571,8 @@ struct HecateWidget : ModuleWidget {
 				}
 			));
 		}
+
+		garmire::addModuleVersionMenuItem(menu, "1.01");
 	}
 
 	HecateWidget(Hecate* module) {

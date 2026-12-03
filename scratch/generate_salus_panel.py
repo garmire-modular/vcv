@@ -85,8 +85,6 @@ def generate_panel(skin):
     # Header: Full-sized Title "SALUS" (16pt D-DIN-Bold) at Y = 8.000 mm, centered at col_mid
     svg.append(render_text(ddin_bold, 'SALUS', col_mid, 8.000, 16.0, title_color))
     # Version tag "v1.0.6" at Y = 8.000 mm (right margin X = panel_w - 2.15 mm) per AGENTS.md 7.5
-    svg.append(render_text(quicksand, 'v1.0.6', panel_w - 2.15, 8.000, 4.5, version_color))
-    
     # Two-Column LED Architecture:
     # Col 1 (col_in = 5.20 mm): Status LED (Green -> Yellow -> Amber, turns off/0 while red is active)
     # Col 2 (col_out = 15.12 mm): Trip LED (Red latch while active, 2.0s slow fade release to red_0)
@@ -115,8 +113,8 @@ def generate_panel(skin):
     delin_y = 56.00
     delin_start_x = 0.20 * panel_w
     delin_end_x = panel_w
-    svg.append(f'  <line x1="{delin_start_x:.3f}" y1="{delin_y - 0.075:.3f}" x2="{delin_end_x:.3f}" y2="{delin_y - 0.075:.3f}" stroke="{hi_color}" stroke-width="0.150" />')
-    svg.append(f'  <line x1="{delin_start_x:.3f}" y1="{delin_y + 0.075:.3f}" x2="{delin_end_x:.3f}" y2="{delin_y + 0.075:.3f}" stroke="{sh_color}" stroke-width="0.150" />')
+    svg.append(f'  <rect x="{delin_start_x:.3f}" y="{delin_y - 0.150:.3f}" width="{delin_end_x - delin_start_x:.3f}" height="0.150" fill="{hi_color}" />')
+    svg.append(f'  <rect x="{delin_start_x:.3f}" y="{delin_y:.3f}" width="{delin_end_x - delin_start_x:.3f}" height="0.150" fill="{sh_color}" />')
     
     # ROW 3-7 Column Headers: IN over col_in, OUT over col_out at Y = 59.50 mm (strictly 8 pt)
     hdr_y = 59.50
