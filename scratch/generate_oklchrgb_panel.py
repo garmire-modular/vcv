@@ -74,7 +74,7 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
 def main():
     node_font = ddin_bold
     qs_font = ddin_cond
-    panel_w = 30.48
+    panel_w = 40.64
     panel_h = 128.50
 
     # Title "OKLCH" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
@@ -93,9 +93,9 @@ def main():
 
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<svg xmlns="http://www.w3.org/2000/svg" width="30.48mm" height="128.5mm" viewBox="0 0 30.48 128.5">',
-        '  <!-- Panel Background: 6 HP -->',
-        '  <rect width="30.48" height="128.5" fill="#6e6e6e"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
+        '  <!-- Panel Background: 8 HP -->',
+        f'  <rect width="{panel_w:.2f}" height="{panel_h:.2f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (Centered 88.9mm x 1.35mm, Flush X=0) -->',
         '  <g id="palette-badge">',
         '    <rect x="0.000" y="19.800" width="1.350" height="21.336" fill="#1A1A1A" stroke="none"/>',
@@ -107,8 +107,8 @@ def main():
         '  <!-- Delineator Line 1 (Above Color Preview Swatch at Y = 66.00mm) -->',
         render_section_divider(66.00, panel_w),
         '',
-        '  <!-- Color Display Swatch (19.05mm x 3.81mm [0.15in] at center Y = 71.58mm) -->',
-        '  <rect x="5.715" y="69.675" width="19.05" height="3.81" rx="1.0" ry="1.0" fill="#ff7a85" stroke="#2c2c2c" stroke-width="0.3"/>',
+        '  <!-- Color Display Swatch (25.00mm x 3.81mm [0.15in] at center Y = 71.58mm) -->',
+        '  <rect x="7.820" y="69.675" width="25.000" height="3.81" rx="1.0" ry="1.0" fill="#ff7a85" stroke="#2c2c2c" stroke-width="0.3"/>',
         '',
         '  <!-- Delineator Line 2 (Above Attenuverters at Y = 76.00mm) -->',
         render_section_divider(76.00, panel_w),
@@ -119,28 +119,28 @@ def main():
     ]
     svg_parts.extend(title_block)
     # Row 1 Knob: LIGHTNESS (Y = 13.070, scale = 0.003000)
-    svg_parts.append(render_qs_text(qs_font, "LIGHTNESS", 15.24, 13.070, 0.003000, "#1c1c1c", "LIGHTNESS"))
+    svg_parts.append(render_qs_text(qs_font, "LIGHTNESS", 20.32, 13.070, 0.003000, "#1c1c1c", "LIGHTNESS"))
 
     # Row 2 Knob: CHROMA (Y = 31.480, scale = 0.003000)
-    svg_parts.append(render_qs_text(qs_font, "CHROMA", 15.24, 31.480, 0.003000, "#1c1c1c", "CHROMA"))
+    svg_parts.append(render_qs_text(qs_font, "CHROMA", 20.32, 31.480, 0.003000, "#1c1c1c", "CHROMA"))
 
     # Row 3 Knob: HUE (Y = 49.890, scale = 0.003000)
-    svg_parts.append(render_qs_text(qs_font, "HUE", 15.24, 49.890, 0.003000, "#1c1c1c", "HUE"))
+    svg_parts.append(render_qs_text(qs_font, "HUE", 20.32, 49.890, 0.003000, "#1c1c1c", "HUE"))
 
     # Trimpot Row: LGT, CHR, HUE (Center Y = 83.000, baseline Y = 78.800, scale = 0.002000)
-    svg_parts.append(render_qs_text(qs_font, "LGT", 6.00, 78.800, 0.002000, "#2c2c2c", "LIGHT CV"))
-    svg_parts.append(render_qs_text(qs_font, "CHR", 15.24, 78.800, 0.002000, "#2c2c2c", "CHROMA CV"))
-    svg_parts.append(render_qs_text(qs_font, "HUE", 24.48, 78.800, 0.002000, "#2c2c2c", "HUE CV"))
+    svg_parts.append(render_qs_text(qs_font, "LGT", 7.82, 78.800, 0.002000, "#2c2c2c", "LIGHT CV"))
+    svg_parts.append(render_qs_text(qs_font, "CHR", 20.32, 78.800, 0.002000, "#2c2c2c", "CHROMA CV"))
+    svg_parts.append(render_qs_text(qs_font, "HUE", 32.82, 78.800, 0.002000, "#2c2c2c", "HUE CV"))
 
     # Jack Row 1 (CV Inputs): LGT, CHR, HUE (Center Y = 105.410, baseline Y = 103.910, scale = 0.002400)
-    svg_parts.append(render_qs_text(qs_font, "LGT", 6.00, 103.910, 0.002400, "#2c2c2c", "LGT IN"))
-    svg_parts.append(render_qs_text(qs_font, "CHR", 15.24, 103.910, 0.002400, "#2c2c2c", "CHR IN"))
-    svg_parts.append(render_qs_text(qs_font, "HUE", 24.48, 103.910, 0.002400, "#2c2c2c", "HUE IN"))
+    svg_parts.append(render_qs_text(qs_font, "LGT", 7.82, 103.910, 0.002400, "#2c2c2c", "LGT IN"))
+    svg_parts.append(render_qs_text(qs_font, "CHR", 20.32, 103.910, 0.002400, "#2c2c2c", "CHR IN"))
+    svg_parts.append(render_qs_text(qs_font, "HUE", 32.82, 103.910, 0.002400, "#2c2c2c", "HUE IN"))
 
     # Jack Row 2 (Outputs): R, G, B (Center Y = 116.840, baseline Y = 115.340, scale = 0.002400)
-    svg_parts.append(render_qs_text(qs_font, "R", 6.00, 115.340, 0.002400, "#1c1c1c", "R OUT"))
-    svg_parts.append(render_qs_text(qs_font, "G", 15.24, 115.340, 0.002400, "#1c1c1c", "G OUT"))
-    svg_parts.append(render_qs_text(qs_font, "B", 24.48, 115.340, 0.002400, "#1c1c1c", "B OUT"))
+    svg_parts.append(render_qs_text(qs_font, "R", 7.82, 115.340, 0.002400, "#1c1c1c", "R OUT"))
+    svg_parts.append(render_qs_text(qs_font, "G", 20.32, 115.340, 0.002400, "#1c1c1c", "G OUT"))
+    svg_parts.append(render_qs_text(qs_font, "B", 32.82, 115.340, 0.002400, "#1c1c1c", "B OUT"))
 
     svg_parts.append('</svg>')
 

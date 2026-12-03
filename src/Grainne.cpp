@@ -521,8 +521,8 @@ struct GrainneGradientPreview : TransparentWidget {
 	Grainne* module = nullptr;
 
 	GrainneGradientPreview() {
-		// Width = 80% of 40.64 mm = 32.512 mm, Height = 1.50 mm
-		box.size = mm2px(Vec(32.512f, 1.500f));
+		// Width = 80% of 50.80 mm = 40.640 mm, Height = 1.50 mm
+		box.size = mm2px(Vec(40.640f, 1.500f));
 	}
 
 	void renderGradientBar(const DrawArgs& args) {
@@ -677,7 +677,7 @@ struct GrainneWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.02");
+		garmire::addModuleVersionMenuItem(menu, "1.03");
 	}
 
 	GrainneWidget(Grainne* module) {
@@ -701,10 +701,10 @@ struct GrainneWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// 3-Column Grid (7.00, 20.32, 33.64 mm)
-		const float col0 = 7.00f;
-		const float col1 = 20.32f;
-		const float col2 = 33.64f;
+		// 3-Column Grid (8.40, 25.40, 42.40 mm)
+		const float col0 = 8.40f;
+		const float col1 = 25.40f;
+		const float col2 = 42.40f;
 
 		// Row 1 (Y = 18.00 mm): FREQ, SCALE (Range button + halo ring), FINE
 		addParam(createParamCentered<GrainneKnob>(mm2px(Vec(col0, 18.00f)), module, Grainne::FREQ_PARAM));
@@ -728,10 +728,10 @@ struct GrainneWidget : ModuleWidget {
 		addParam(createParamCentered<GrainneTrimpot>(mm2px(Vec(col1, 46.50f)), module, Grainne::MID_23_PARAM));
 		addParam(createParamCentered<GrainneTrimpot>(mm2px(Vec(col2, 46.50f)), module, Grainne::MID_31_PARAM));
 
-		// Live 1.50 mm RGB Gradient Preview Bar at Center Y = 52.50 mm (X = 8.128 mm, W = 32.512 mm, H = 1.500 mm)
+		// Live 1.50 mm RGB Gradient Preview Bar at Center Y = 52.50 mm (X = 10.160 mm, W = 40.640 mm, H = 1.500 mm)
 		GrainneGradientPreview* gradPreview = new GrainneGradientPreview();
 		gradPreview->module = module;
-		gradPreview->box.pos = mm2px(Vec(8.128f, 51.750f));
+		gradPreview->box.pos = mm2px(Vec(10.160f, 51.750f));
 		addChild(gradPreview);
 
 		// Zone 3 (Y = 62.50 mm): FREQ, FM, HUE CV Attenuverter Trimpots
@@ -755,11 +755,11 @@ struct GrainneWidget : ModuleWidget {
 		addInput(createInputCentered<GrainnePort>(mm2px(Vec(col1, 104.00f)), module, Grainne::MID_23_CV_INPUT));
 		addInput(createInputCentered<GrainnePort>(mm2px(Vec(col2, 104.00f)), module, Grainne::MID_31_CV_INPUT));
 
-		// Jack Row 4 (Y = 117.00 mm): R, G, B, SYNC (4 Columns: 6.07, 15.57, 25.07, 34.57 mm)
-		addOutput(createOutputCentered<GrainnePort>(mm2px(Vec(6.07f, 117.00f)), module, Grainne::R_OUTPUT));
-		addOutput(createOutputCentered<GrainnePort>(mm2px(Vec(15.57f, 117.00f)), module, Grainne::G_OUTPUT));
-		addOutput(createOutputCentered<GrainnePort>(mm2px(Vec(25.07f, 117.00f)), module, Grainne::B_OUTPUT));
-		addOutput(createOutputCentered<GrainnePort>(mm2px(Vec(34.57f, 117.00f)), module, Grainne::SYNC_OUTPUT));
+		// Jack Row 4 (Y = 117.00 mm): R, G, B, SYNC (4 Columns: 7.40, 19.40, 31.40, 43.40 mm)
+		addOutput(createOutputCentered<GrainnePort>(mm2px(Vec(7.40f, 117.00f)), module, Grainne::R_OUTPUT));
+		addOutput(createOutputCentered<GrainnePort>(mm2px(Vec(19.40f, 117.00f)), module, Grainne::G_OUTPUT));
+		addOutput(createOutputCentered<GrainnePort>(mm2px(Vec(31.40f, 117.00f)), module, Grainne::B_OUTPUT));
+		addOutput(createOutputCentered<GrainnePort>(mm2px(Vec(43.40f, 117.00f)), module, Grainne::SYNC_OUTPUT));
 	}
 };
 

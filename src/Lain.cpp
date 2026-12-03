@@ -673,8 +673,8 @@ struct LainSegmentPreview : TransparentWidget {
 	Lain* module = nullptr;
 
 	LainSegmentPreview() {
-		// Width = 80% of 40.64 mm = 32.512 mm, Height = 1.50 mm
-		box.size = mm2px(Vec(32.512f, 1.500f));
+		// Width = 80% of 50.80 mm = 40.640 mm, Height = 1.50 mm
+		box.size = mm2px(Vec(40.640f, 1.500f));
 	}
 
 	void renderSegmentBar(const DrawArgs& args) {
@@ -843,7 +843,7 @@ struct LainWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.02");
+		garmire::addModuleVersionMenuItem(menu, "1.03");
 	}
 
 	LainWidget(Lain* module) {
@@ -867,10 +867,10 @@ struct LainWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// 3-Column Grid (7.00, 20.32, 33.64 mm)
-		const float col0 = 7.00f;
-		const float col1 = 20.32f;
-		const float col2 = 33.64f;
+		// 3-Column Grid (8.40, 25.40, 42.40 mm)
+		const float col0 = 8.40f;
+		const float col1 = 25.40f;
+		const float col2 = 42.40f;
 
 		// Row 1 (Y = 17.50 mm): FREQ, SCALE (Range button + halo ring), FINE
 		addParam(createParamCentered<LainKnob>(mm2px(Vec(col0, 17.50f)), module, Lain::FREQ_PARAM));
@@ -899,10 +899,10 @@ struct LainWidget : ModuleWidget {
 		addParam(createParamCentered<LainTrimpot>(mm2px(Vec(col1, 50.75f)), module, Lain::BLINK_2_PARAM));
 		addParam(createParamCentered<LainTrimpot>(mm2px(Vec(col2, 50.75f)), module, Lain::BLINK_3_PARAM));
 
-		// Live 1.50 mm 3-Segment RGB Preview Bar at Center Y = 56.25 mm (X = 8.128 mm, W = 32.512 mm, H = 1.500 mm)
+		// Live 1.50 mm 3-Segment RGB Preview Bar at Center Y = 56.25 mm (X = 10.160 mm, W = 40.640 mm, H = 1.500 mm)
 		LainSegmentPreview* segPreview = new LainSegmentPreview();
 		segPreview->module = module;
-		segPreview->box.pos = mm2px(Vec(8.128f, 55.500f));
+		segPreview->box.pos = mm2px(Vec(10.160f, 55.500f));
 		addChild(segPreview);
 
 		// Zone 3 (Y = 64.25 mm): FREQ, HUE, LENGTH CV Attenuverter Trimpots
@@ -926,11 +926,11 @@ struct LainWidget : ModuleWidget {
 		addInput(createInputCentered<LainPort>(mm2px(Vec(col1, 104.00f)), module, Lain::LEN_2_CV_INPUT));
 		addInput(createInputCentered<LainPort>(mm2px(Vec(col2, 104.00f)), module, Lain::LEN_3_CV_INPUT));
 
-		// Jack Row 4 (Y = 117.00 mm): R, G, B, SYNC (4 Columns: 6.07, 15.57, 25.07, 34.57 mm)
-		addOutput(createOutputCentered<LainPort>(mm2px(Vec(6.07f, 117.00f)), module, Lain::R_OUTPUT));
-		addOutput(createOutputCentered<LainPort>(mm2px(Vec(15.57f, 117.00f)), module, Lain::G_OUTPUT));
-		addOutput(createOutputCentered<LainPort>(mm2px(Vec(25.07f, 117.00f)), module, Lain::B_OUTPUT));
-		addOutput(createOutputCentered<LainPort>(mm2px(Vec(34.57f, 117.00f)), module, Lain::SYNC_OUTPUT));
+		// Jack Row 4 (Y = 117.00 mm): R, G, B, SYNC (4 Columns: 7.40, 19.40, 31.40, 43.40 mm)
+		addOutput(createOutputCentered<LainPort>(mm2px(Vec(7.40f, 117.00f)), module, Lain::R_OUTPUT));
+		addOutput(createOutputCentered<LainPort>(mm2px(Vec(19.40f, 117.00f)), module, Lain::G_OUTPUT));
+		addOutput(createOutputCentered<LainPort>(mm2px(Vec(31.40f, 117.00f)), module, Lain::B_OUTPUT));
+		addOutput(createOutputCentered<LainPort>(mm2px(Vec(43.40f, 117.00f)), module, Lain::SYNC_OUTPUT));
 	}
 };
 

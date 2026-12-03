@@ -58,12 +58,12 @@ def render_text(font, text, x_center, y_baseline, pt_size, color='#222222'):
     return ''.join(paths)
 
 def generate_panel(skin):
-    panel_w = 20.32
+    panel_w = 30.48
     panel_h = 128.50
     
-    col_in = 5.20
-    col_mid = 10.16
-    col_out = 15.12
+    col_in = 8.24
+    col_mid = 15.24
+    col_out = 22.24
     
     bg_color = skin['bg_color']
     title_color = skin['title_color']
@@ -77,9 +77,9 @@ def generate_panel(skin):
     svg.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">')
     svg.append(f'  <rect x="0" y="0" width="{panel_w:.2f}" height="{panel_h:.2f}" fill="{bg_color}" />')
     
-    # Palette badge (Utility class placeholder: #5d5d5d per AGENTS.md 7.6.2, 1.35mm width for 4HP)
+    # Palette badge (Utility class placeholder: #5d5d5d per AGENTS.md 7.6.2, 2.54mm width for 6HP)
     svg.append('  <g id="palette-badge">')
-    svg.append('    <rect x="0" y="19.800" width="1.350" height="88.900" fill="#5d5d5d" stroke="none" />')
+    svg.append('    <rect x="0" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />')
     svg.append('  </g>')
     
     # Header: Full-sized Title "SALUS" (16pt D-DIN-Bold) at Y = 8.000 mm, centered at col_mid
@@ -174,7 +174,7 @@ skins = [
 for s in skins:
     generate_panel(s)
 
-# Render MetaModule bitmap (38 x 240) and verification image
-cairosvg.svg2png(url='res/Salus.svg', write_to='metamodule/assets/Salus.png', output_width=38, output_height=240)
-cairosvg.svg2png(url='res/Salus.svg', write_to='scratch/salus_verify.png', output_width=38 * 4, output_height=240 * 4)
+# Render MetaModule bitmap (57 x 240) and verification image
+cairosvg.svg2png(url='res/Salus.svg', write_to='metamodule/assets/Salus.png', output_width=57, output_height=240)
+cairosvg.svg2png(url='res/Salus.svg', write_to='scratch/salus_verify.png', output_width=57 * 4, output_height=240 * 4)
 print('Rendered metamodule/assets/Salus.png and scratch/salus_verify.png')

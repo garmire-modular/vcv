@@ -123,14 +123,14 @@ def render_section_divider(center_y, panel_w, hi_color, sh_color):
 
 
 def generate_silvia_svg(skin):
-    panel_w = 50.800   # 10 HP = 10 * 5.08 mm
+    panel_w = 60.960   # 12 HP = 12 * 5.08 mm
     panel_h = 128.500  # Standard Eurorack 3U
     mid_x = panel_w / 2.0
 
-    # 3-Column Primary Grid (Outer margins 7.00 mm, Center 25.40 mm)
-    col3_x = [7.000, 25.400, 43.800]
-    # 4-Column Lower Grid (Outer margins 7.00 mm, Pitch 12.267 mm)
-    col4_x = [7.000, 19.267, 31.533, 43.800]
+    # 3-Column Primary Grid (Outer margins 9.48 mm, Center 30.48 mm)
+    col3_x = [9.480, 30.480, 51.480]
+    # 4-Column Lower Grid (Outer margins 9.48 mm, Pitch 14.000 mm)
+    col4_x = [9.480, 23.480, 37.480, 51.480]
 
     bg_color = skin['bg_color']
     title_color = skin['title_color']
@@ -150,15 +150,15 @@ def generate_silvia_svg(skin):
     svg = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.3f}mm" height="{panel_h:.3f}mm" viewBox="0 0 {panel_w:.3f} {panel_h:.3f}">',
-        f'  <!-- Panel Background: 10 HP ({skin["name"]} Skin) -->',
+        f'  <!-- Panel Background: 12 HP ({skin["name"]} Skin) -->',
         f'  <rect x="0" y="0" width="{panel_w:.3f}" height="{panel_h:.3f}" fill="{bg_color}" stroke="none"/>',
         get_palette_badge_svg("Silvia"),
         '',
         '  <!-- ZONE 1: HEADER & TITLE -->',
         render_text(ddin_bold, "SILVIA", mid_x, 8.000, s_title, title_color, "SILVIA"),
         '',
-        '  <!-- SVG Trajectory Preview Bezel (Above Parameter Knobs: X = 7.40..43.40 mm, Y = 11.00..35.00 mm) -->',
-        f'  <rect x="7.400" y="11.000" width="36.000" height="24.000" rx="1.500" fill="#121216" stroke="{ring_color}" stroke-width="0.350"/>',
+        '  <!-- SVG Trajectory Preview Bezel (Above Parameter Knobs: X = 8.48..52.48 mm, Y = 11.00..35.00 mm) -->',
+        f'  <rect x="8.480" y="11.000" width="44.000" height="24.000" rx="1.500" fill="#121216" stroke="{ring_color}" stroke-width="0.350"/>',
         '',
         '  <!-- ZONE 2: PRIMARY KNOBS (3 Columns) -->',
         '  <!-- Row 1 (Center Y = 46.00 mm, Label Y = 40.250 mm): FREQ, RANGE, FINE -->',
@@ -244,8 +244,8 @@ def main():
             f.write(svg_content)
         print(f"Generated {skin['filename']} ({skin['name']} skin) successfully.")
 
-    # Render 240px MetaModule asset (10 HP = 50.80 mm -> round(240 * 50.80 / 128.50) = 95 px)
-    panel_w = 50.800
+    # Render 240px MetaModule asset (12 HP = 60.96 mm -> round(240 * 60.96 / 128.50) = 114 px)
+    panel_w = 60.960
     panel_h = 128.500
     target_h = 240
     target_w = round(target_h * (panel_w / panel_h))
@@ -262,8 +262,8 @@ def main():
     draw = ImageDraw.Draw(im)
     r_px = (target_w * 4) / panel_w
 
-    col3_x = [7.000, 25.400, 43.800]
-    col4_x = [7.000, 19.267, 31.533, 43.800]
+    col3_x = [9.480, 30.480, 51.480]
+    col4_x = [9.480, 23.480, 37.480, 51.480]
 
     # Row 1 & Row 2 Knobs (R = 4.82 mm) + Range Button (R = 2.60 mm) & Ring (R = 4.12 mm)
     kr = 4.82 * r_px

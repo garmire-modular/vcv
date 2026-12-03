@@ -1241,8 +1241,8 @@ struct SilviaDisplayWidget : widget::TransparentWidget {
 	Silvia* module = nullptr;
 
 	SilviaDisplayWidget(Silvia* m) : module(m) {
-		// Box: X = 7.400..43.400 mm (36.000 mm), Y = 11.000..35.000 mm (24.000 mm)
-		box.size = mm2px(Vec(36.000f, 24.000f));
+		// Box: X = 8.480..52.480 mm (44.000 mm), Y = 11.000..35.000 mm (24.000 mm)
+		box.size = mm2px(Vec(44.000f, 24.000f));
 	}
 
 	void draw(const DrawArgs& args) override {
@@ -1429,14 +1429,14 @@ struct SilviaWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// 3-Column Primary Grid (10 HP = 50.80 mm)
-		const float col3_x[3] = {7.000f, 25.400f, 43.800f};
+		// 3-Column Primary Grid (12 HP = 60.96 mm)
+		const float col3_x[3] = {9.480f, 30.480f, 51.480f};
 		// 4-Column Lower Grid
-		const float col4_x[4] = {7.000f, 19.267f, 31.533f, 43.800f};
+		const float col4_x[4] = {9.480f, 23.480f, 37.480f, 51.480f};
 
-		// ── Live SVG Trajectory Preview Display (Above Parameter Knobs: X = 7.400 mm, Y = 11.000 mm) ──
+		// ── Live SVG Trajectory Preview Display (Above Parameter Knobs: X = 8.480 mm, Y = 11.000 mm) ──
 		auto* display = new SilviaDisplayWidget(module);
-		display->box.pos = mm2px(Vec(7.400f, 11.000f));
+		display->box.pos = mm2px(Vec(8.480f, 11.000f));
 		addChild(display);
 
 		// ── Zone 2: Primary Knobs ──
@@ -1614,7 +1614,7 @@ struct SilviaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.11");
+		garmire::addModuleVersionMenuItem(menu, "1.12");
 	}
 };
 

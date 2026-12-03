@@ -112,15 +112,15 @@ def get_palette_badge_svg(module_name="Hecate"):
             '  </g>')
 
 def generate_hecate_svg(skin):
-    panel_w = 81.280   # 16 HP
+    panel_w = 91.440   # 18 HP
     panel_h = 128.500  # 3U
-    mid_x = panel_w / 2.0 # 40.640 mm
+    mid_x = panel_w / 2.0 # 45.720 mm
     
-    # 4 Columns: margins 7.000 mm, pitch 22.427 mm
-    x0 = 7.000
-    x1 = 29.427
-    x2 = 51.853
-    x3 = 74.280
+    # 4 Columns: margins 9.720 mm, pitch 24.000 mm
+    x0 = 9.720
+    x1 = 33.720
+    x2 = 57.720
+    x3 = 81.720
     
     # Colors for current skin
     bg_color = skin['bg_color']
@@ -153,10 +153,10 @@ def generate_hecate_svg(skin):
     svg.append(f'')
     
     # ZONE 2: 3-BAND DISPLAY FRAME (spanning Columns 1, 2, 3)
-    # Display box: X = 18.000 to 76.500 (w = 58.500), Y = 13.500 to 39.500 (h = 26.000)
-    disp_x = 18.000
+    # Display box: X = 20.500 to 86.500 (w = 66.000), Y = 13.500 to 39.500 (h = 26.000)
+    disp_x = 20.500
     disp_y = 13.500
-    disp_w = 58.500
+    disp_w = 66.000
     disp_h = 26.000
     disp_rx = 1.500
     svg.append(f'  <!-- ZONE 2: 3-BAND DISPLAY BEZEL & SCREEN AREA -->')
@@ -244,9 +244,9 @@ def generate_hecate_svg(skin):
     return "\n".join(svg)
 
 def render_metamodule_asset(svg_path, out_png_path):
-    # MetaModule standard bitmap: height 240 px, width proportional (16 HP = 152 px)
+    # MetaModule standard bitmap: height 240 px, width proportional (18 HP = 171 px)
     target_h = 240
-    target_w = int(round(81.280 / 128.500 * 240)) # 152 px
+    target_w = int(round(91.440 / 128.500 * 240)) # 171 px
     cairosvg.svg2png(url=svg_path, write_to=out_png_path, output_width=target_w, output_height=target_h)
 
 def main():

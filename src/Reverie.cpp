@@ -1170,35 +1170,35 @@ struct ReverieWidget : ModuleWidget {
         setPanel(panel);
 
         // =====================================================================
-        // LEFT CONTROLS (Columns: 7.00, 22.65, 38.30 mm)
+        // LEFT CONTROLS (Columns: 9.00, 27.00, 45.00 mm)
         // =====================================================================
         // Row 1 (Y = 18.00 mm): FREQ, RANGE (Button + Light Ring), FINE
-        addParam(createParamCentered<ReverieKnob>(mm2px(Vec(7.00f, 18.00f)), module, Reverie::FREQ_PARAM));
-        addParam(createParamCentered<ReverieButton>(mm2px(Vec(22.65f, 18.00f)), module, Reverie::RANGE_PARAM));
+        addParam(createParamCentered<ReverieKnob>(mm2px(Vec(9.00f, 18.00f)), module, Reverie::FREQ_PARAM));
+        addParam(createParamCentered<ReverieButton>(mm2px(Vec(27.00f, 18.00f)), module, Reverie::RANGE_PARAM));
         {
             ReverieRangeLightRing* ring = new ReverieRangeLightRing();
             ring->module = module;
             ring->box.size = mm2px(Vec(8.20f, 8.20f));
-            ring->box.pos = mm2px(Vec(22.65f, 18.00f)).minus(ring->box.size.div(2.0f));
+            ring->box.pos = mm2px(Vec(27.00f, 18.00f)).minus(ring->box.size.div(2.0f));
             addChild(ring);
         }
-        addParam(createParamCentered<ReverieKnob>(mm2px(Vec(38.30f, 18.00f)), module, Reverie::FINE_PARAM));
+        addParam(createParamCentered<ReverieKnob>(mm2px(Vec(45.00f, 18.00f)), module, Reverie::FINE_PARAM));
 
         // Row 2 (Y = 34.00 mm): CYCLES, RECORD Button, MORPH
-        addParam(createParamCentered<ReverieSnapKnob>(mm2px(Vec(7.00f, 34.00f)), module, Reverie::CYCLES_PARAM));
-        addParam(createParamCentered<ReverieButton>(mm2px(Vec(22.65f, 34.00f)), module, Reverie::REC_BUTTON_PARAM));
-        addParam(createParamCentered<ReverieKnob>(mm2px(Vec(38.30f, 34.00f)), module, Reverie::MORPH_PARAM));
+        addParam(createParamCentered<ReverieSnapKnob>(mm2px(Vec(9.00f, 34.00f)), module, Reverie::CYCLES_PARAM));
+        addParam(createParamCentered<ReverieButton>(mm2px(Vec(27.00f, 34.00f)), module, Reverie::REC_BUTTON_PARAM));
+        addParam(createParamCentered<ReverieKnob>(mm2px(Vec(45.00f, 34.00f)), module, Reverie::MORPH_PARAM));
 
         // Row 3 (Y = 50.00 mm): X Scan, Y Scan, Morph Time CV Depth
-        addParam(createParamCentered<ReverieTrimpot>(mm2px(Vec(7.00f, 50.00f)), module, Reverie::X_SCAN_PARAM));
-        addParam(createParamCentered<ReverieTrimpot>(mm2px(Vec(22.65f, 50.00f)), module, Reverie::Y_SCAN_PARAM));
-        addParam(createParamCentered<ReverieTrimpot>(mm2px(Vec(38.30f, 50.00f)), module, Reverie::MORPH_ATTEN_PARAM));
+        addParam(createParamCentered<ReverieTrimpot>(mm2px(Vec(9.00f, 50.00f)), module, Reverie::X_SCAN_PARAM));
+        addParam(createParamCentered<ReverieTrimpot>(mm2px(Vec(27.00f, 50.00f)), module, Reverie::Y_SCAN_PARAM));
+        addParam(createParamCentered<ReverieTrimpot>(mm2px(Vec(45.00f, 50.00f)), module, Reverie::MORPH_ATTEN_PARAM));
 
         // =====================================================================
-        // LEFT CONTROL JACKS (4 columns: 7.00, 17.43, 27.87, 38.30 mm)
+        // LEFT CONTROL JACKS (4 columns: 9.00, 21.00, 33.00, 45.00 mm)
         // 5 rows: 66.00, 78.75, 91.50, 104.25, 117.00 mm
         // =====================================================================
-        const float lCols[4] = {7.00f, 17.43f, 27.87f, 38.30f};
+        const float lCols[4] = {9.00f, 21.00f, 33.00f, 45.00f};
         const float lRows[5] = {66.00f, 78.75f, 91.50f, 104.25f, 117.00f};
 
         // Row 0 (Y = 66.00 mm): SYNC, X, Y, FREQ
@@ -1233,16 +1233,16 @@ struct ReverieWidget : ModuleWidget {
 
         // =====================================================================
         // RIGHT 4x4 PRESET MATRIX & 4x4 GATE INPUT GRID
-        // Columns: 52.00, 66.20, 80.40, 94.60 mm
+        // Columns: 60.60, 74.80, 89.00, 103.20 mm
         // =====================================================================
-        // Top 4x4 Preset Button Matrix (Rows: 18.00, 31.00, 44.00, 57.00 mm -> center (73.30, 37.50) mm)
+        // Top 4x4 Preset Button Matrix (Rows: 18.00, 31.00, 44.00, 57.00 mm -> center (81.90, 37.50) mm)
         PresetGridWidget* grid = new PresetGridWidget();
         grid->module = module;
-        grid->box.pos = mm2px(Vec(73.30f, 37.50f)).minus(grid->box.size.div(2.0f));
+        grid->box.pos = mm2px(Vec(81.90f, 37.50f)).minus(grid->box.size.div(2.0f));
         addChild(grid);
 
         // Bottom 4x4 Gate Input Grid (Rows: 78.00, 91.00, 104.00, 117.00 mm)
-        const float gCols[4] = {52.00f, 66.20f, 80.40f, 94.60f};
+        const float gCols[4] = {60.60f, 74.80f, 89.00f, 103.20f};
         const float gRows[4] = {78.00f, 91.00f, 104.00f, 117.00f};
         for (int r = 0; r < 4; ++r) {
             for (int c = 0; c < 4; ++c) {
@@ -1283,7 +1283,7 @@ struct ReverieWidget : ModuleWidget {
             mod->clearAllSlots();
         }));
 
-        garmire::addModuleVersionMenuItem(menu, "1.12");
+        garmire::addModuleVersionMenuItem(menu, "1.13");
     }
 };
 

@@ -125,19 +125,19 @@ def render_gradient_preview_bar(center_y, panel_w, height_mm=1.500):
     return '\n'.join(rects)
 
 def generate_panel(skin):
-    panel_w = 40.64
+    panel_w = 50.80
     panel_h = 128.50
 
-    # 3-Column Grid (Outer margins 7.00 mm, pitch 13.32 mm)
-    col0 = 7.00
-    col1 = 20.32
-    col2 = 33.64
+    # 3-Column Grid (Outer margins 8.40 mm, pitch 17.00 mm)
+    col0 = 8.40
+    col1 = 25.40
+    col2 = 42.40
 
-    # 4-Column Bottom Output Jack Grid (6.07, 15.57, 25.07, 34.57 mm, pitch 9.50 mm)
-    out0 = 6.07
-    out1 = 15.57
-    out2 = 25.07
-    out3 = 34.57
+    # 4-Column Bottom Output Jack Grid (7.40, 19.40, 31.40, 43.40 mm, pitch 12.00 mm)
+    out0 = 7.40
+    out1 = 19.40
+    out2 = 31.40
+    out3 = 43.40
 
     bg_color = skin['bg_color']
     title_color = skin['title_color']
@@ -151,7 +151,7 @@ def generate_panel(skin):
     svg = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
-        f'  <!-- Panel Background: 8 HP (40.64 mm x 128.50 mm) -->',
+        f'  <!-- Panel Background: 10 HP (50.80 mm x 128.50 mm) -->',
         f'  <rect x="0" y="0" width="{panel_w:.2f}" height="{panel_h:.2f}" fill="{bg_color}" />',
         '  <!-- Left Edge Color Badge (Default placeholder: #5d5d5d per AGENTS.md Section 7.6.2) -->',
         '  <g id="palette-badge">',
@@ -262,45 +262,45 @@ def main():
         generate_panel(s)
 
     os.makedirs('metamodule/assets', exist_ok=True)
-    cairosvg.svg2png(url='res/Grainne.svg', write_to='metamodule/assets/Grainne.png', output_width=76, output_height=240)
+    cairosvg.svg2png(url='res/Grainne.svg', write_to='metamodule/assets/Grainne.png', output_width=95, output_height=240)
     verify_png = 'scratch/grainne_verify.png'
-    cairosvg.svg2png(url='res/Grainne.svg', write_to=verify_png, output_width=76 * 4, output_height=240 * 4)
+    cairosvg.svg2png(url='res/Grainne.svg', write_to=verify_png, output_width=95 * 4, output_height=240 * 4)
 
     # Overlay verification footprints
-    panel_w = 40.64
+    panel_w = 50.80
     im = Image.open(verify_png)
     draw = ImageDraw.Draw(im)
-    r_px = (76 * 4) / panel_w
+    r_px = (95 * 4) / panel_w
 
     # Row 1: FREQ & FINE main knobs (R = 4.75 mm), SCALE button (R = 2.60 mm) + ring (R = 4.12 mm)
     kr = 4.75 * r_px
-    for kx in [7.00, 33.64]:
+    for kx in [8.40, 42.40]:
         draw.ellipse([kx * r_px - kr, 18.00 * r_px - kr, kx * r_px + kr, 18.00 * r_px + kr], outline='#ffaa00', width=2)
     btn_r = 2.60 * r_px
     ring_r = 4.12 * r_px
-    draw.ellipse([20.32 * r_px - btn_r, 18.00 * r_px - btn_r, 20.32 * r_px + btn_r, 18.00 * r_px + btn_r], outline='#f0e442', width=2)
-    draw.ellipse([20.32 * r_px - ring_r, 18.00 * r_px - ring_r, 20.32 * r_px + ring_r, 18.00 * r_px + ring_r], outline='#40b0a6', width=2)
+    draw.ellipse([25.40 * r_px - btn_r, 18.00 * r_px - btn_r, 25.40 * r_px + btn_r, 18.00 * r_px + btn_r], outline='#f0e442', width=2)
+    draw.ellipse([25.40 * r_px - ring_r, 18.00 * r_px - ring_r, 25.40 * r_px + ring_r, 18.00 * r_px + ring_r], outline='#40b0a6', width=2)
 
     # Row 2: HUE 1, HUE 2, HUE 3 trimpots (R = 3.04 mm) + halo rings (R = 4.12 mm)
     tr = 3.04 * r_px
     hue_colors = ['#ff3333', '#33ff33', '#3388ff']
-    for kx, hc in zip([7.00, 20.32, 33.64], hue_colors):
+    for kx, hc in zip([8.40, 25.40, 42.40], hue_colors):
         draw.ellipse([kx * r_px - tr, 33.50 * r_px - tr, kx * r_px + tr, 33.50 * r_px + tr], outline='#00ff88', width=2)
         draw.ellipse([kx * r_px - ring_r, 33.50 * r_px - ring_r, kx * r_px + ring_r, 33.50 * r_px + ring_r], outline=hc, width=3)
 
     # Row 3 (Y = 46.50 mm) & Zone 3 Attenuverters (Y = 62.50 mm)
     for ty in [46.50, 62.50]:
-        for tx in [7.00, 20.32, 33.64]:
+        for tx in [8.40, 25.40, 42.40]:
             draw.ellipse([tx * r_px - tr, ty * r_px - tr, tx * r_px + tr, ty * r_px + tr], outline='#00ff88', width=2)
 
     # Jacks Rows 1-3 (Y = 78.00, 91.00, 104.00 mm)
     jr = 4.15 * r_px
     for jy in [78.00, 91.00, 104.00]:
-        for jx in [7.00, 20.32, 33.64]:
+        for jx in [8.40, 25.40, 42.40]:
             draw.ellipse([jx * r_px - jr, jy * r_px - jr, jx * r_px + jr, jy * r_px + jr], outline='#00e5ff', width=2)
 
-    # Jacks Row 4 (Y = 117.00 mm at 6.07, 15.57, 25.07, 34.57 mm)
-    for jx in [6.07, 15.57, 25.07, 34.57]:
+    # Jacks Row 4 (Y = 117.00 mm at 7.40, 19.40, 31.40, 43.40 mm)
+    for jx in [7.40, 19.40, 31.40, 43.40]:
         draw.ellipse([jx * r_px - jr, 117.00 * r_px - jr, jx * r_px + jr, 117.00 * r_px + jr], outline='#00e5ff', width=2)
 
     im.save(verify_png)

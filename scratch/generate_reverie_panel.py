@@ -14,9 +14,9 @@ from fontTools.pens.transformPen import TransformPen
 import pathops
 
 MODULE_NAME = "Reverie"
-VERSION = "v1.1.1"
-HP = 20
-W = HP * 5.08  # 101.60 mm
+VERSION = "v1.1.3"
+HP = 22
+W = HP * 5.08  # 111.76 mm
 H = 128.50     # 3U height
 
 FONT_TITLE = "res/D-DIN-Bold.otf"
@@ -126,9 +126,9 @@ def render_skin(skin: dict):
     svg.append(f'  <path d="{title_d}" fill="{title_color}" />')
 
     # =========================================================================
-    # LEFT CONTROLS (Columns: 7.00, 22.65, 38.30 mm)
+    # LEFT CONTROLS (Columns: 9.00, 27.00, 45.00 mm)
     # =========================================================================
-    X_K1, X_K2, X_K3 = 7.00, 22.65, 38.30
+    X_K1, X_K2, X_K3 = 9.00, 27.00, 45.00
 
     # Row 1 Knobs/Button (Y = 18.00 mm, Label baseline Y = 12.25 mm): FREQ, RANGE, FINE
     Y_R1 = 18.00
@@ -152,8 +152,8 @@ def render_skin(skin: dict):
 
     # Delineator Line 1 above Row 3 (Y = 41.20 mm, left control zone)
     y_delin1 = 41.20
-    svg.append(f'  <rect x="5.000" y="{y_delin1 - 0.150:.3f}" width="37.500" height="0.150" fill="{hi_color}" />')
-    svg.append(f'  <rect x="5.000" y="{y_delin1:.3f}" width="37.500" height="0.150" fill="{sh_color}" />')
+    svg.append(f'  <rect x="5.000" y="{y_delin1 - 0.150:.3f}" width="45.000" height="0.150" fill="{hi_color}" />')
+    svg.append(f'  <rect x="5.000" y="{y_delin1:.3f}" width="45.000" height="0.150" fill="{sh_color}" />')
 
     # Row 3 Trimpot-sized Knobs (Y = 50.00 mm, Label baseline Y = 46.00 mm):
     # X above 7.00 mm, Y above 22.65 mm, MORPH above 38.30 mm, and SCAN between X and Y knobs (14.825, 51.00)
@@ -167,28 +167,28 @@ def render_skin(skin: dict):
 
     # Delineator Line 2 Left (above Left Jack Zone at Y = 66.00 - 10.00 = 56.00 mm)
     y_delin2_left = 56.00
-    svg.append(f'  <rect x="5.000" y="{y_delin2_left - 0.150:.3f}" width="37.500" height="0.150" fill="{hi_color}" />')
-    svg.append(f'  <rect x="5.000" y="{y_delin2_left:.3f}" width="37.500" height="0.150" fill="{sh_color}" />')
+    svg.append(f'  <rect x="5.000" y="{y_delin2_left - 0.150:.3f}" width="45.000" height="0.150" fill="{hi_color}" />')
+    svg.append(f'  <rect x="5.000" y="{y_delin2_left:.3f}" width="45.000" height="0.150" fill="{sh_color}" />')
 
     # Delineator Line 2 Right (between 4x4 Preset Matrix and 4x4 Gate Grid at Y = 78.00 - 10.00 = 68.00 mm)
     y_delin2_right = 68.00
-    svg.append(f'  <rect x="44.800" y="{y_delin2_right - 0.150:.3f}" width="{W - 44.800:.3f}" height="0.150" fill="{hi_color}" />')
-    svg.append(f'  <rect x="44.800" y="{y_delin2_right:.3f}" width="{W - 44.800:.3f}" height="0.150" fill="{sh_color}" />')
+    svg.append(f'  <rect x="53.800" y="{y_delin2_right - 0.150:.3f}" width="{W - 53.800:.3f}" height="0.150" fill="{hi_color}" />')
+    svg.append(f'  <rect x="53.800" y="{y_delin2_right:.3f}" width="{W - 53.800:.3f}" height="0.150" fill="{sh_color}" />')
 
     # =========================================================================
-    # LEFT CONTROL JACKS (4 columns: 7.00, 17.43, 27.87, 38.30 mm)
+    # LEFT CONTROL JACKS (4 columns: 9.00, 21.00, 33.00, 45.00 mm)
     # 5 rows: 66.00, 78.75, 91.50, 104.25, 117.00 mm
     # =========================================================================
-    L_COLS = [7.00, 17.43, 27.87, 38.30]
+    L_COLS = [9.00, 21.00, 33.00, 45.00]
     L_ROWS = [66.00, 78.75, 91.50, 104.25, 117.00]
 
     # Subtle shaded backing pill for OUTPUT jacks (enclosing both label and jack cleanly):
     # Row 2 (91.50): cols 1, 2 (X Out, Y Out)
     # Row 3 (104.25): cols 0, 1, 2 (R Out, G Out, B Out)
     # Row 4 (117.00): cols 0, 1 (Z/I Out, SYNC Out)
-    svg.append(f'  <rect x="12.600" y="83.400" width="20.100" height="12.750" rx="1.500" fill="{out_box_fill}" opacity="0.85" />')
-    svg.append(f'  <rect x="2.600" y="96.150" width="30.100" height="12.750" rx="1.500" fill="{out_box_fill}" opacity="0.85" />')
-    svg.append(f'  <rect x="2.600" y="108.900" width="19.700" height="13.000" rx="1.500" fill="{out_box_fill}" opacity="0.85" />')
+    svg.append(f'  <rect x="16.200" y="83.400" width="21.600" height="12.750" rx="1.500" fill="{out_box_fill}" opacity="0.85" />')
+    svg.append(f'  <rect x="4.200" y="96.150" width="33.600" height="12.750" rx="1.500" fill="{out_box_fill}" opacity="0.85" />')
+    svg.append(f'  <rect x="4.200" y="108.900" width="21.600" height="13.000" rx="1.500" fill="{out_box_fill}" opacity="0.85" />')
 
     left_jack_labels = [
         # Row 0 (Y = 66.00 mm): SYNC, X, Y, FREQ
@@ -225,14 +225,14 @@ def render_skin(skin: dict):
 
     # =========================================================================
     # RIGHT 4x4 PRESET MATRIX & 4x4 GATE INPUT GRID
-    # Columns: 52.00, 66.20, 80.40, 94.60 mm
+    # Columns: 60.60, 74.80, 89.00, 103.20 mm
     # =========================================================================
-    G_COLS = [52.00, 66.20, 80.40, 94.60]
+    G_COLS = [60.60, 74.80, 89.00, 103.20]
     BTN_ROWS = [18.00, 31.00, 44.00, 57.00]
     GATE_ROWS = [78.00, 91.00, 104.00, 117.00]
 
     # Subtle recessed frame behind the 4x4 button matrix (for MetaModule/SVG preview)
-    svg.append(f'  <rect x="44.800" y="10.800" width="54.800" height="53.400" rx="2.400" fill="{sh_color}" opacity="0.28" />')
+    svg.append(f'  <rect x="53.800" y="10.800" width="56.200" height="53.400" rx="2.400" fill="{sh_color}" opacity="0.28" />')
 
     # Gate input labels 1..16 (at Y - 5.00 mm above each gate jack)
     for r in range(4):

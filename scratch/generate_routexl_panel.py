@@ -110,7 +110,7 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
 def main():
     node_font = ddin_bold
     qs_font = ddin_cond
-    panel_w = 40.64
+    panel_w = 50.80
     panel_h = 128.50
     col_headers = ["IN", "SW", "OUT 1", "OUT 2"]
     version_str = "v2.0.0"
@@ -132,7 +132,7 @@ def main():
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
-        f'  <!-- Panel Background: 8 HP ({panel_w:.2f} mm) -->',
+        f'  <!-- Panel Background: 10 HP ({panel_w:.2f} mm) -->',
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.2f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (Centered 88.9mm x 1.35mm, Flush X=0) -->',
         '  <g id="palette-badge">',
@@ -150,7 +150,7 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    col_x = [6.07, 15.57, 25.07, 34.57]
+    col_x = [7.40, 19.40, 31.40, 43.40]
 
     # Column Headers at Y = 15.50
     for header, cx in zip(col_headers, col_x):
@@ -181,14 +181,14 @@ def main():
     sys.path.insert(0, 'scratch')
     from skin_generator_helper import write_triple_skins
     write_triple_skins('RouteXL', "\n".join(svg_parts) + "\n")
-    print(f"Generated {svg_path} successfully (8 HP).")
+    print(f"Generated {svg_path} successfully (10 HP).")
 
     verify_png = 'scratch/routexl_verify.png'
-    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=76 * 4, output_height=240 * 4)
+    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=95 * 4, output_height=240 * 4)
 
     im = Image.open(verify_png)
     draw = ImageDraw.Draw(im)
-    r_px = (76 * 4) / panel_w
+    r_px = (95 * 4) / panel_w
     jr = 4.15 * r_px
     for cx, cy in all_jacks:
         px = cx * r_px

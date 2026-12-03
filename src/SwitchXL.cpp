@@ -220,7 +220,7 @@ struct SwitchXLWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 
 	SwitchXLWidget(SwitchXLModule* module) {
@@ -246,7 +246,7 @@ struct SwitchXLWidget : ModuleWidget {
 
 		// 4 Columns: [6.07, 15.57, 25.07, 34.57] mm
 		// 6 Rows: [27.00, 45.00, 63.00, 81.00, 99.00, 117.00] mm
-		const double colX[4] = {6.07, 15.57, 25.07, 34.57};
+		const double colX[4] = {7.40, 19.40, 31.40, 43.40};
 		const double rowY[6] = {27.00, 45.00, 63.00, 81.00, 99.00, 117.00};
 
 		// Column 1: Input 1

@@ -332,8 +332,8 @@ struct HecateDisplayWidget : widget::TransparentWidget {
 	Hecate* module = nullptr;
 
 	HecateDisplayWidget(Hecate* m) : module(m) {
-		// Box width 58.500 mm, height 26.000 mm
-		box.size = mm2px(Vec(58.500f, 26.000f));
+		// Box width 66.000 mm, height 26.000 mm
+		box.size = mm2px(Vec(66.000f, 26.000f));
 	}
 
 	void draw(const DrawArgs& args) override {
@@ -572,7 +572,7 @@ struct HecateWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.01");
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 
 	HecateWidget(Hecate* module) {
@@ -583,12 +583,12 @@ struct HecateWidget : ModuleWidget {
 		setTheme(Hecate::THEME_MEDIUM);
 		setPanel(panel);
 
-		// Exact 4 Column Centers (Margins 7.000 mm, Pitch 22.427 mm)
-		const float col_x[4] = {7.000f, 29.427f, 51.853f, 74.280f};
+		// Exact 4 Column Centers (Margins 9.720 mm, Pitch 24.000 mm)
+		const float col_x[4] = {9.720f, 33.720f, 57.720f, 81.720f};
 
-		// ── 3-Band Display Widget (X = 18.000 mm, Y = 13.500 mm) ──
+		// ── 3-Band Display Widget (X = 20.500 mm, Y = 13.500 mm) ──
 		auto* display = new HecateDisplayWidget(module);
-		display->box.pos = mm2px(Vec(18.000f, 13.500f));
+		display->box.pos = mm2px(Vec(20.500f, 13.500f));
 		addChild(display);
 
 		// ── Column 0 Knobs beside display ──

@@ -850,7 +850,7 @@ struct SalusWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.07");
+		garmire::addModuleVersionMenuItem(menu, "1.08");
 	}
 
 	SalusWidget(Salus* module) {
@@ -874,12 +874,12 @@ struct SalusWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		float colIn = 5.20f;
-		float colOut = 15.12f;
+		float colIn = 8.24f;
+		float colOut = 22.24f;
 
 		// 3 Dual-Column LED Rows at Y = 16.50, 23.50, 30.50 mm
-		// Col 1 (colIn = 5.20 mm): Status LED (Green -> Yellow -> Amber, turns off/0 while red is active)
-		// Col 2 (colOut = 15.12 mm): Trip LED (Red latch while active, 2.0s slow fade release to red_0)
+		// Col 1 (colIn = 8.24 mm): Status LED (Green -> Yellow -> Amber, turns off/0 while red is active)
+		// Col 2 (colOut = 22.24 mm): Trip LED (Red latch while active, 2.0s slow fade release to red_0)
 		float ledYs[3] = {16.50f, 23.50f, 30.50f};
 		for (int ch = 0; ch < 3; ++ch) {
 			auto* statusLed = new SalusStatusLed(module, ch);
@@ -891,8 +891,8 @@ struct SalusWidget : ModuleWidget {
 			addChild(tripLed);
 		}
 
-		// E-STOP Section: Button placed directly above GATE CV Jack (both centered at colMid = 10.16 mm)
-		float colMid = 10.16f;
+		// E-STOP Section: Button placed directly above GATE CV Jack (both centered at colMid = 15.24 mm)
+		float colMid = 15.24f;
 		float estopBtnY = 40.50f;
 		float estopJackY = 50.00f;
 		addParam(createParamCentered<SalusEstopButton>(mm2px(Vec(colMid, estopBtnY)), module, Salus::ESTOP_PARAM));
