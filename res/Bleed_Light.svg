@@ -2,11 +2,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="40.64mm" height="128.50mm" viewBox="0 0 40.64 128.50">
   <!-- Panel Background: 8 HP (40.64 mm) -->
   <rect width="40.64" height="128.50" fill="#c6c6c6"/>
-  <!-- Left Edge Color Badge (Centered 88.9mm x 1.35mm, Flush X=0) -->
+  <!-- Left Edge Color Badge (Centered 88.9mm x 2.54mm, Flush X=0) -->
   <g id="palette-badge">
-    <rect x="0.000" y="19.800" width="1.350" height="26.670" fill="#FFFFFF" stroke="none"/>
-    <rect x="0.000" y="46.470" width="1.350" height="35.560" fill="#882255" stroke="none"/>
-    <rect x="0.000" y="82.030" width="1.350" height="26.670" fill="#D55E00" stroke="none"/>
+    <rect x="0.000" y="19.800" width="2.540" height="16.002" fill="#FFFFFF" stroke="none"/>
+    <rect x="0.000" y="35.802" width="2.540" height="44.450" fill="#882255" stroke="none"/>
+    <rect x="0.000" y="80.252" width="2.540" height="28.448" fill="#FF8866" stroke="none"/>
   </g>
 
   <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 54.50mm) -->

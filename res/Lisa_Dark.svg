@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="40.64mm" height="128.5mm" viewBox="0 0 40.64 128.5">
   <!-- Panel Background: 8 HP -->
   <rect width="40.64" height="128.5" fill="#ffffff"/>
-  <!-- Left Edge Color Badge (Generate class: charcoal top anchor, lavender and deep petrol bands, flush X=0, width 2.540mm) -->
+  <!-- Left Edge Color Badge (Centered 88.9mm x 2.54mm, Flush X=0) -->
   <g id="palette-badge">
     <rect x="0.000" y="19.800" width="2.540" height="28.448" fill="#1A1A1A" stroke="none"/>
     <rect x="0.000" y="48.248" width="2.540" height="19.558" fill="#B8A0E8" stroke="none"/>
