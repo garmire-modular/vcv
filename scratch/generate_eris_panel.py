@@ -91,7 +91,7 @@ def render_section_divider(center_y, panel_w, hi_color="#999999", sh_color="#505
 def main():
     node_font = ddin_bold
     qs_font = ddin_cond
-    panel_w = 71.12
+    panel_w = 60.96
     panel_h = 128.50
 
     # Title "ERIS" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
@@ -111,7 +111,7 @@ def main():
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.1f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.1f}">',
-        f'  <!-- Panel Background: 14 HP -->',
+        f'  <!-- Panel Background: 12 HP -->',
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (New module default placeholder: #5d5d5d neutral gray per AGENTS.md 7.6.2) -->',
         '  <g id="palette-badge">',
@@ -122,20 +122,20 @@ def main():
         '',
         render_section_divider(82.00, panel_w),
         '',
-        '  <!-- Range Button Indicator Ring Track (Center X = 26.23mm, Y = 20.00mm, R = 4.12mm, Stroke = 1.40mm) -->',
-        '  <circle cx="26.230" cy="20.000" r="4.120" fill="none" stroke="#3a3a3a" stroke-width="1.400"/>',
+        '  <!-- Range Button Indicator Ring Track (Center X = 23.16mm, Y = 20.00mm, R = 4.12mm, Stroke = 1.40mm) -->',
+        '  <circle cx="23.160" cy="20.000" r="4.120" fill="none" stroke="#3a3a3a" stroke-width="1.400"/>',
         '',
-        '  <!-- 2mm Red Light Bezel (Horizontally centered between Reseed and Rate: X = 53.725mm, Y = 37.00mm, D = 2.0mm) -->',
-        '  <circle cx="53.725" cy="37.000" r="1.300" fill="#2b2b2b" stroke="#1c1c1c" stroke-width="0.250"/>',
-        '  <circle cx="53.725" cy="37.000" r="1.000" fill="#4a1515"/>',
+        '  <!-- 2mm Red Light Bezel (Horizontally centered between Reseed and Rate: X = 45.660mm, Y = 37.00mm, D = 2.0mm) -->',
+        '  <circle cx="45.660" cy="37.000" r="1.300" fill="#2b2b2b" stroke="#1c1c1c" stroke-width="0.250"/>',
+        '  <circle cx="45.660" cy="37.000" r="1.000" fill="#4a1515"/>',
         '',
         '  <!-- Grouping Line between RESEED and RATE labels (Center Y = 30.20mm) -->',
-        '  <line x1="51.000" y1="30.200" x2="56.400" y2="30.200" stroke="#3a3a3a" stroke-width="0.300"/>',
+        '  <line x1="44.000" y1="30.200" x2="48.700" y2="30.200" stroke="#3a3a3a" stroke-width="0.300"/>',
         ''
     ]
     svg_parts.extend(title_block)
-    # 4 Columns across 71.12 mm: x = [8.56, 26.23, 44.89, 62.56] mm
-    col_x = [8.56, 26.23, 44.89, 62.56]
+    # 4 Columns across 60.96 mm: x = [8.16, 23.16, 38.16, 53.16] mm
+    col_x = [8.16, 23.16, 38.16, 53.16]
 
     # Row 1 Knobs & Controls (Center Y = 20.00, label baseline Y = 14.500)
     # Col 0: FREQ, Col 1: RANGE, Col 2: FINE, Col 3: MODEL
@@ -194,7 +194,7 @@ def main():
 
     # Render PNG for MetaModule (height 240px)
     png_h = 240
-    png_w = int(round(panel_w * (png_h / panel_h)))  # 14 HP => 133px
+    png_w = int(round(panel_w * (png_h / panel_h)))  # 12 HP => 114px
     out_png = "metamodule/assets/Eris.png"
     cairosvg.svg2png(bytestring=svg_content.encode('utf-8'),
                      write_to=out_png,

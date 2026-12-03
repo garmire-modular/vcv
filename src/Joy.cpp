@@ -727,10 +727,10 @@ struct JoyWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// 4 Standard Columns for Knobs & Trims (15.24 mm pitch)
-		const float col_knob_x[4] = {7.62f, 22.86f, 38.10f, 53.34f};
-		// 5 Standard Columns for Jacks (11.43 mm pitch)
-		const float col_jack_x[5] = {7.62f, 19.05f, 30.48f, 41.91f, 53.34f};
+		// 4 Standard Columns for Knobs & Trims (18.00 mm pitch)
+		const float col_knob_x[4] = {8.56f, 26.56f, 44.56f, 62.56f};
+		// 5 Standard Columns for Jacks (13.50 mm pitch)
+		const float col_jack_x[5] = {8.56f, 22.06f, 35.56f, 49.06f, 62.56f};
 
 		// ── Zone 1 & 2: Primary Parameter Knobs (3 Rows of 4 Knobs) ──
 		// Row 1: FREQ, RANGE (Button + Ring), FINE, HEIGHT (Center Y = 18.50 mm)
@@ -889,7 +889,7 @@ struct JoyWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.51");
+		garmire::addModuleVersionMenuItem(menu, "1.52");
 	}
 };
 

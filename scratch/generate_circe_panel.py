@@ -88,7 +88,7 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
 def main():
     node_font = ddin_bold
     qs_font = ddin_cond
-    panel_w = 40.64
+    panel_w = 50.80
     panel_h = 128.50
 
     # Title "CIRCE" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
@@ -108,7 +108,7 @@ def main():
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.1f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.1f}">',
-        f'  <!-- Panel Background: 8 HP -->',
+        f'  <!-- Panel Background: 10 HP -->',
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (New module default placeholder: #5d5d5d neutral gray per AGENTS.md 6.6.2) -->',
         '  <g id="palette-badge">',
@@ -122,54 +122,54 @@ def main():
         render_section_divider(86.00, panel_w),
         '',
         '  <!-- Range Button Indicator Ring Track (R = 4.12mm, Stroke = 1.40mm) -->',
-        '  <circle cx="20.320" cy="21.590" r="4.120" fill="none" stroke="#3a3a3a" stroke-width="1.400"/>',
+        '  <circle cx="25.400" cy="21.590" r="4.120" fill="none" stroke="#3a3a3a" stroke-width="1.400"/>',
         ''
     ]
     svg_parts.extend(circe_title_block)
     # Columns:
-    # 2-Knob Columns: 10.82, 29.82 mm (Center = 20.32 mm)
-    # 3-Column Ports & Trimpots: 8.82, 20.32, 31.82 mm (Equal 11.50 mm pitch, 8.82 mm margin)
-    # 4-Column Jacks Row 3: 6.07, 15.57, 25.07, 34.57 mm (Equal 9.50 mm pitch, 6.07 mm margin)
+    # 2-Knob Columns: 9.40, 41.40 mm (Center = 25.40 mm)
+    # 3-Column Ports & Trimpots: 9.40, 25.40, 41.40 mm (Equal 16.00 mm pitch, 9.40 mm margin)
+    # 4-Column Jacks Row 3: 7.40, 19.40, 31.40, 43.40 mm (Equal 12.00 mm pitch, 7.40 mm margin)
 
     # Row 1 Knobs: FREQ & FINE (Knob center Y = 21.59, label Y = 14.500)
-    svg_parts.append(render_qs_text(qs_font, "FREQ", 10.82, 14.500, 0.002800, "#1c1c1c", "FREQ Knob Label"))
-    svg_parts.append(render_qs_text(qs_font, "FINE", 29.82, 14.500, 0.002800, "#1c1c1c", "FINE Knob Label"))
+    svg_parts.append(render_qs_text(qs_font, "FREQ", 9.40, 14.500, 0.002800, "#1c1c1c", "FREQ Knob Label"))
+    svg_parts.append(render_qs_text(qs_font, "FINE", 41.40, 14.500, 0.002800, "#1c1c1c", "FINE Knob Label"))
 
     # Row 2 Knobs: CROP & ECLIPSE (Knob center Y = 37.00, label Y = 30.500)
-    svg_parts.append(render_qs_text(qs_font, "CROP", 10.82, 30.500, 0.002800, "#1c1c1c", "CROP Knob Label"))
-    svg_parts.append(render_qs_text(qs_font, "ECLIPSE", 29.82, 30.500, 0.002200, "#1c1c1c", "ECLIPSE Knob Label"))
+    svg_parts.append(render_qs_text(qs_font, "CROP", 9.40, 30.500, 0.002800, "#1c1c1c", "CROP Knob Label"))
+    svg_parts.append(render_qs_text(qs_font, "ECLIPSE", 41.40, 30.500, 0.002200, "#1c1c1c", "ECLIPSE Knob Label"))
 
     # Row 3 Knobs: PHASE & STRETCH (Knob center Y = 52.50, label Y = 45.800)
-    svg_parts.append(render_qs_text(qs_font, "PHASE", 10.82, 45.800, 0.002400, "#1c1c1c", "PHASE Knob Label"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", 29.82, 45.800, 0.002200, "#1c1c1c", "STRETCH Knob Label"))
+    svg_parts.append(render_qs_text(qs_font, "PHASE", 9.40, 45.800, 0.002400, "#1c1c1c", "PHASE Knob Label"))
+    svg_parts.append(render_qs_text(qs_font, "STRETCH", 41.40, 45.800, 0.002200, "#1c1c1c", "STRETCH Knob Label"))
 
-    # Zone 3: CV Attenuverter Trimpots (3 Columns: 8.82, 20.32, 31.82 mm)
+    # Zone 3: CV Attenuverter Trimpots (3 Columns: 9.40, 25.40, 41.40 mm)
     # Attenuverter Row 1: FREQ, CROP, ECLIPSE (Center Y = 70.00, label Y = 66.200)
-    svg_parts.append(render_qs_text(qs_font, "FREQ", 8.82, 66.200, 0.001800, "#2c2c2c", "FREQ CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "CROP", 20.32, 66.200, 0.002000, "#2c2c2c", "CROP CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "ECLIPSE", 31.82, 66.200, 0.001600, "#2c2c2c", "ECLIPSE CV Trim Label"))
+    svg_parts.append(render_qs_text(qs_font, "FREQ", 9.40, 66.200, 0.001800, "#2c2c2c", "FREQ CV Trim Label"))
+    svg_parts.append(render_qs_text(qs_font, "CROP", 25.40, 66.200, 0.002000, "#2c2c2c", "CROP CV Trim Label"))
+    svg_parts.append(render_qs_text(qs_font, "ECLIPSE", 41.40, 66.200, 0.001600, "#2c2c2c", "ECLIPSE CV Trim Label"))
 
     # Attenuverter Row 2: FM, PHASE, STRETCH (Center Y = 79.50, label Y = 75.700)
-    svg_parts.append(render_qs_text(qs_font, "FM", 8.82, 75.700, 0.001800, "#2c2c2c", "FM CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "PHASE", 20.32, 75.700, 0.001800, "#2c2c2c", "PHASE CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", 31.82, 75.700, 0.001600, "#2c2c2c", "STRETCH CV Trim Label"))
+    svg_parts.append(render_qs_text(qs_font, "FM", 9.40, 75.700, 0.001800, "#2c2c2c", "FM CV Trim Label"))
+    svg_parts.append(render_qs_text(qs_font, "PHASE", 25.40, 75.700, 0.001800, "#2c2c2c", "PHASE CV Trim Label"))
+    svg_parts.append(render_qs_text(qs_font, "STRETCH", 41.40, 75.700, 0.001600, "#2c2c2c", "STRETCH CV Trim Label"))
 
     # Zone 4: I/O Jacks
     # Jack Row 1 (Inputs): FREQ, CROP, ECLIPSE (Center Y = 94.50, label Y = 89.200)
-    svg_parts.append(render_qs_text(qs_font, "FREQ", 8.82, 89.200, 0.001800, "#2c2c2c", "FREQ Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "CROP", 20.32, 89.200, 0.002000, "#2c2c2c", "CROP Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "ECLIPSE", 31.82, 89.200, 0.001600, "#2c2c2c", "ECLIPSE Jack Label"))
+    svg_parts.append(render_qs_text(qs_font, "FREQ", 9.40, 89.200, 0.001800, "#2c2c2c", "FREQ Jack Label"))
+    svg_parts.append(render_qs_text(qs_font, "CROP", 25.40, 89.200, 0.002000, "#2c2c2c", "CROP Jack Label"))
+    svg_parts.append(render_qs_text(qs_font, "ECLIPSE", 41.40, 89.200, 0.001600, "#2c2c2c", "ECLIPSE Jack Label"))
 
     # Jack Row 2 (Inputs): FM, PHASE, STRETCH (Center Y = 106.00, label Y = 100.800)
-    svg_parts.append(render_qs_text(qs_font, "FM", 8.82, 100.800, 0.001800, "#2c2c2c", "FM Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "PHASE", 20.32, 100.800, 0.001800, "#2c2c2c", "PHASE Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", 31.82, 100.800, 0.001600, "#2c2c2c", "STRETCH Jack Label"))
+    svg_parts.append(render_qs_text(qs_font, "FM", 9.40, 100.800, 0.001800, "#2c2c2c", "FM Jack Label"))
+    svg_parts.append(render_qs_text(qs_font, "PHASE", 25.40, 100.800, 0.001800, "#2c2c2c", "PHASE Jack Label"))
+    svg_parts.append(render_qs_text(qs_font, "STRETCH", 41.40, 100.800, 0.001600, "#2c2c2c", "STRETCH Jack Label"))
 
     # Jack Row 3 (Sync & Outputs): SYNC, X, Y, SYNC (Center Y = 118.00)
-    svg_parts.append(render_qs_text(qs_font, "SYNC", 6.07, 112.800, 0.001800, "#2c2c2c", "SYNC IN Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "X", 15.57, 112.800, 0.002200, "#3c3c3c", "X OUT Label"))
-    svg_parts.append(render_qs_text(qs_font, "Y", 25.07, 112.800, 0.002200, "#3c3c3c", "Y OUT Label"))
-    svg_parts.append(render_qs_text(qs_font, "SYNC", 34.57, 112.800, 0.001800, "#2c2c2c", "SYNC OUT Jack Label"))
+    svg_parts.append(render_qs_text(qs_font, "SYNC", 7.40, 112.800, 0.001800, "#2c2c2c", "SYNC IN Jack Label"))
+    svg_parts.append(render_qs_text(qs_font, "X", 19.40, 112.800, 0.002200, "#3c3c3c", "X OUT Label"))
+    svg_parts.append(render_qs_text(qs_font, "Y", 31.40, 112.800, 0.002200, "#3c3c3c", "Y OUT Label"))
+    svg_parts.append(render_qs_text(qs_font, "SYNC", 43.40, 112.800, 0.001800, "#2c2c2c", "SYNC OUT Jack Label"))
 
     svg_parts.append('</svg>')
 
@@ -181,49 +181,49 @@ def main():
     write_triple_skins('Circe', "\n".join(svg_parts) + "\n")
     print(f"Generated {svg_path} successfully.")
 
-    # Render verification bitmap (76 x 240 at 4x resolution = 304 x 960)
+    # Render verification bitmap (95 x 240 at 4x resolution = 380 x 960)
     verify_png = 'scratch/circe_verify.png'
-    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=76 * 4, output_height=240 * 4)
+    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=95 * 4, output_height=240 * 4)
 
-    # Render MetaModule asset (76 x 240)
+    # Render MetaModule asset (95 x 240)
     os.makedirs('metamodule/assets', exist_ok=True)
-    cairosvg.svg2png(url=svg_path, write_to='metamodule/assets/Circe.png', output_width=76, output_height=240)
+    cairosvg.svg2png(url=svg_path, write_to='metamodule/assets/Circe.png', output_width=95, output_height=240)
     print("Rendered metamodule/assets/Circe.png successfully.")
 
     im = Image.open(verify_png)
     draw = ImageDraw.Draw(im)
-    r_px = (76 * 4) / panel_w
+    r_px = (95 * 4) / panel_w
 
-    # Knobs at Y = 21.59, 37.00, 52.50 mm (radius ~ 4.75 mm, centered at 10.82 and 29.82 mm)
+    # Knobs at Y = 21.59, 37.00, 52.50 mm (radius ~ 4.75 mm, centered at 9.40 and 41.40 mm)
     kr = 4.75 * r_px
     for ky in [21.59, 37.00, 52.50]:
-        for kx in [10.82, 29.82]:
+        for kx in [9.40, 41.40]:
             draw.ellipse([kx * r_px - kr, ky * r_px - kr, kx * r_px + kr, ky * r_px + kr], outline='#ffaa00', width=2)
 
-    # Range Button at center X = 20.32 mm with illuminated ring (R = 4.12 mm, W = 1.40 mm)
+    # Range Button at center X = 25.40 mm with illuminated ring (R = 4.12 mm, W = 1.40 mm)
     btn_r = 2.60 * r_px
-    draw.ellipse([20.32 * r_px - btn_r, 21.59 * r_px - btn_r,
-                  20.32 * r_px + btn_r, 21.59 * r_px + btn_r],
+    draw.ellipse([25.40 * r_px - btn_r, 21.59 * r_px - btn_r,
+                  25.40 * r_px + btn_r, 21.59 * r_px + btn_r],
                  outline='#f0e442', width=2)
     ring_r = 4.12 * r_px
-    draw.ellipse([20.32 * r_px - ring_r, 21.59 * r_px - ring_r,
-                  20.32 * r_px + ring_r, 21.59 * r_px + ring_r],
+    draw.ellipse([25.40 * r_px - ring_r, 21.59 * r_px - ring_r,
+                  25.40 * r_px + ring_r, 21.59 * r_px + ring_r],
                  outline='#d35fb7', width=2)
 
-    # Trimpots: 3 Columns (8.82, 20.32, 31.82 mm at Y = 70.00 and 79.50 mm)
+    # Trimpots: 3 Columns (9.40, 25.40, 41.40 mm at Y = 70.00 and 79.50 mm)
     tr = 2.5 * r_px
     for ty in [70.00, 79.50]:
-        for tx in [8.82, 20.32, 31.82]:
+        for tx in [9.40, 25.40, 41.40]:
             draw.ellipse([tx * r_px - tr, ty * r_px - tr, tx * r_px + tr, ty * r_px + tr], outline='#00ff88', width=2)
 
-    # Jacks: Row 1 (94.50 mm) & Row 2 (106.00 mm) at 8.82, 20.32, 31.82 mm
+    # Jacks: Row 1 (94.50 mm) & Row 2 (106.00 mm) at 9.40, 25.40, 41.40 mm
     jr = 4.15 * r_px
     for jy in [94.50, 106.00]:
-        for jx in [8.82, 20.32, 31.82]:
+        for jx in [9.40, 25.40, 41.40]:
             draw.ellipse([jx * r_px - jr, jy * r_px - jr, jx * r_px + jr, jy * r_px + jr], outline='#00e5ff', width=2)
 
-    # Jacks: Row 3 (4 Columns: 6.07, 15.57, 25.07, 34.57 mm at Y = 118.00 mm)
-    for jx in [6.07, 15.57, 25.07, 34.57]:
+    # Jacks: Row 3 (4 Columns: 7.40, 19.40, 31.40, 43.40 mm at Y = 118.00 mm)
+    for jx in [7.40, 19.40, 31.40, 43.40]:
         draw.ellipse([jx * r_px - jr, 118.00 * r_px - jr, jx * r_px + jr, 118.00 * r_px + jr], outline='#00e5ff', width=2)
 
     im.save(verify_png)

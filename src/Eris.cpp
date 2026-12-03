@@ -708,8 +708,8 @@ struct ErisWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// 4 Columns across 14 HP: [8.56, 26.23, 44.89, 62.56] mm
-		const float col_x[4] = { 8.56f, 26.23f, 44.89f, 62.56f };
+		// 4 Columns across 12 HP: [8.16, 23.16, 38.16, 53.16] mm
+		const float col_x[4] = { 8.16f, 23.16f, 38.16f, 53.16f };
 
 		// Row 1: FREQ, RANGE, FINE, MODEL (Center Y = 20.00 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 20.00f)), module, Eris::FREQ_PARAM));
@@ -723,7 +723,7 @@ struct ErisWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[1], 37.00f)), module, Eris::ORBIT_PARAM));
 		addParam(createParamCentered<ErisCustomButton>(mm2px(Vec(col_x[2], 37.00f)), module, Eris::RESEED_BUTTON_PARAM));
 		// 2mm Red Light horizontally centered between Reseed Button and Rate Knob: (44.89 + 62.56) / 2 = 53.725 mm
-		addChild(createLightCentered<MediumLight<RedLight>>(mm2px(Vec(53.725f, 37.00f)), module, Eris::RESEED_LIGHT));
+		addChild(createLightCentered<MediumLight<RedLight>>(mm2px(Vec(45.660f, 37.00f)), module, Eris::RESEED_LIGHT));
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 37.00f)), module, Eris::RATE_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots
@@ -817,7 +817,7 @@ struct ErisWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.04");
+		garmire::addModuleVersionMenuItem(menu, "1.05");
 	}
 };
 

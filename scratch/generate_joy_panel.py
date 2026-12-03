@@ -124,10 +124,10 @@ def render_section_divider(center_y, panel_w, hi_color, sh_color):
   </g>'''
 
 def main():
-    panel_w = 60.96  # 12 HP = 12 * 5.08 mm
+    panel_w = 71.12  # 14 HP = 14 * 5.08 mm
     panel_h = 128.50 # Standard Eurorack 3U height
-    col_knob_x = [7.62, 22.86, 38.10, 53.34]  # 4 columns for Knobs & Trims (15.24 mm pitch)
-    col_jack_x = [7.62, 19.05, 30.48, 41.91, 53.34]  # 5 columns for Jacks (11.43 mm pitch)
+    col_knob_x = [8.56, 26.56, 44.56, 62.56]  # 4 columns for Knobs & Trims (18.00 mm pitch)
+    col_jack_x = [8.56, 22.06, 35.56, 49.06, 62.56]  # 5 columns for Jacks (13.50 mm pitch)
 
     # Title "JOY" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
     title_scale = 16.0 * 25.4 / (72.0 * 1000.0)
@@ -141,7 +141,7 @@ def main():
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.1f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.1f}">',
-        f'  <!-- Panel Background: 12 HP (Medium Skin) -->',
+        f'  <!-- Panel Background: 14 HP (Medium Skin) -->',
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         badge_svg,
         '',
@@ -210,21 +210,21 @@ def main():
     sys.path.insert(0, 'scratch')
     from skin_generator_helper import write_triple_skins
     write_triple_skins('Joy', "\n".join(svg_parts) + "\n")
-    print(f"Generated {svg_path} successfully (12 HP).")
+    print(f"Generated {svg_path} successfully (14 HP).")
 
-    # Render verification bitmap (114 x 240 at 4x resolution = 456 x 960)
+    # Render verification bitmap (133 x 240 at 4x resolution = 532 x 960)
     verify_png = 'scratch/joy_verify.png'
-    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=114 * 4, output_height=240 * 4)
+    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=133 * 4, output_height=240 * 4)
 
-    # Render MetaModule asset (114 x 240)
+    # Render MetaModule asset (133 x 240)
     os.makedirs('metamodule/assets', exist_ok=True)
-    cairosvg.svg2png(url=svg_path, write_to='metamodule/assets/Joy.png', output_width=114, output_height=240)
+    cairosvg.svg2png(url=svg_path, write_to='metamodule/assets/Joy.png', output_width=133, output_height=240)
     print("Rendered metamodule/assets/Joy.png successfully.")
 
     # Draw hardware component overlay for clearance verification
     im = Image.open(verify_png)
     draw = ImageDraw.Draw(im)
-    r_px = (114 * 4) / panel_w
+    r_px = (133 * 4) / panel_w
 
     # Knobs at Y = [18.50, 32.00, 45.50]
     kr = 4.75 * r_px

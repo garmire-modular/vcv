@@ -58,12 +58,12 @@ def render_text(font, text, x_center, y_baseline, pt_size, color='#222222'):
     return ''.join(paths)
 
 def generate_panel(skin):
-    panel_w = 40.64
+    panel_w = 50.80
     panel_h = 128.50
     
-    col0 = 7.00
-    col1 = 20.32
-    col2 = 33.64
+    col0 = 8.40
+    col1 = 25.40
+    col2 = 42.40
     
     bg_color = skin['bg_color']
     title_color = skin['title_color']
@@ -205,7 +205,7 @@ skins = [
 for s in skins:
     generate_panel(s)
 
-# Render MetaModule bitmap (76 x 240) and verification image
-cairosvg.svg2png(url='res/Randi.svg', write_to='metamodule/assets/Randi.png', output_width=76, output_height=240)
-cairosvg.svg2png(url='res/Randi.svg', write_to='scratch/randi_verify.png', output_width=76 * 4, output_height=240 * 4)
+# Render MetaModule bitmap (95 x 240) and verification image
+cairosvg.svg2png(url='res/Randi.svg', write_to='metamodule/assets/Randi.png', output_width=95, output_height=240)
+cairosvg.svg2png(url='res/Randi.svg', write_to='scratch/randi_verify.png', output_width=95 * 4, output_height=240 * 4)
 print('Rendered metamodule/assets/Randi.png and scratch/randi_verify.png')

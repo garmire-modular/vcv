@@ -509,49 +509,49 @@ struct ZiggyWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// Row 1: FREQ & FINE Knobs (10.82 and 29.82 mm at Center Y = 21.59 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 21.59)), module, Ziggy::FREQ_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 21.59)), module, Ziggy::FINE_PARAM));
+		// Row 1: FREQ & FINE Knobs (9.40 and 41.40 mm at Center Y = 21.59 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(9.40, 21.59)), module, Ziggy::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(41.40, 21.59)), module, Ziggy::FINE_PARAM));
 
-		// Range Button & Concentric Illuminated Ring at Center X = 20.32 mm (Y = 21.59 mm)
-		addChild(createLightCentered<ZiggyRangeLightRing>(mm2px(Vec(20.32, 21.59)), module, Ziggy::RANGE_LIGHT_YELLOW));
-		addParam(createParamCentered<ZiggyCustomButton>(mm2px(Vec(20.32, 21.59)), module, Ziggy::RANGE_PARAM));
+		// Range Button & Concentric Illuminated Ring at Center X = 25.40 mm (Y = 21.59 mm)
+		addChild(createLightCentered<ZiggyRangeLightRing>(mm2px(Vec(25.40, 21.59)), module, Ziggy::RANGE_LIGHT_YELLOW));
+		addParam(createParamCentered<ZiggyCustomButton>(mm2px(Vec(25.40, 21.59)), module, Ziggy::RANGE_PARAM));
 
 		// Row 2: LINES & TILT Knobs (Center Y = 37.00 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 37.00)), module, Ziggy::LINES_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 37.00)), module, Ziggy::TILT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(9.40, 37.00)), module, Ziggy::LINES_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(41.40, 37.00)), module, Ziggy::TILT_PARAM));
 
 		// Row 3: SMOOTH & PHASE Knobs (Center Y = 52.50 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 52.50)), module, Ziggy::SMOOTH_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 52.50)), module, Ziggy::PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(9.40, 52.50)), module, Ziggy::SMOOTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(41.40, 52.50)), module, Ziggy::PHASE_PARAM));
 
-		// Zone 3: CV Attenuverter Trimpots (3 Columns: 8.82, 20.32, 31.82 mm)
-		// Row 1 Attenuverters: FREQ (8.82), LINES (20.32), TILT (31.82) at Center Y = 70.00 mm
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(8.82, 70.00)), module, Ziggy::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 70.00)), module, Ziggy::LINES_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.82, 70.00)), module, Ziggy::TILT_TRIM_PARAM));
+		// Zone 3: CV Attenuverter Trimpots (3 Columns: 9.40, 25.40, 41.40 mm)
+		// Row 1 Attenuverters: FREQ (9.40), LINES (25.40), TILT (41.40) at Center Y = 70.00 mm
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(9.40, 70.00)), module, Ziggy::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(25.40, 70.00)), module, Ziggy::LINES_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(41.40, 70.00)), module, Ziggy::TILT_TRIM_PARAM));
 
-		// Row 2 Attenuverters: FM (8.82), SMOOTH (20.32), PHASE (31.82) at Center Y = 79.50 mm
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(8.82, 79.50)), module, Ziggy::FM_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 79.50)), module, Ziggy::SMOOTH_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.82, 79.50)), module, Ziggy::PHASE_TRIM_PARAM));
+		// Row 2 Attenuverters: FM (9.40), SMOOTH (25.40), PHASE (41.40) at Center Y = 79.50 mm
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(9.40, 79.50)), module, Ziggy::FM_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(25.40, 79.50)), module, Ziggy::SMOOTH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(41.40, 79.50)), module, Ziggy::PHASE_TRIM_PARAM));
 
 		// Zone 4: I/O Jacks
-		// Row 1 (Inputs): FREQ (8.82), LINES (20.32), TILT (31.82) at Center Y = 94.50 mm
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 94.50)), module, Ziggy::FREQ_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 94.50)), module, Ziggy::LINES_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 94.50)), module, Ziggy::TILT_CV_INPUT));
+		// Row 1 (Inputs): FREQ (9.40), LINES (25.40), TILT (41.40) at Center Y = 94.50 mm
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(9.40, 94.50)), module, Ziggy::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 94.50)), module, Ziggy::LINES_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(41.40, 94.50)), module, Ziggy::TILT_CV_INPUT));
 
-		// Row 2 (Inputs): FM (8.82), SMOOTH (20.32), PHASE (31.82) at Center Y = 106.00 mm
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 106.00)), module, Ziggy::FM_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 106.00)), module, Ziggy::SMOOTH_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 106.00)), module, Ziggy::PHASE_CV_INPUT));
+		// Row 2 (Inputs): FM (9.40), SMOOTH (25.40), PHASE (41.40) at Center Y = 106.00 mm
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(9.40, 106.00)), module, Ziggy::FM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 106.00)), module, Ziggy::SMOOTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(41.40, 106.00)), module, Ziggy::PHASE_CV_INPUT));
 
-		// Row 3 (Sync & Outputs): SYNC IN (6.07), X OUT (15.57), Y OUT (25.07), SYNC OUT (34.57) at Center Y = 118.00 mm
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(6.07, 118.00)), module, Ziggy::SYNC_INPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(15.57, 118.00)), module, Ziggy::X_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(25.07, 118.00)), module, Ziggy::Y_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(34.57, 118.00)), module, Ziggy::SYNC_OUTPUT));
+		// Row 3 (Sync & Outputs): SYNC IN (7.40), X OUT (19.40), Y OUT (31.40), SYNC OUT (43.40) at Center Y = 118.00 mm
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.40, 118.00)), module, Ziggy::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(19.40, 118.00)), module, Ziggy::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(31.40, 118.00)), module, Ziggy::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(43.40, 118.00)), module, Ziggy::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -594,7 +594,7 @@ struct ZiggyWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.14");
+		garmire::addModuleVersionMenuItem(menu, "1.15");
 	}
 };
 

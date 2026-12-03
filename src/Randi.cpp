@@ -547,7 +547,7 @@ struct RandiWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.01");
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 
 	RandiWidget(Randi* module) {
@@ -571,9 +571,9 @@ struct RandiWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		float col0 = 7.00f;
-		float col1 = 20.32f;
-		float col2 = 33.64f;
+		float col0 = 8.40f;
+		float col1 = 25.40f;
+		float col2 = 42.40f;
 
 		// Row 1 Controls at Y = 17.50mm
 		float ctrlY = 17.50f;

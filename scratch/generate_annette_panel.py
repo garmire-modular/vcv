@@ -100,11 +100,11 @@ def render_section_divider(center_y, panel_w, hi_color='#999999', sh_color='#5e5
   </g>'''
 
 def generate_panel(skin):
-    panel_w = 60.96
+    panel_w = 50.80
     panel_h = 128.50
 
-    # 3 Columns across 12 HP: [12.00, 30.48, 48.96] mm
-    col_x = [12.00, 30.48, 48.96]
+    # 3 Columns across 10 HP: [9.40, 25.40, 41.40] mm
+    col_x = [9.40, 25.40, 41.40]
 
     bg_color = skin['bg_color']
     title_color = skin['title_color']
@@ -118,7 +118,7 @@ def generate_panel(skin):
     svg = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
-        f'  <!-- Panel Background: 12 HP (60.96 mm x 128.50 mm) -->',
+        f'  <!-- Panel Background: 10 HP (50.80 mm x 128.50 mm) -->',
         f'  <rect x="0" y="0" width="{panel_w:.2f}" height="{panel_h:.2f}" fill="{bg_color}" />',
         '  <!-- Left Edge Color Badge (Assigned Palette) -->',
         '  <g id="palette-badge">',
@@ -135,7 +135,7 @@ def generate_panel(skin):
         render_text_centered(ddin_cond_bold, 'FREQ', col_x[0], 12.250, 0.003528, label_color, 'FREQ Knob Label'),
         render_text_centered(ddin_cond_bold, 'RANGE', col_x[1], 12.250, 0.003528, label_color, 'RANGE Button Label'),
         render_text_centered(ddin_cond_bold, 'FINE', col_x[2], 12.250, 0.003528, label_color, 'FINE Knob Label'),
-        f'  <!-- Range Button Indicator Ring Track (Center X = 30.48 mm, Y = 18.00 mm, R = 4.12 mm, Stroke = 1.40 mm) -->',
+        f'  <!-- Range Button Indicator Ring Track (Center X = 25.40 mm, Y = 18.00 mm, R = 4.12 mm, Stroke = 1.40 mm) -->',
         f'  <circle cx="{col_x[1]:.3f}" cy="18.000" r="4.120" fill="none" stroke="{ring_color}" stroke-width="1.400" />',
         '',
         '  <!-- Row 2 (Center Y = 34.00 mm, Label Baseline = 28.250 mm): FIGURE, PARAM 1, PARAM 2 -->',
@@ -220,10 +220,10 @@ def main():
     for s in skins:
         generate_panel(s)
 
-    panel_w = 60.96
+    panel_w = 50.80
     panel_h = 128.50
     png_h = 240
-    png_w = int(round(panel_w * (png_h / panel_h)))  # 12 HP => 114px
+    png_w = int(round(panel_w * (png_h / panel_h)))  # 10 HP => 95px
 
     os.makedirs('metamodule/assets', exist_ok=True)
     cairosvg.svg2png(url='res/Annette.svg', write_to='metamodule/assets/Annette.png', output_width=png_w, output_height=png_h)
@@ -235,7 +235,7 @@ def main():
     im = Image.open(verify_png)
     draw = ImageDraw.Draw(im)
     r_px = (png_w * 4) / panel_w
-    col_x = [12.00, 30.48, 48.96]
+    col_x = [9.40, 25.40, 41.40]
 
     # Row 1: FREQ & FINE knobs (R = 4.75 mm), RANGE button (R = 2.60 mm) + halo ring (R = 4.12 mm) at Y = 18.00 mm
     kr = 4.75 * r_px

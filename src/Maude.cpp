@@ -546,8 +546,8 @@ struct MaudeWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// 4 Standard Columns (7.62, 22.86, 38.10, 53.34 mm)
-		const float col_x[4] = {7.62f, 22.86f, 38.10f, 53.34f};
+		// 4 Standard Columns (8.56, 26.56, 44.56, 62.56 mm)
+		const float col_x[4] = {8.56f, 26.56f, 44.56f, 62.56f};
 
 		// ── Zone 1 & 2: Primary Parameter Knobs ──
 		// Row 1: FREQ, RANGE (Button + Ring), FINE, PHASE (Center Y = 18.50 mm)
@@ -657,7 +657,7 @@ struct MaudeWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.02");
+		garmire::addModuleVersionMenuItem(menu, "2.03");
 	}
 };
 

@@ -185,31 +185,31 @@ struct RgbWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// Main Knobs (Center X = 15.24mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 21.59)), module, Rgb::RED_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 40.00)), module, Rgb::GREEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 58.41)), module, Rgb::BLUE_PARAM));
+		// Main Knobs (Center X = 20.32mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 21.59)), module, Rgb::RED_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 40.00)), module, Rgb::GREEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 58.41)), module, Rgb::BLUE_PARAM));
 
-		// Live Color Preview Rounded Rectangle (19.05mm x 3.81mm [0.15in] at center Y = 71.58mm)
-		RgbColorPreviewWidget* preview = createWidget<RgbColorPreviewWidget>(mm2px(Vec(5.715, 69.675)));
-		preview->box.size = mm2px(Vec(19.05, 3.81));
+		// Live Color Preview Rounded Rectangle (25.00mm x 3.81mm [0.15in] at center Y = 71.58mm)
+		RgbColorPreviewWidget* preview = createWidget<RgbColorPreviewWidget>(mm2px(Vec(7.82, 69.675)));
+		preview->box.size = mm2px(Vec(25.00, 3.81));
 		preview->module = module;
 		addChild(preview);
 
 		// Trimpots (Row Y = 83.00mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(6.00, 83.00)), module, Rgb::RED_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 83.00)), module, Rgb::GREEN_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(24.48, 83.00)), module, Rgb::BLUE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.82, 83.00)), module, Rgb::RED_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 83.00)), module, Rgb::GREEN_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(32.82, 83.00)), module, Rgb::BLUE_TRIM_PARAM));
 
 		// CV Inputs (Middle Jack Row Y = 105.41mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(6.00, 105.41)), module, Rgb::RED_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(15.24, 105.41)), module, Rgb::GREEN_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(24.48, 105.41)), module, Rgb::BLUE_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.82, 105.41)), module, Rgb::RED_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 105.41)), module, Rgb::GREEN_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(32.82, 105.41)), module, Rgb::BLUE_INPUT));
 
 		// Outputs (Bottom Jack Row Y = 116.84mm)
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(6.00, 116.84)), module, Rgb::R_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(15.24, 116.84)), module, Rgb::G_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(24.48, 116.84)), module, Rgb::B_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.82, 116.84)), module, Rgb::R_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 116.84)), module, Rgb::G_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(32.82, 116.84)), module, Rgb::B_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -236,7 +236,7 @@ struct RgbWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

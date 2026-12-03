@@ -492,51 +492,51 @@ struct CirceWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// Row 1: FREQ & FINE Knobs (10.82 and 29.82 mm at Center Y = 21.59 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 21.59)), module, Circe::FREQ_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 21.59)), module, Circe::FINE_PARAM));
+		// Row 1: FREQ & FINE Knobs (9.40 and 41.40 mm at Center Y = 21.59 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(9.40, 21.59)), module, Circe::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(41.40, 21.59)), module, Circe::FINE_PARAM));
 
-		// Concentric Illuminated Ring and Range Button at center X = 20.32 mm (21.59 mm)
+		// Concentric Illuminated Ring and Range Button at center X = 25.40 mm (21.59 mm)
 		// 1. Light ring added FIRST via addChild (renders in background under button cap)
-		addChild(createLightCentered<CirceRangeLightRing>(mm2px(Vec(20.32, 21.59)), module, Circe::RANGE_LIGHT_YELLOW));
+		addChild(createLightCentered<CirceRangeLightRing>(mm2px(Vec(25.40, 21.59)), module, Circe::RANGE_LIGHT_YELLOW));
 		// 2. Button added SECOND via addParam (renders on top, captures mouse events directly)
-		addParam(createParamCentered<CirceCustomButton>(mm2px(Vec(20.32, 21.59)), module, Circe::RANGE_PARAM));
+		addParam(createParamCentered<CirceCustomButton>(mm2px(Vec(25.40, 21.59)), module, Circe::RANGE_PARAM));
 
 		// Row 2: CROP & ECLIPSE Knobs (Center Y = 37.00 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 37.00)), module, Circe::CROP_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 37.00)), module, Circe::ECLIPSE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(9.40, 37.00)), module, Circe::CROP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(41.40, 37.00)), module, Circe::ECLIPSE_PARAM));
 
 		// Row 3: PHASE & STRETCH Knobs (Center Y = 52.50 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 52.50)), module, Circe::PHASE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 52.50)), module, Circe::STRETCH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(9.40, 52.50)), module, Circe::PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(41.40, 52.50)), module, Circe::STRETCH_PARAM));
 
-		// Zone 3: CV Attenuverter Trimpots (3 Columns: 8.82, 20.32, 31.82 mm)
+		// Zone 3: CV Attenuverter Trimpots (3 Columns: 9.40, 25.40, 41.40 mm)
 		// Row 1 Attenuverters: FREQ, CROP, ECLIPSE (Center Y = 70.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(8.82, 70.00)), module, Circe::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 70.00)), module, Circe::CROP_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.82, 70.00)), module, Circe::ECLIPSE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(9.40, 70.00)), module, Circe::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(25.40, 70.00)), module, Circe::CROP_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(41.40, 70.00)), module, Circe::ECLIPSE_TRIM_PARAM));
 
 		// Row 2 Attenuverters: FM, PHASE, STRETCH (Center Y = 79.50 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(8.82, 79.50)), module, Circe::FM_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 79.50)), module, Circe::PHASE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.82, 79.50)), module, Circe::STRETCH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(9.40, 79.50)), module, Circe::FM_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(25.40, 79.50)), module, Circe::PHASE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(41.40, 79.50)), module, Circe::STRETCH_TRIM_PARAM));
 
 		// Zone 4: I/O Jacks
 		// Row 1 (Inputs): FREQ, CROP, ECLIPSE (Center Y = 94.50 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 94.50)), module, Circe::FREQ_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 94.50)), module, Circe::CROP_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 94.50)), module, Circe::ECLIPSE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(9.40, 94.50)), module, Circe::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 94.50)), module, Circe::CROP_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(41.40, 94.50)), module, Circe::ECLIPSE_CV_INPUT));
 
 		// Row 2 (Inputs): FM, PHASE, STRETCH (Center Y = 106.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 106.00)), module, Circe::FM_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 106.00)), module, Circe::PHASE_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 106.00)), module, Circe::STRETCH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(9.40, 106.00)), module, Circe::FM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 106.00)), module, Circe::PHASE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(41.40, 106.00)), module, Circe::STRETCH_CV_INPUT));
 
 		// Row 3 (Sync & Outputs): SYNC IN, X OUT, Y OUT, SYNC OUT (Center Y = 118.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(6.07, 118.00)), module, Circe::SYNC_INPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(15.57, 118.00)), module, Circe::X_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(25.07, 118.00)), module, Circe::Y_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(34.57, 118.00)), module, Circe::SYNC_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.40, 118.00)), module, Circe::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(19.40, 118.00)), module, Circe::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(31.40, 118.00)), module, Circe::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(43.40, 118.00)), module, Circe::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -579,7 +579,7 @@ struct CirceWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.02");
+		garmire::addModuleVersionMenuItem(menu, "2.03");
 	}
 };
 

@@ -376,7 +376,7 @@ struct OctaviaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.01");
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 
 	OctaviaWidget(Octavia* module) {
@@ -400,10 +400,10 @@ struct OctaviaWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// Columns: col0 = 7.00mm, col1 = 20.32mm, col2 = 33.64mm
-		float col0 = 7.00f;
-		float col1 = 20.32f;
-		float col2 = 33.64f;
+		// Columns: col0 = 8.40mm, col1 = 25.40mm, col2 = 42.40mm
+		float col0 = 8.40f;
+		float col1 = 25.40f;
+		float col2 = 42.40f;
 
 		// Row 1 Controls at Y = 17.50mm
 		float ctrlY = 17.50f;

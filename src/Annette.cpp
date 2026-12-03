@@ -518,8 +518,8 @@ struct AnnetteWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// Columns across 12 HP: [12.00, 30.48, 48.96] mm
-		const float col_x[3] = { 12.00f, 30.48f, 48.96f };
+		// Columns across 10 HP: [9.40, 25.40, 41.40] mm
+		const float col_x[3] = { 9.40f, 25.40f, 41.40f };
 
 		// Row 1: FREQ & FINE Knobs, RANGE Button in middle (Fixed Center Y = 18.00 mm)
 		addParam(createParamCentered<AnnetteKnob>(mm2px(Vec(col_x[0], 18.00f)), module, Annette::FREQ_PARAM));
@@ -603,7 +603,7 @@ struct AnnetteWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.02");
+		garmire::addModuleVersionMenuItem(menu, "1.03");
 	}
 };
 

@@ -510,46 +510,46 @@ struct CrissyWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// Row 1: FREQ & FINE Knobs (10.82 and 29.82 mm at Center Y = 21.59 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 21.59)), module, Crissy::FREQ_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 21.59)), module, Crissy::FINE_PARAM));
+		// Row 1: FREQ & FINE Knobs (9.40 and 41.40 mm at Center Y = 21.59 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(9.40, 21.59)), module, Crissy::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(41.40, 21.59)), module, Crissy::FINE_PARAM));
 
-		// Range Button & Concentric Illuminated Ring at Center X = 20.32 mm (Y = 21.59 mm)
-		addChild(createLightCentered<CrissyRangeLightRing>(mm2px(Vec(20.32, 21.59)), module, Crissy::RANGE_LIGHT_YELLOW));
-		addParam(createParamCentered<CrissyCustomButton>(mm2px(Vec(20.32, 21.59)), module, Crissy::RANGE_PARAM));
+		// Range Button & Concentric Illuminated Ring at Center X = 25.40 mm (Y = 21.59 mm)
+		addChild(createLightCentered<CrissyRangeLightRing>(mm2px(Vec(25.40, 21.59)), module, Crissy::RANGE_LIGHT_YELLOW));
+		addParam(createParamCentered<CrissyCustomButton>(mm2px(Vec(25.40, 21.59)), module, Crissy::RANGE_PARAM));
 
 		// Row 2: SHAPE & PINCH Knobs (Center Y = 37.00 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(10.82, 37.00)), module, Crissy::SHAPE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(29.82, 37.00)), module, Crissy::PINCH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(9.40, 37.00)), module, Crissy::SHAPE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(41.40, 37.00)), module, Crissy::PINCH_PARAM));
 
-		// Row 3: PHASE Knob (Center X = 20.32 mm, Center Y = 52.50 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 52.50)), module, Crissy::PHASE_PARAM));
+		// Row 3: PHASE Knob (Center X = 25.40 mm, Center Y = 52.50 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(25.40, 52.50)), module, Crissy::PHASE_PARAM));
 
-		// Zone 3: CV Attenuverter Trimpots (3 Columns: 8.82, 20.32, 31.82 mm)
+		// Zone 3: CV Attenuverter Trimpots (3 Columns: 9.40, 25.40, 41.40 mm)
 		// Row 1 Attenuverters: FREQ, FM (Center Y = 70.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(8.82, 70.00)), module, Crissy::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 70.00)), module, Crissy::FM_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(9.40, 70.00)), module, Crissy::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(25.40, 70.00)), module, Crissy::FM_TRIM_PARAM));
 
 		// Row 2 Attenuverters: SHAPE, PINCH, PHASE (Center Y = 79.50 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(8.82, 79.50)), module, Crissy::SHAPE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 79.50)), module, Crissy::PINCH_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.82, 79.50)), module, Crissy::PHASE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(9.40, 79.50)), module, Crissy::SHAPE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(25.40, 79.50)), module, Crissy::PINCH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(41.40, 79.50)), module, Crissy::PHASE_TRIM_PARAM));
 
 		// Zone 4: I/O Jacks
 		// Row 1 (Inputs): FREQ, FM, SYNC IN (Center Y = 94.50 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 94.50)), module, Crissy::FREQ_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 94.50)), module, Crissy::FM_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 94.50)), module, Crissy::SYNC_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(9.40, 94.50)), module, Crissy::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 94.50)), module, Crissy::FM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(41.40, 94.50)), module, Crissy::SYNC_INPUT));
 
 		// Row 2 (Inputs): SHAPE, PINCH, PHASE (Center Y = 106.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 106.00)), module, Crissy::SHAPE_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 106.00)), module, Crissy::PINCH_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 106.00)), module, Crissy::PHASE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(9.40, 106.00)), module, Crissy::SHAPE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 106.00)), module, Crissy::PINCH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(41.40, 106.00)), module, Crissy::PHASE_CV_INPUT));
 
 		// Row 3 (Outputs): X, Y, SYNC OUT (Center Y = 118.00 mm)
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(8.82, 118.00)), module, Crissy::X_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 118.00)), module, Crissy::Y_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(31.82, 118.00)), module, Crissy::SYNC_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(9.40, 118.00)), module, Crissy::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(25.40, 118.00)), module, Crissy::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(41.40, 118.00)), module, Crissy::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -592,7 +592,7 @@ struct CrissyWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.01");
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 };
 
