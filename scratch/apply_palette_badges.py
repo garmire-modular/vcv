@@ -13,6 +13,9 @@ scratch/palette/palette.json, then:
 import os
 import re
 import json
+import shutil
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from typing import Dict, Any
 
@@ -169,6 +172,22 @@ def main():
             print(f"[OK] {slug} ({base_hp:.1f} HP) -> SVGs + MetaModule PNG updated")
 
     print(f"\nDone! Updated {updated_modules} modules ({updated_svgs} SVGs, {updated_pngs} MetaModule PNGs).")
+
+    # Sync updated SVGs to installed VCV Rack plugin folder if present
+    local_app_data = os.environ.get('LOCALAPPDATA', '')
+    rack_res_dir = os.path.join(local_app_data, 'Rack2', 'plugins-win-x64', 'Garmire', 'res')
+    if local_app_data and os.path.isdir(rack_res_dir):
+        synced = 0
+        for fname in os.listdir('res'):
+            if fname.endswith('.svg'):
+                shutil.copy2(os.path.join('res', fname), os.path.join(rack_res_dir, fname))
+                synced += 1
+        print(f"Synced {synced} SVGs to VCV Rack plugin folder: {rack_res_dir}")
+
+    # Rebuild standalone Palette Manager web app
+    builder = os.path.join('scratch', 'palette', 'build_standalone.py')
+    if os.path.exists(builder):
+        subprocess.run([sys.executable, builder], check=True)
 
 
 if __name__ == '__main__':
