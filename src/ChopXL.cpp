@@ -78,18 +78,18 @@ struct ChopXLModule : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Knobs (Count snaps to integer steps 1..64)
-		configParam(COUNT_PARAM, 1.f, 64.f, 4.f, "Chop Segment Count", " segments", 0.f, 1.f, 0.f);
+		configParam(COUNT_PARAM, 1.f, 64.f, 4.f, "Chop segment count", " segments", 0.f, 1.f, 0.f);
 		paramQuantities[COUNT_PARAM]->snapEnabled = true;
 
-		configParam(LENGTH_PARAM, 0.f, 1.f, 0.5f, "Segment Duty Cycle (Input 1 Length)", "%", 0.f, 100.f);
-		configParam(POSITION_PARAM, 0.f, 1.f, 0.f, "Position Offset / Phase", " turns", 0.f, 1.f);
-		configParam(VARIETY_PARAM, 0.f, 1.f, 0.f, "Length Variety Dispersion", "%", 0.f, 100.f);
+		configParam(LENGTH_PARAM, 0.f, 1.f, 0.5f, "Segment duty cycle (input 1 length)", "%", 0.f, 100.f);
+		configParam(POSITION_PARAM, 0.f, 1.f, 0.f, "Position offset / phase", " turns", 0.f, 1.f);
+		configParam(VARIETY_PARAM, 0.f, 1.f, 0.f, "Length variety dispersion", "%", 0.f, 100.f);
 
 		// Attenuverters
-		configParam(COUNT_TRIM_PARAM, -1.f, 1.f, 0.f, "Count CV Attenuverter", "%", 0.f, 100.f);
-		configParam(LENGTH_TRIM_PARAM, -1.f, 1.f, 0.f, "Length CV Attenuverter", "%", 0.f, 100.f);
-		configParam(POSITION_TRIM_PARAM, -1.f, 1.f, 0.f, "Position CV Attenuverter", "%", 0.f, 100.f);
-		configParam(VARIETY_TRIM_PARAM, -1.f, 1.f, 0.f, "Variety CV Attenuverter", "%", 0.f, 100.f);
+		configParam(COUNT_TRIM_PARAM, -1.f, 1.f, 0.f, "Count CV depth", "%", 0.f, 100.f);
+		configParam(LENGTH_TRIM_PARAM, -1.f, 1.f, 0.f, "Length CV depth", "%", 0.f, 100.f);
+		configParam(POSITION_TRIM_PARAM, -1.f, 1.f, 0.f, "Position CV depth", "%", 0.f, 100.f);
+		configParam(VARIETY_TRIM_PARAM, -1.f, 1.f, 0.f, "Variety CV depth", "%", 0.f, 100.f);
 
 		// CV Inputs
 		configInput(COUNT_CV_INPUT, "Count CV");

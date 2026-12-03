@@ -46,12 +46,12 @@ struct Trough : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Trough params (0 to 5, default 0.0)
-		configParam(TROUGH_X_PARAM, 0.f, 5.f, 0.f, "X Trough Depth", "%", 0.f, 100.f / 5.f);
-		configParam(TROUGH_Y_PARAM, 0.f, 5.f, 0.f, "Y Trough Depth", "%", 0.f, 100.f / 5.f);
+		configParam(TROUGH_X_PARAM, 0.f, 5.f, 0.f, "X trough depth", "%", 0.f, 100.f / 5.f);
+		configParam(TROUGH_Y_PARAM, 0.f, 5.f, 0.f, "Y trough depth", "%", 0.f, 100.f / 5.f);
 
 		// Tilt params (-5V to +5V, default 0V)
-		configParam(TILT_X_PARAM, -5.f, 5.f, 0.f, "X Tilt Offset", " V");
-		configParam(TILT_Y_PARAM, -5.f, 5.f, 0.f, "Y Tilt Offset", " V");
+		configParam(TILT_X_PARAM, -5.f, 5.f, 0.f, "X tilt offset", " V");
+		configParam(TILT_Y_PARAM, -5.f, 5.f, 0.f, "Y tilt offset", " V");
 
 		// Trough CV Attenuverters (-1 to +1, default 0.0)
 		configParam(TROUGH_X_TRIM_PARAM, -1.f, 1.f, 0.f, "X trough CV depth", "%", 0.f, 100.f);

@@ -41,12 +41,12 @@ struct Crest : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Crest params (0 to 5, default 0.0)
-		configParam(CREST_X_PARAM, 0.f, 5.f, 0.f, "X Crest", "%", 0.f, 100.f / 5.f);
-		configParam(CREST_Y_PARAM, 0.f, 5.f, 0.f, "Y Crest", "%", 0.f, 100.f / 5.f);
+		configParam(CREST_X_PARAM, 0.f, 5.f, 0.f, "X crest", "%", 0.f, 100.f / 5.f);
+		configParam(CREST_Y_PARAM, 0.f, 5.f, 0.f, "Y crest", "%", 0.f, 100.f / 5.f);
 
 		// Tilt params (-5V to +5V, default 0V)
-		configParam(TILT_X_PARAM, -5.f, 5.f, 0.f, "X Tilt", " V");
-		configParam(TILT_Y_PARAM, -5.f, 5.f, 0.f, "Y Tilt", " V");
+		configParam(TILT_X_PARAM, -5.f, 5.f, 0.f, "X tilt", " V");
+		configParam(TILT_Y_PARAM, -5.f, 5.f, 0.f, "Y tilt", " V");
 
 		// Crest CV Attenuverters (-1 to +1, default 0.0)
 		configParam(CREST_X_TRIM_PARAM, -1.f, 1.f, 0.f, "X crest CV depth", "%", 0.f, 100.f);

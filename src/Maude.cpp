@@ -158,13 +158,13 @@ struct Maude : Module {
 		configParam<IntegerParamQuantity>(RATIO_PARAM, 1.f, 12.f, 1.f, "Ring Mod Ratio", "");
 		paramQuantities[RATIO_PARAM]->snapEnabled = true;
 
-		configParam<WaveformParamQuantity>(SHAPE_PARAM, 0.f, 1.f, 0.f, "Carrier Waveform Morph");
-		configParam(DEPTH_PARAM, 0.f, 1.f, 1.f, "Modulation Depth", "%", 0.f, 100.f);
+		configParam<WaveformParamQuantity>(SHAPE_PARAM, 0.f, 1.f, 0.f, "Carrier waveform morph");
+		configParam(DEPTH_PARAM, 0.f, 1.f, 1.f, "Modulation depth", "%", 0.f, 100.f);
 
 		// Row 3: Rosette Transformations & Sizing
-		configParam(SPLIT_PARAM, 0.f, 1.f, 0.f, "Split (Period Doubling)", "%", 0.f, 100.f);
-		configParam(FOLD_PARAM, 0.f, 1.f, 0.f, "Fold (Concentric Waveshape)", "%", 0.f, 100.f);
-		configParam(TWIST_PARAM, 0.f, 1.f, 0.f, "Twist (Quadrature Skew)", "%", 0.f, 100.f);
+		configParam(SPLIT_PARAM, 0.f, 1.f, 0.f, "Split (period doubling)", "%", 0.f, 100.f);
+		configParam(FOLD_PARAM, 0.f, 1.f, 0.f, "Fold (concentric waveshape)", "%", 0.f, 100.f);
+		configParam(TWIST_PARAM, 0.f, 1.f, 0.f, "Twist (quadrature skew)", "%", 0.f, 100.f);
 		configParam(STRETCH_PARAM, -1.f, 1.f, 0.f, "Stretch", "%", 0.f, 100.f);
 
 		// Zone 3: CV Attenuverters (Mandatory naming per AGENTS.md Section 6.5.4)

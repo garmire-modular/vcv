@@ -94,13 +94,13 @@ struct Copycat : Module {
 		paramQuantities[COPIES_PARAM]->snapEnabled = true;
 
 		// SCALE Param (Scale Cascade, range -1.0 to +1.0, default 0.0)
-		configParam(SCALE_PARAM, -1.f, 1.f, 0.f, "Scale Cascade", "%", 0.f, 100.f);
+		configParam(SCALE_PARAM, -1.f, 1.f, 0.f, "Scale cascade", "%", 0.f, 100.f);
 
 		// SHIFT Param (0% to 100%, default 0%)
 		configParam(SHIFT_PARAM, 0.f, 1.f, 0.f, "Shift", "%", 0.f, 100.f);
 
 		// ROTATE Param (-1.0 to +1.0 turn, default 0)
-		configParam(ROTATE_PARAM, -1.f, 1.f, 0.f, "Rotation Offset", " turns", 0.f, 1.f);
+		configParam(ROTATE_PARAM, -1.f, 1.f, 0.f, "Rotation offset", " turns", 0.f, 1.f);
 
 		// Reflect Switches
 		configSwitch(REFLECT_X_PARAM, 0.f, 1.f, 0.f, "Reflect X Axis", {"Off", "On"});

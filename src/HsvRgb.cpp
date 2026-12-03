@@ -48,7 +48,7 @@ struct HsvRgb : Module {
 		// Main Knobs
 		configParam(HUE_PARAM, 0.f, 1.f, 0.f, "Hue", "\xc2\xb0", 0.f, 360.f);
 		configParam(SAT_PARAM, 0.f, 1.f, 1.f, "Saturation", "%", 0.f, 100.f);
-		configParam(VAL_PARAM, 0.f, 1.f, 1.f, "Value / Lightness", "%", 0.f, 100.f);
+		configParam(VAL_PARAM, 0.f, 1.f, 1.f, "Value / lightness", "%", 0.f, 100.f);
 
 		// Mode Switch (0 = HSV, 1 = HSL)
 		configSwitch(MODE_PARAM, 0.f, 1.f, 0.f, "Color Model", {"HSV", "HSL"});

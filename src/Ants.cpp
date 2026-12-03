@@ -43,12 +43,12 @@ struct Ants : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Controls (Count snaps to integer steps 1..64)
-		configParam(COUNT_PARAM, 1.f, 64.f, 1.f, "Dash Count", " segments", 0.f, 1.f, 0.f);
+		configParam(COUNT_PARAM, 1.f, 64.f, 1.f, "Dash count", " segments", 0.f, 1.f, 0.f);
 		paramQuantities[COUNT_PARAM]->snapEnabled = true;
 
-		configParam(LENGTH_PARAM, 0.f, 1.f, 0.5f, "Master Dash Length", "%", 0.f, 100.f);
-		configParam(POSITION_PARAM, 0.f, 1.f, 0.f, "Dash Position Offset", " turns", 0.f, 1.f);
-		configParam(VARIETY_PARAM, 0.f, 1.f, 0.f, "Length Variety Dispersion", "%", 0.f, 100.f);
+		configParam(LENGTH_PARAM, 0.f, 1.f, 0.5f, "Master dash length", "%", 0.f, 100.f);
+		configParam(POSITION_PARAM, 0.f, 1.f, 0.f, "Dash position offset", " turns", 0.f, 1.f);
+		configParam(VARIETY_PARAM, 0.f, 1.f, 0.f, "Length variety dispersion", "%", 0.f, 100.f);
 
 		// Attenuverters (default 0%)
 		configParam(COUNT_TRIM_PARAM, -1.f, 1.f, 0.f, "Count CV depth", "%", 0.f, 100.f);

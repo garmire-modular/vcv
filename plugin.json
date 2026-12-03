@@ -395,6 +395,7 @@
       "name": "Lisa",
       "description": "Lissajous curve and harmonic orbital trajectory generator with Coarse/Fine timebase, 3-state Range oscillator (Very Slow / LFO / VCO), carrier-normalized linear FM, X/Y harmonic ratios, bipolar phase shift, and stretch control",
       "tags": [
+        "Generate",
         "Visual",
         "Oscillator",
         "Dual"
@@ -405,6 +406,7 @@
       "name": "Daisy",
       "description": "Rhodonea rose curve and Limaçon trajectory generator with Coarse/Fine timebase, 3-state Range oscillator (Very Slow / LFO / VCO), carrier-normalized linear FM, harmonic petal count, center offset, bipolar phase shift, and stretch control",
       "tags": [
+        "Generate",
         "Visual",
         "Oscillator",
         "Dual"
@@ -415,6 +417,7 @@
       "name": "Polly",
       "description": "Polygon vector synthesizer and geometric oscillator with variable vertex sides, rotation, pinch/twist secondary vertices, corner bevel, 5-stage serial vertex distribution (Split, Pair, Trio, Group, Bunch), bipolar phase shift, and logarithmic stretch",
       "tags": [
+        "Generate",
         "Visual",
         "Oscillator",
         "Dual"
@@ -425,6 +428,7 @@
       "name": "Circe",
       "description": "Geometric circle, ellipse, and crescent vector trajectory generator with Coarse/Fine timebase, 3-state Range oscillator (Very Slow / LFO / VCO), carrier-normalized linear FM, knife-edge Crop (half-circles), intersecting Circle Eclipse (C-shapes), bipolar Stretch (aspect ratio), and bipolar Phase orientation",
       "tags": [
+        "Generate",
         "Visual",
         "Oscillator",
         "Dual"
@@ -599,6 +603,7 @@
       "name": "Ampara",
       "description": "Audio-reactive vector polygon synthesizer and oscilloscope displacement generator with 3-range carrier oscillator, dual envelope followers, Milkdrop polar warp, and stereo morphing",
       "tags": [
+        "Generate",
         "Visual",
         "Oscillator",
         "Low-frequency oscillator",
@@ -611,6 +616,7 @@
       "name": "Georgia",
       "description": "3D rotating wireframe vector synthesizer and oscilloscope displacement engine with 4 geometric shape families, continuous morphing, 3D Euler rotations, perspective depth, and audio surface displacement",
       "tags": [
+        "Generate",
         "Visual",
         "Oscillator",
         "Low-frequency oscillator",

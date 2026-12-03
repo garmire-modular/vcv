@@ -43,12 +43,12 @@ struct Vortex : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Vortex Depth (0.0 to 1.0 strength, default 0.0)
-		configParam(X_DEPTH_PARAM, 0.f, 1.f, 0.f, "X Vortex Depth", "%", 0.f, 100.f);
-		configParam(Y_DEPTH_PARAM, 0.f, 1.f, 0.f, "Y Vortex Depth", "%", 0.f, 100.f);
+		configParam(X_DEPTH_PARAM, 0.f, 1.f, 0.f, "X vortex depth", "%", 0.f, 100.f);
+		configParam(Y_DEPTH_PARAM, 0.f, 1.f, 0.f, "Y vortex depth", "%", 0.f, 100.f);
 
 		// Vortex Count (1.0 to 8.0 harmonic multiplier, default 1.0)
-		configParam(X_COUNT_PARAM, 1.f, 8.f, 1.f, "X Vortex Count", "", 0.f, 1.f);
-		configParam(Y_COUNT_PARAM, 1.f, 8.f, 1.f, "Y Vortex Count", "", 0.f, 1.f);
+		configParam(X_COUNT_PARAM, 1.f, 8.f, 1.f, "X vortex count", "", 0.f, 1.f);
+		configParam(Y_COUNT_PARAM, 1.f, 8.f, 1.f, "Y vortex count", "", 0.f, 1.f);
 
 		// CV Attenuverters (-1.0 to +1.0)
 		configParam(X_DEPTH_TRIM_PARAM, -1.f, 1.f, 0.f, "X depth CV depth", "%", 0.f, 100.f);

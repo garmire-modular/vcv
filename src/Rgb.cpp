@@ -44,9 +44,9 @@ struct Rgb : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Main Knobs
-		configParam(RED_PARAM, 0.f, 1.f, 1.f, "Red Voltage", "%", 0.f, 100.f);
-		configParam(GREEN_PARAM, 0.f, 1.f, 0.f, "Green Voltage", "%", 0.f, 100.f);
-		configParam(BLUE_PARAM, 0.f, 1.f, 0.f, "Blue Voltage", "%", 0.f, 100.f);
+		configParam(RED_PARAM, 0.f, 1.f, 1.f, "Red voltage", "%", 0.f, 100.f);
+		configParam(GREEN_PARAM, 0.f, 1.f, 0.f, "Green voltage", "%", 0.f, 100.f);
+		configParam(BLUE_PARAM, 0.f, 1.f, 0.f, "Blue voltage", "%", 0.f, 100.f);
 
 		// Attenuverters (-1 to +1, default 0.0)
 		configParam(RED_TRIM_PARAM, -1.f, 1.f, 0.f, "Red CV depth", "%", 0.f, 100.f);

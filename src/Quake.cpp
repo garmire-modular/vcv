@@ -56,12 +56,12 @@ struct Quake : Module {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
 		// Amount params (0 to 5, default 0.0)
-		configParam(AMOUNT_X_PARAM, 0.f, 5.f, 0.f, "X Humanize Amount", "%", 0.f, 100.f / 5.f);
-		configParam(AMOUNT_Y_PARAM, 0.f, 5.f, 0.f, "Y Humanize Amount", "%", 0.f, 100.f / 5.f);
+		configParam(AMOUNT_X_PARAM, 0.f, 5.f, 0.f, "X humanize amount", "%", 0.f, 100.f / 5.f);
+		configParam(AMOUNT_Y_PARAM, 0.f, 5.f, 0.f, "Y humanize amount", "%", 0.f, 100.f / 5.f);
 
 		// Speed params (0.1Hz to 500Hz, log scale, default 10Hz)
-		configParam(SPEED_X_PARAM, 0.1f, 500.f, 10.f, "X Speed", " Hz");
-		configParam(SPEED_Y_PARAM, 0.1f, 500.f, 10.f, "Y Speed", " Hz");
+		configParam(SPEED_X_PARAM, 0.1f, 500.f, 10.f, "X speed", " Hz");
+		configParam(SPEED_Y_PARAM, 0.1f, 500.f, 10.f, "Y speed", " Hz");
 
 		// Amount CV Attenuverters (-1 to +1, default 0.0)
 		configParam(AMOUNT_X_TRIM_PARAM, -1.f, 1.f, 0.f, "X amount CV depth", "%", 0.f, 100.f);
