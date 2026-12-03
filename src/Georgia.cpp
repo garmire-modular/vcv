@@ -818,7 +818,7 @@ struct GeorgiaWidget : ModuleWidget {
 		if (!georgia) return;
 
 		menu->addChild(new MenuSeparator());
-		menu->addChild(createMenuLabel("Frequency range time-scale"));
+		menu->addChild(createMenuLabel("Frequency time-scale"));
 
 		const char* rangeLabels[] = {
 			"Very slow (600s - 0.1s)",

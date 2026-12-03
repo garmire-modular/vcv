@@ -1741,7 +1741,7 @@ struct SilviaWidget : ModuleWidget {
 
 		// ── Oscillator Range ──
 		menu->addChild(new MenuSeparator());
-		menu->addChild(createMenuLabel("Oscillator Range"));
+		menu->addChild(createMenuLabel("Frequency time-scale"));
 		const char* rangeLabels[] = {
 			"Very Slow (600s - 0.1s)",
 			"LFO (0.01 - 200 Hz)",

@@ -610,7 +610,7 @@ struct AnnetteWidget : ModuleWidget {
 
 		// Frequency Range sub-menu
 		MenuLabel* rangeLabel = new MenuLabel();
-		rangeLabel->text = "Frequency Range";
+		rangeLabel->text = "Frequency time-scale";
 		menu->addChild(rangeLabel);
 
 		static const char* rangeNames[] = {

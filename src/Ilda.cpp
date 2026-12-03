@@ -1968,9 +1968,9 @@ struct IldaWidget : ModuleWidget {
 
 		// ── Oscillator Range & Output Voltage Ranges ──
 		menu->addChild(new MenuSeparator());
-		menu->addChild(createMenuLabel("Oscillator & Output Ranges"));
+		menu->addChild(createMenuLabel("Frequency & Output Ranges"));
 
-		menu->addChild(createSubmenuItem("Oscillator Range", "", [=](Menu* sub) {
+		menu->addChild(createSubmenuItem("Frequency time-scale", "", [=](Menu* sub) {
 			const char* rangeLabels[] = {
 				"Very Slow (600s - 0.1s)",
 				"LFO (0.01 - 200 Hz)",

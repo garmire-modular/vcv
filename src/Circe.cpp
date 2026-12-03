@@ -698,7 +698,7 @@ struct CirceWidget : ModuleWidget {
 		if (!module) return;
 
 		menu->addChild(new MenuSeparator());
-		menu->addChild(createMenuLabel("Oscillator Range"));
+		menu->addChild(createMenuLabel("Frequency time-scale"));
 
 		const char* rangeLabels[] = {
 			"Very Slow (600s - 0.1s)",
