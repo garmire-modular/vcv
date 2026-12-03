@@ -73,6 +73,7 @@ SOURCES += src/Silvia.cpp
 SOURCES += src/Ilda.cpp
 SOURCES += src/Ildacord.cpp
 SOURCES += src/Tripotica.cpp
+SOURCES += src/SwapXL.cpp
 
 # Add distributable files
 DISTRIBUTABLES += res

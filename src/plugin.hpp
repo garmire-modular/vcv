@@ -85,3 +85,4 @@ extern Model* modelSilvia;
 extern Model* modelIlda;
 extern Model* modelIldacord;
 extern Model* modelTripotica;
+extern Model* modelSwapXL;

@@ -862,6 +862,18 @@
         "Voltage-controlled amplifier",
         "Attenuator"
       ]
+    },
+    {
+      "slug": "SwapXL",
+      "name": "Swap XL",
+      "description": "6-channel 2x2 crosspoint swap matrix for full laser trajectory (X, Y), color (R, G, B), and intensity (I) with gate or trigger-toggle switching and cascading normalization",
+      "tags": [
+        "Utility",
+        "Visual",
+        "Switch",
+        "Logic",
+        "Polyphonic"
+      ]
     }
   ]
 }
