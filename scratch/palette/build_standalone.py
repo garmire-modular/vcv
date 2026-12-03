@@ -127,6 +127,7 @@ if palette_updated:
     except Exception as e:
         print(f"Error saving updated {PALETTE_JSON}: {e}")
 
+modules.sort(key=lambda x: (x["name"] or x["slug"]).lower())
 modules_json_str = json.dumps(modules)
 palettes_json_str = json.dumps(palette_data)
 
