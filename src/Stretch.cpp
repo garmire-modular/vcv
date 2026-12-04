@@ -35,7 +35,7 @@ struct Stretch : Module {
 	Stretch() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		// Parameters (DHE Cubic x^3 cubic coefficient -2.0 to +2.0)
+		// Parameters (cubic x^3 coefficient -2.0 to +2.0)
 		configParam(X_STRETCH_PARAM, -2.f, 2.f, 0.f, "X cubic stretch coefficient", "x");
 		configParam(X_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "X stretch CV depth", "%", 0.f, 100.f);
 		configParam(Y_STRETCH_PARAM, -2.f, 2.f, 0.f, "Y cubic stretch coefficient", "x");
@@ -80,15 +80,15 @@ struct Stretch : Module {
 			float xCv = inputs[X_CV_INPUT].getPolyVoltage(c);
 			float yCv = inputs[Y_CV_INPUT].isConnected() ? inputs[Y_CV_INPUT].getPolyVoltage(c) : xCv;
 
-			// Normalized voltage signals (-1.0 to +1.0 for 5V range, matching DHE Cubic 0.2 factor)
+			// Normalized voltage signals (-1.0 to +1.0 for 5V range, 0.2 scaling factor)
 			float xNorm = xIn * 0.2f;
 			float yNorm = yIn * 0.2f;
 
-			// Stretch coefficients (a coefficient in DHE Cubic polynomial)
+			// Stretch coefficients (cubic polynomial a coefficient)
 			float kX = params[X_STRETCH_PARAM].getValue() + (xCv / 5.f) * params[X_CV_ATTEN_PARAM].getValue();
 			float kY = params[Y_STRETCH_PARAM].getValue() + (yCv / 5.f) * params[Y_CV_ATTEN_PARAM].getValue();
 
-			// DHE Cubic cubic polynomial transformation: y = x + a * x^3
+			// Cubic polynomial transformation: y = x + a * x^3
 			float xCube = xNorm * xNorm * xNorm;
 			float yCube = yNorm * yNorm * yNorm;
 

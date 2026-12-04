@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14.0 20.64111" width="14.0px" height="20.64111px">
+  <defs>
+    <linearGradient id="bezelGrad" x1="7.000" y1="0" x2="7.000" y2="20.64111">
+      <stop offset="0" stop-color="#545454" />
+      <stop offset="0.18" stop-color="#303030" />
+      <stop offset="0.85" stop-color="#222222" />
+      <stop offset="1" stop-color="#141414" />
+    </linearGradient>
+    <linearGradient id="trackGrad" x1="7.000" y1="1.450" x2="7.000" y2="19.191">
+      <stop offset="0" stop-color="#0b0b0b" />
+      <stop offset="0.25" stop-color="#141414" />
+      <stop offset="1" stop-color="#1c1c1c" />
+    </linearGradient>
+    <linearGradient id="capGrad" x1="7.000" y1="1.450" x2="7.000" y2="10.300">
+      <stop offset="0" stop-color="#484848" />
+      <stop offset="0.45" stop-color="#333333" />
+      <stop offset="1" stop-color="#222222" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Housing Shadow & Chamfered Metallic Bezel -->
+  <rect x="0" y="0" width="14.0" height="20.64111" rx="1.45" fill="#111111" />
+  <rect x="0.550" y="0.550" width="12.900" height="19.541" rx="1.05" fill="url(#bezelGrad)" />
+  <rect x="1.200" y="1.200" width="11.600" height="18.241" rx="0.85" fill="#181818" />
+
+  <!-- Recessed Switch Channel -->
+  <rect x="1.450" y="1.450" width="11.100" height="17.741" rx="0.65" fill="url(#trackGrad)" />
+  <rect x="1.450" y="1.450" width="11.100" height="1.150" rx="0.50" fill="#050505" opacity="0.65" />
+  <g>
+    <rect x="3.650" y="14.416" width="6.700" height="0.700" rx="0.35" fill="#252525" />
+    <rect x="3.650" y="5.525" width="6.700" height="0.700" rx="0.35" fill="#252525" />
+  </g>
+
+  <!-- Actuator Cast Shadow -->
+  <rect x="1.450" y="10.300" width="11.100" height="2.800" fill="#050505" opacity="0.70" />
+  <!-- Machined Slide Actuator Cap -->
+  <g>
+    <rect x="1.600" y="1.450" width="10.800" height="8.850" rx="0.55" fill="url(#capGrad)" stroke="#121212" stroke-width="0.40" />
+    <rect x="1.850" y="1.650" width="10.300" height="0.650" rx="0.25" fill="#7c7c7c" />
+    <rect x="1.850" y="9.550" width="10.300" height="0.550" rx="0.20" fill="#151515" />
+    <rect x="2.050" y="3.000" width="9.900" height="0.550" fill="#171717" />
+    <rect x="2.050" y="3.550" width="9.900" height="0.300" fill="#505050" />
+    <rect x="2.050" y="4.300" width="9.900" height="0.550" fill="#171717" />
+    <rect x="2.050" y="4.850" width="9.900" height="0.300" fill="#505050" />
+    <rect x="2.050" y="6.900" width="9.900" height="0.550" fill="#171717" />
+    <rect x="2.050" y="7.450" width="9.900" height="0.300" fill="#505050" />
+    <rect x="2.050" y="8.200" width="9.900" height="0.550" fill="#171717" />
+    <rect x="2.050" y="8.750" width="9.900" height="0.300" fill="#505050" />
+    <rect x="2.700" y="5.270" width="8.600" height="1.300" rx="0.45" fill="#131313" />
+    <rect x="2.950" y="5.470" width="8.100" height="0.900" rx="0.35" fill="#e2e2e2" />
+  </g>
+</svg>

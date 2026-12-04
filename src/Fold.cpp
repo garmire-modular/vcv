@@ -35,7 +35,7 @@ struct Fold : Module {
 	Fold() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		// Parameters (DHE Cubic x^2 quadratic coefficient -2.0 to +2.0)
+		// Parameters (quadratic x^2 coefficient -2.0 to +2.0)
 		configParam(X_FOLD_PARAM, -2.f, 2.f, 0.f, "X quadratic fold coefficient", "x");
 		configParam(X_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "X fold CV depth", "%", 0.f, 100.f);
 		configParam(Y_FOLD_PARAM, -2.f, 2.f, 0.f, "Y quadratic fold coefficient", "x");
@@ -80,15 +80,15 @@ struct Fold : Module {
 			float xCv = inputs[X_CV_INPUT].getPolyVoltage(c);
 			float yCv = inputs[Y_CV_INPUT].isConnected() ? inputs[Y_CV_INPUT].getPolyVoltage(c) : xCv;
 
-			// Normalized voltage signals (-1.0 to +1.0 for 5V range, matching DHE Cubic 0.2 factor)
+			// Normalized voltage signals (-1.0 to +1.0 for 5V range, 0.2 scaling factor)
 			float xNorm = xIn * 0.2f;
 			float yNorm = yIn * 0.2f;
 
-			// Fold coefficients (b coefficient in DHE Cubic polynomial)
+			// Fold coefficients (quadratic polynomial b coefficient)
 			float kX = params[X_FOLD_PARAM].getValue() + (xCv / 5.f) * params[X_CV_ATTEN_PARAM].getValue();
 			float kY = params[Y_FOLD_PARAM].getValue() + (yCv / 5.f) * params[Y_CV_ATTEN_PARAM].getValue();
 
-			// DHE Cubic quadratic polynomial transformation: y = x + b * x^2
+			// Quadratic polynomial transformation: y = x + b * x^2
 			float xSquare = xNorm * xNorm;
 			float ySquare = yNorm * yNorm;
 
