@@ -476,7 +476,7 @@ struct BleedWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.11");
+		garmire::addModuleVersionMenuItem(menu, "2.12");
 	}
 };
 

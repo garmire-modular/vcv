@@ -520,9 +520,9 @@ struct CrissyWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(25.40, 52.50)), module, Crissy::PHASE_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots (3 Columns: 9.40, 25.40, 41.40 mm)
-		// Row 1 Attenuverters: FREQ, FM (Center Y = 70.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(9.40, 70.00)), module, Crissy::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(25.40, 70.00)), module, Crissy::FM_TRIM_PARAM));
+		// Row 1 Attenuverters (Brick-offset halfway between Row 2 cols): FREQ, FM (Center Y = 70.00 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(17.40, 70.00)), module, Crissy::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(33.40, 70.00)), module, Crissy::FM_TRIM_PARAM));
 
 		// Row 2 Attenuverters: SHAPE, PINCH, PHASE (Center Y = 79.50 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(9.40, 79.50)), module, Crissy::SHAPE_TRIM_PARAM));
@@ -586,7 +586,7 @@ struct CrissyWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.04");
+		garmire::addModuleVersionMenuItem(menu, "1.05");
 	}
 };
 

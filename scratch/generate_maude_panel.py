@@ -98,7 +98,6 @@ def main():
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (Placeholder #5d5d5d per Rule 6.6.2) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 50.30mm) -->',

@@ -284,7 +284,7 @@ struct SwapXLWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.02");
+		garmire::addModuleVersionMenuItem(menu, "1.03");
 	}
 
 	SwapXLWidget(SwapXLModule* module) {

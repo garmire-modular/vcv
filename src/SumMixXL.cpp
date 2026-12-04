@@ -187,7 +187,7 @@ struct SumMixXLWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 
 	SumMixXLWidget(SumMixXLModule* module) {

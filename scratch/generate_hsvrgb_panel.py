@@ -90,43 +90,40 @@ def main():
         '    <rect x="0.000" y="94.476" width="1.350" height="14.224" fill="#EBEC72" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Above Color Preview Swatch at Y = 66.00mm) -->',
-        render_section_divider(66.00, panel_w),
+        '  <!-- Color Display Swatch (25.00mm x 3.81mm [0.15in] at center Y = 67.50mm) -->',
+        '  <rect x="7.820" y="65.595" width="25.000" height="3.81" rx="1.0" ry="1.0" fill="#ff0000" stroke="#222222" stroke-width="0.3"/>',
         '',
-        '  <!-- Color Display Swatch (25.00mm x 3.81mm [0.15in] at center Y = 71.58mm) -->',
-        '  <rect x="7.820" y="69.675" width="25.000" height="3.81" rx="1.0" ry="1.0" fill="#ff0000" stroke="#222222" stroke-width="0.3"/>',
-        '',
-        '  <!-- Delineator Line 2 (Above Attenuverters at Y = 76.00mm) -->',
+        '  <!-- Delineator Line 1 (Above Attenuverters at Y = 76.00mm) -->',
         render_section_divider(76.00, panel_w),
         '',
-        '  <!-- Delineator Line 3 (Above I/O Jacks at Y = 91.50mm) -->',
-        render_section_divider(91.50, panel_w),
+        '  <!-- Delineator Line 2 (Above I/O Jacks at Y = 93.00mm) -->',
+        render_section_divider(93.00, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
     # Main Knobs (D-DINCondensed-Bold 10pt)
-    svg_parts.append(render_text(ddin_cond_bold, "HUE", 20.32, 13.070, knob_scale, "#222222", "HUE"))
-    svg_parts.append(render_text(ddin_cond_bold, "SAT", 20.32, 31.480, knob_scale, "#222222", "SAT"))
-    svg_parts.append(render_text(ddin_cond_bold, "VAL / LUM", 20.32, 49.890, knob_scale, "#222222", "VAL / LUM"))
+    svg_parts.append(render_text(ddin_cond_bold, "HUE", 20.32, 13.200, knob_scale, "#222222", "HUE"))
+    svg_parts.append(render_text(ddin_cond_bold, "SAT", 20.32, 30.200, knob_scale, "#222222", "SAT"))
+    svg_parts.append(render_text(ddin_cond_bold, "VAL / LUM", 20.32, 47.000, knob_scale, "#222222", "VAL / LUM"))
 
     # Mode switch labels at X = 32.82mm (D-DINCondensed 8pt)
-    svg_parts.append(render_text(ddin_cond, "HSV", 32.82, 53.000, trim_scale, "#222222", "HSV MODE"))
-    svg_parts.append(render_text(ddin_cond, "HSL", 32.82, 64.000, trim_scale, "#222222", "HSL MODE"))
+    svg_parts.append(render_text(ddin_cond, "HSV", 32.82, 48.100, trim_scale, "#222222", "HSV MODE"))
+    svg_parts.append(render_text(ddin_cond, "HSL", 32.82, 60.500, trim_scale, "#222222", "HSL MODE"))
 
-    # Trimpot Row: HUE, SAT, VAL (Center Y = 83.000, baseline Y = 78.800, 8pt)
-    svg_parts.append(render_text(ddin_cond, "HUE", 7.82, 78.800, trim_scale, "#222222", "HUE CV"))
-    svg_parts.append(render_text(ddin_cond, "SAT", 20.32, 78.800, trim_scale, "#222222", "SAT CV"))
-    svg_parts.append(render_text(ddin_cond, "VAL", 32.82, 78.800, trim_scale, "#222222", "VAL CV"))
+    # Trimpot Row: HUE, SAT, VAL (Center Y = 85.500, baseline Y = 80.800, 8pt)
+    svg_parts.append(render_text(ddin_cond, "HUE", 7.82, 80.800, trim_scale, "#222222", "HUE CV"))
+    svg_parts.append(render_text(ddin_cond, "SAT", 20.32, 80.800, trim_scale, "#222222", "SAT CV"))
+    svg_parts.append(render_text(ddin_cond, "VAL", 32.82, 80.800, trim_scale, "#222222", "VAL CV"))
 
-    # Jack Row 1 (CV Inputs): HUE, SAT, VAL (Center Y = 105.410, baseline Y = 100.410 = -5.00mm, 8pt)
-    svg_parts.append(render_text(ddin_cond, "HUE", 7.82, 100.410, trim_scale, "#222222", "HUE IN"))
-    svg_parts.append(render_text(ddin_cond, "SAT", 20.32, 100.410, trim_scale, "#222222", "SAT IN"))
-    svg_parts.append(render_text(ddin_cond, "VAL", 32.82, 100.410, trim_scale, "#222222", "VAL IN"))
+    # Jack Row 1 (CV Inputs): HUE, SAT, VAL (Center Y = 104.500, baseline Y = 98.800, 8pt)
+    svg_parts.append(render_text(ddin_cond, "HUE", 7.82, 98.800, trim_scale, "#222222", "HUE IN"))
+    svg_parts.append(render_text(ddin_cond, "SAT", 20.32, 98.800, trim_scale, "#222222", "SAT IN"))
+    svg_parts.append(render_text(ddin_cond, "VAL", 32.82, 98.800, trim_scale, "#222222", "VAL IN"))
 
-    # Jack Row 2 (Outputs): R, G, B (Center Y = 116.840, baseline Y = 111.840 = -5.00mm, 8pt)
-    svg_parts.append(render_text(ddin_cond, "R", 7.82, 111.840, trim_scale, "#222222", "R OUT"))
-    svg_parts.append(render_text(ddin_cond, "G", 20.32, 111.840, trim_scale, "#222222", "G OUT"))
-    svg_parts.append(render_text(ddin_cond, "B", 32.82, 111.840, trim_scale, "#222222", "B OUT"))
+    # Jack Row 2 (Outputs): R, G, B (Center Y = 118.000, baseline Y = 112.300, 8pt)
+    svg_parts.append(render_text(ddin_cond, "R", 7.82, 112.300, trim_scale, "#222222", "R OUT"))
+    svg_parts.append(render_text(ddin_cond, "G", 20.32, 112.300, trim_scale, "#222222", "G OUT"))
+    svg_parts.append(render_text(ddin_cond, "B", 32.82, 112.300, trim_scale, "#222222", "B OUT"))
 
     svg_parts.append('</svg>')
 

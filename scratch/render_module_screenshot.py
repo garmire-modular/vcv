@@ -70,6 +70,7 @@ class ComponentSpriteCache:
 
         self.port = render_component_png(res / "3_5mm_jacks.svg", px_per_mm)
         self.button = render_component_png(res / "button_gray_0.svg", px_per_mm)
+        self.serqet_button = render_component_png(res / "button_round_4mm_0.svg", px_per_mm)
         self.switch2 = render_component_png(res / "switch_2_0.svg", px_per_mm)
         self.small_switch2 = render_component_png(res / "switch_2_0.svg", px_per_mm, 0.5)
         self.switch3 = render_component_png(res / "switch_3_0.svg", px_per_mm)
@@ -265,6 +266,8 @@ def _classify_widget(wtype: str, stmt: str):
             return "estop_button"
         if "serqetbumper" in wl:
             return "bumper_button"
+        if "serqetbutton" in wl:
+            return "serqet_button"
         return "button"
     if "knob" in wl:
         return "knob"
@@ -581,6 +584,8 @@ def render_module(slug: str, cpp_path: Path, out_path: Path, cache: ComponentSpr
             composite_paste(canvas, cache.port, x_mm, y_mm, px_per_mm)
         elif kind == "button":
             composite_paste(canvas, cache.button, x_mm, y_mm, px_per_mm)
+        elif kind == "serqet_button":
+            composite_paste(canvas, cache.serqet_button, x_mm, y_mm, px_per_mm)
         elif kind == "estop_button":
             # 6.5mm red/silver E-stop button
             r_px = 3.2 * px_per_mm

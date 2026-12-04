@@ -263,7 +263,7 @@ struct VortexWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.02");
+		garmire::addModuleVersionMenuItem(menu, "2.03");
 	}
 };
 

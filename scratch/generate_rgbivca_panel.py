@@ -111,7 +111,6 @@ def main():
         '  <rect width="15.24" height="128.5" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge: Default Placeholder #5d5d5d (88.9mm x 1.35mm, Flush X=0) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="1.350" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Between I Modulation & RGB IN at Y = 39.50mm) -->',

@@ -52,11 +52,9 @@ def render_text(font, text, center_x, baseline_y, scale, fill, comment="", align
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['TIME', 'LOW/MID', 'MID/HIGH', 'AMP', 'SMOOTH']) and baseline_y < 70.0:
-        use_font = ddin_cond_bold
-        use_scale = scale
     else:
-        use_font = ddin_cond
+        # Explicit font per control role (no baseline_y heuristics; docs/module_design.md)
+        use_font = font
         use_scale = scale
     
     cmap = use_font.getBestCmap()
@@ -80,36 +78,8 @@ def render_text(font, text, center_x, baseline_y, scale, fill, comment="", align
         curr += w
     return "\n".join(res)
 
-def get_palette_badge_svg(module_name="Hecate"):
-    palette_path = Path("scratch/palette/palette.json")
-    if palette_path.exists():
-        try:
-            with open(palette_path, "r", encoding="utf-8") as f:
-                pal_data = json.load(f)
-            if module_name in pal_data:
-                entry = pal_data[module_name]
-                geom = entry.get("badgeGeometry", {})
-                bw = geom.get("widthMm", 2.54)
-                start_y = geom.get("y", 19.8)
-                start_x = geom.get("x", 0.0)
-                bands = entry.get("bands", [])
-                if bands:
-                    lines = ['  <!-- Left Edge Color Badge (from scratch/palette/palette.json) -->',
-                             '  <g id="palette-badge">']
-                    curr_y = start_y
-                    for b in bands:
-                        h = b.get("heightMm", 0.0)
-                        c = b.get("color", "#5d5d5d")
-                        lines.append(f'    <rect x="{start_x:.3f}" y="{curr_y:.3f}" width="{bw:.3f}" height="{h:.3f}" fill="{c}" stroke="none" />')
-                        curr_y += h
-                    lines.append('  </g>')
-                    return "\n".join(lines)
-        except Exception:
-            pass
-    return ('  <!-- Left Edge Color Badge (neutral placeholder) -->\n'
-            '  <g id="palette-badge">\n'
-            '    <rect x="0" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />\n'
-            '  </g>')
+sys.path.insert(0, 'scratch')
+from skin_generator_helper import get_palette_badge_svg, render_bracket_lines, text_width_mm
 
 def generate_hecate_svg(skin):
     panel_w = 91.440   # 18 HP
@@ -144,7 +114,7 @@ def generate_hecate_svg(skin):
     svg.append(f'  <!-- Background -->')
     svg.append(f'  <rect x="0" y="0" width="{panel_w:.3f}" height="{panel_h:.3f}" fill="{bg_color}" stroke="none"/>')
     svg.append(f'')
-    svg.append(get_palette_badge_svg("Hecate"))
+    svg.append(get_palette_badge_svg("Hecate", panel_w))
     svg.append(f'')
     
     # ZONE 1: HEADER & TITLE
@@ -169,72 +139,70 @@ def generate_hecate_svg(skin):
     # LOW/MID knob at Y = 30.200 -> label 24.800
     svg.append(render_text(ddin_cond_bold, "LOW/MID", x0, 24.800, s_knob, label_color, "LOW/MID knob"))
     svg.append(f'')
-    
-    # ZONE 3: PRIMARY KNOB ROW 1 (Y = 44.500 mm -> label 38.750)
-    svg.append(render_text(ddin_cond_bold, "MID/HIGH", x0, 38.750, s_knob, label_color, "MID/HIGH knob"))
-    svg.append(render_text(ddin_cond_bold, "LOW AMP", x1, 38.750, s_knob, label_color, "LOW AMP knob"))
-    svg.append(render_text(ddin_cond_bold, "MID AMP", x2, 38.750, s_knob, label_color, "MID AMP knob"))
-    svg.append(render_text(ddin_cond_bold, "HIGH AMP", x3, 38.750, s_knob, label_color, "HIGH AMP knob"))
+
+    # Non-duplication standard (docs/module_design.md A1/A3): LOW / MID / HIGH band column headers once
+    # beneath the display, then single centered AMP / SMOOTH row labels spanning Cols 1-3 with bracket lines.
+    br_l, br_r = x1 - 6.0, x3 + 6.0
+
+    def row_label(text, baseline, font, scale, cap_h, comment):
+        tw = text_width_mm(font, text, scale)
+        return "\n".join([
+            render_text(font, text, x2, baseline, scale, label_color, comment),
+            render_bracket_lines(x2, tw, baseline, br_l, br_r, cap_h=cap_h, color=label_color),
+        ])
+
+    svg.append(render_text(ddin_cond_bold, "LOW", x1, 37.300, s_trim, label_color, "LOW band column header"))
+    svg.append(render_text(ddin_cond_bold, "MID", x2, 37.300, s_trim, label_color, "MID band column header"))
+    svg.append(render_text(ddin_cond_bold, "HIGH", x3, 37.300, s_trim, label_color, "HIGH band column header"))
     svg.append(f'')
-    
-    # PRIMARY KNOB ROW 2 (Y = 59.500 mm)
-    svg.append(render_text(ddin_cond, "TRIM", x0, 55.500, s_trim, label_color, "AUDIO TRIM trimpot"))
-    svg.append(render_text(ddin_cond_bold, "SMOOTH", x1, 53.750, s_knob, label_color, "LOW SMOOTH knob"))
-    svg.append(render_text(ddin_cond_bold, "SMOOTH", x2, 53.750, s_knob, label_color, "MID SMOOTH knob"))
-    svg.append(render_text(ddin_cond_bold, "SMOOTH", x3, 53.750, s_knob, label_color, "HIGH SMOOTH knob"))
+
+    # ZONE 2: PRIMARY KNOB ROW 1 (Y = 46.200 mm -> label 40.600, 10pt Bold)
+    svg.append(render_text(ddin_cond_bold, "MID/HIGH", x0, 40.600, s_knob, label_color, "MID/HIGH knob"))
+    svg.append(row_label("AMP", 40.600, ddin_cond_bold, s_knob, 2.5, "AMP knob row"))
     svg.append(f'')
-    
-    # DELINEATOR LINE 1 (Y = 66.500 mm)
-    delin1_y = 66.500
+
+    # PRIMARY KNOB ROW 2 (Y = 59.900 mm -> label 54.300, 10pt Bold; TRIM trimpot label 8pt)
+    svg.append(render_text(ddin_cond, "TRIM", x0, 55.900, s_trim, label_color, "AUDIO TRIM trimpot"))
+    svg.append(row_label("SMOOTH", 54.300, ddin_cond_bold, s_knob, 2.5, "SMOOTH knob row"))
+    svg.append(f'')
+
+    # DELINEATOR LINE 1 (Y = 66.800 mm)
+    delin1_y = 66.800
     delin_x_start = panel_w * 0.20
     svg.append(f'  <!-- Delineator Line 1 -->')
     svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delin1_y - 0.150:.3f}" width="{panel_w - delin_x_start:.3f}" height="0.150" fill="{hi_color}" />')
     svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delin1_y:.3f}" width="{panel_w - delin_x_start:.3f}" height="0.150" fill="{sh_color}" />')
     svg.append(f'')
-    
-    # ZONE 4: CV ATTENUVERTERS (TRIMPOTS, 8pt Regular, no redundant CV)
-    # Row 1 at Y = 73.500 mm -> label 69.500
-    svg.append(render_text(ddin_cond, "L/M", x0, 69.500, s_trim, label_color, "LOW/MID trimpot"))
-    svg.append(render_text(ddin_cond, "AMP", x1, 69.500, s_trim, label_color, "LOW AMP trimpot"))
-    svg.append(render_text(ddin_cond, "AMP", x2, 69.500, s_trim, label_color, "MID AMP trimpot"))
-    svg.append(render_text(ddin_cond, "AMP", x3, 69.500, s_trim, label_color, "HIGH AMP trimpot"))
+
+    # ZONE 3: CV ATTENUVERTERS (8pt Regular for every label, incl. AMP and SMOOTH)
+    # Row 1 at Y = 74.200 mm -> label 70.300
+    svg.append(render_text(ddin_cond, "L/M", x0, 70.300, s_trim, label_color, "LOW/MID trimpot"))
+    svg.append(row_label("AMP", 70.300, ddin_cond, s_trim, 2.0, "AMP trimpot row"))
     svg.append(f'')
-    
-    # Row 2 at Y = 83.500 mm -> label 79.500
-    svg.append(render_text(ddin_cond, "M/H", x0, 79.500, s_trim, label_color, "MID/HIGH trimpot"))
-    svg_parts_tmp = None
-    svg.append(render_text(ddin_cond, "SMOOTH", x1, 79.500, s_trim, label_color, "LOW SMOOTH trimpot"))
-    svg.append(render_text(ddin_cond, "SMOOTH", x2, 79.500, s_trim, label_color, "MID SMOOTH trimpot"))
-    svg.append(render_text(ddin_cond, "SMOOTH", x3, 79.500, s_trim, label_color, "HIGH SMOOTH trimpot"))
+    # Row 2 at Y = 84.000 mm -> label 80.400
+    svg.append(render_text(ddin_cond, "M/H", x0, 80.400, s_trim, label_color, "MID/HIGH trimpot"))
+    svg.append(row_label("SMOOTH", 80.400, ddin_cond, s_trim, 2.0, "SMOOTH trimpot row"))
     svg.append(f'')
-    
-    # DELINEATOR LINE 2 (Y = 88.500 mm)
-    delin2_y = 88.500
+
+    # DELINEATOR LINE 2 (Y = 89.000 mm)
+    delin2_y = 89.000
     svg.append(f'  <!-- Delineator Line 2 -->')
     svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delin2_y - 0.150:.3f}" width="{panel_w - delin_x_start:.3f}" height="0.150" fill="{hi_color}" />')
     svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delin2_y:.3f}" width="{panel_w - delin_x_start:.3f}" height="0.150" fill="{sh_color}" />')
     svg.append(f'')
-    
-    # ZONE 5: JACKS (3 ROWS at 96.00, 107.00, 118.00 mm -> labels -4.50mm, uniform 8pt Regular)
-    # Jack Row 1 at Y = 96.000 mm
-    svg.append(render_text(ddin_cond, "AUDIO", x0, 91.500, s_jack, label_color, "AUDIO in jack"))
-    svg.append(render_text(ddin_cond, "AMP", x1, 91.500, s_jack, label_color, "LOW AMP CV jack"))
-    svg.append(render_text(ddin_cond, "AMP", x2, 91.500, s_jack, label_color, "MID AMP CV jack"))
-    svg.append(render_text(ddin_cond, "AMP", x3, 91.500, s_jack, label_color, "HIGH AMP CV jack"))
+
+    # ZONE 4: JACKS (rows at 96.60, 107.30, 118.00 mm, 8pt Regular)
+    svg.append(render_text(ddin_cond, "AUDIO", x0, 92.200, s_jack, label_color, "AUDIO in jack"))
+    svg.append(row_label("AMP", 92.200, ddin_cond, s_jack, 2.0, "AMP CV jack row"))
     svg.append(f'')
-    
-    # Jack Row 2 at Y = 107.000 mm
-    svg.append(render_text(ddin_cond, "L/M", x0, 102.500, s_jack, label_color, "LOW/MID CV jack"))
-    svg.append(render_text(ddin_cond, "SMOOTH", x1, 102.500, s_jack, label_color, "LOW SMOOTH CV jack"))
-    svg.append(render_text(ddin_cond, "SMOOTH", x2, 102.500, s_jack, label_color, "MID SMOOTH CV jack"))
-    svg.append(render_text(ddin_cond, "SMOOTH", x3, 102.500, s_jack, label_color, "HIGH SMOOTH CV jack"))
+    svg.append(render_text(ddin_cond, "L/M", x0, 103.000, s_jack, label_color, "LOW/MID CV jack"))
+    svg.append(row_label("SMOOTH", 103.000, ddin_cond, s_jack, 2.0, "SMOOTH CV jack row"))
     svg.append(f'')
-    
     # Jack Row 3 at Y = 118.000 mm (Bottom Outputs & M/H CV)
-    svg.append(render_text(ddin_cond, "M/H", x0, 113.500, s_jack, label_color, "MID/HIGH CV jack"))
-    svg.append(render_text(ddin_cond, "LOW", x1, 113.500, s_jack, label_color, "LOW OUT jack"))
-    svg.append(render_text(ddin_cond, "MID", x2, 113.500, s_jack, label_color, "MID OUT jack"))
-    svg.append(render_text(ddin_cond, "HIGH", x3, 113.500, s_jack, label_color, "HIGH OUT jack"))
+    svg.append(render_text(ddin_cond, "M/H", x0, 113.600, s_jack, label_color, "MID/HIGH CV jack"))
+    svg.append(render_text(ddin_cond, "LOW", x1, 113.600, s_jack, label_color, "LOW OUT jack"))
+    svg.append(render_text(ddin_cond, "MID", x2, 113.600, s_jack, label_color, "MID OUT jack"))
+    svg.append(render_text(ddin_cond, "HIGH", x3, 113.600, s_jack, label_color, "HIGH OUT jack"))
     svg.append(f'')
     
     svg.append('</svg>')

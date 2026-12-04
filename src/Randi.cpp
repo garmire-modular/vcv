@@ -547,7 +547,7 @@ struct RandiWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.12");
+		garmire::addModuleVersionMenuItem(menu, "1.13");
 	}
 
 	RandiWidget(Randi* module) {

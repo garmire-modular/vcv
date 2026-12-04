@@ -1,3 +1,4 @@
+import sys
 import os
 import re
 from pathlib import Path
@@ -14,6 +15,9 @@ if os.path.exists(msys_bin):
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 import pathops
+import sys
+sys.path.insert(0, 'scratch')
+from skin_generator_helper import get_palette_badge_svg
 import cairosvg
 
 def clean_svg_path_numbers(d_str):
@@ -77,10 +81,7 @@ def generate_panel(skin):
     svg.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">')
     svg.append(f'  <rect x="0" y="0" width="{panel_w:.2f}" height="{panel_h:.2f}" fill="{bg_color}" />')
     
-    # Palette badge (Generate class placeholder: #5d5d5d per AGENTS.md 7.6.2)
-    svg.append('  <g id="palette-badge">')
-    svg.append('    <rect x="0" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />')
-    svg.append('  </g>')
+    svg.append(get_palette_badge_svg('Octavia', 60.96))
     
     # Header: Title "OCTAVIA" (16pt D-DIN-Bold) at Y = 8.000 mm
     svg.append(render_text(ddin_bold, 'OCTAVIA', panel_w / 2.0, 8.000, 16.0, title_color))

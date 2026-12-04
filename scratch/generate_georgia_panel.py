@@ -98,7 +98,6 @@ def main():
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (New module default placeholder: #5d5d5d neutral gray per AGENTS.md 6.6.2) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 50.30mm) -->',
@@ -141,7 +140,7 @@ def main():
     for idx, lbl in enumerate(["TWIST", "ROT X", "ROT Y", "ROT Z", "STRETCH"]):
         svg_parts.append(render_text(ddin_cond, lbl, cols[idx], 103.100, trim_scale, "#222222", f"{lbl} Jack"))
 
-    bottom_jacks = [17.50, 36.31, 55.13, 73.94]
+    bottom_jacks = [21.57, 37.67, 53.77, 69.87]
     svg_parts.append(render_text(ddin_cond, "SYNC IN", bottom_jacks[0], 114.100, trim_scale, "#222222", "SYNC IN Jack"))
     svg_parts.append(render_text(ddin_cond, "X", bottom_jacks[1], 114.100, trim_scale, "#222222", "X Jack"))
     svg_parts.append(render_text(ddin_cond, "Y", bottom_jacks[2], 114.100, trim_scale, "#222222", "Y Jack"))

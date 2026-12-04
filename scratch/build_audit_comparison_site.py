@@ -18,7 +18,7 @@ MODULES = [
         "name": "OCTAVIA",
         "category": "Obscured / Overlap",
         "old_ver": "1.02",
-        "new_ver": "1.12",
+        "new_ver": "1.13",
         "hp": "10 HP → 12 HP",
         "summary": "Expanded 10→12 HP with 3-column layout and 11.50 mm jack pitch so all 24 waveform/phase labels clear jacks cleanly in uniform 8 pt Regular."
     },
@@ -27,7 +27,7 @@ MODULES = [
         "name": "RANDI",
         "category": "Obscured / Overlap",
         "old_ver": "1.02",
-        "new_ver": "1.12",
+        "new_ver": "1.13",
         "hp": "10 HP → 12 HP",
         "summary": "Expanded 10→12 HP, raised divider to 26.50 mm, standardized all 24 jack labels at 8 pt Regular, and clarified SYNC IN on Row 0 Col 2."
     },
@@ -36,42 +36,42 @@ MODULES = [
         "name": "STEPPED SLEW",
         "category": "Obscured / Overlap",
         "old_ver": "2.01",
-        "new_ver": "2.11",
+        "new_ver": "2.12",
         "hp": "10 HP → 12 HP",
-        "summary": "Expanded 10→12 HP, replaced clipped side UP/DOWN headers with explicit UP/DOWN TIME, SHAPE, STEPS across all knobs, trimpots, and CV jacks."
+        "summary": "Expanded 10→12 HP, synced palette badge, and replaced UP/DOWN row duplication across all 3 zones with centered bracketed UP/DOWN sub-headers above TIME/SHAPE/STEPS."
     },
     {
         "slug": "Ildacord",
         "name": "ILDACORD",
         "category": "Obscured / Overlap",
         "old_ver": "1.01",
-        "new_ver": "1.11",
+        "new_ver": "1.12",
         "hp": "10 HP → 12 HP",
-        "summary": "Expanded 10→12 HP with 42×27 mm top bezel, separating FRAMES/PPS/THRESH knobs and Zone 3 START/CLEAR/STOP/SAVE buttons cleanly."
+        "summary": "Expanded 10→12 HP with 42×27 mm top bezel, synced palette badge, and corrected title casing to ILDACord."
     },
     {
         "slug": "HsvRgb",
         "name": "HSV / RGB",
         "category": "Obscured / Overlap",
         "old_ver": "2.03",
-        "new_ver": "2.04",
-        "summary": "Raised middle/bottom Zone 4 labels to 100.41/111.84 mm to clear port rims, nudged HSV/HSL labels, and standardized 10 pt Bold / 8 pt Regular (#222222)."
+        "new_ver": "2.05",
+        "summary": "Synced 2.54 mm palette badge, removed divider above preview strip (centered at 67.50 mm), widened HSV/HSL switch label clearance, and tightened Zone 3/4 spacing."
     },
     {
         "slug": "OklchRgb",
         "name": "OKLCH / RGB",
         "category": "Obscured / Overlap",
         "old_ver": "2.02",
-        "new_ver": "2.03",
-        "summary": "Raised middle/bottom Zone 4 jack labels to clear ports and standardized explicit 10 pt Bold / 8 pt Regular fonts and #222222 text fill."
+        "new_ver": "2.04",
+        "summary": "Synced 2.54 mm palette badge, removed divider above preview strip (centered at 67.50 mm), and tightened Zone 3/4 spacing."
     },
     {
         "slug": "Rgb",
         "name": "RGB",
         "category": "Obscured / Overlap",
         "old_ver": "2.02",
-        "new_ver": "2.03",
-        "summary": "Raised middle/bottom Zone 4 jack labels to 100.41/111.84 mm so R/G/B and X/Y labels no longer touch port hardware."
+        "new_ver": "2.04",
+        "summary": "Synced 2.54 mm palette badge, removed divider above preview strip (centered at 67.50 mm), and tightened Zone 3/4 spacing."
     },
     {
         "slug": "Instability",
@@ -86,31 +86,31 @@ MODULES = [
         "name": "TROUGH",
         "category": "Obscured / Overlap",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Restored centered 'IN' label at 88.00 mm without overlap by lifting X/Y input labels to 84.00 mm, with standard #222222 fill."
+        "new_ver": "2.03",
+        "summary": "Applied authoritative non-duplication standard: single centered TROUGH/TILT labels in Zone 3, lifted X/Y inputs to 84.00 mm, #222222 fill."
     },
     {
         "slug": "Georgia",
         "name": "GEORGIA",
         "category": "Obscured / Overlap",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Tightened upper 3×5 knob matrix above divider 1 (50.30 mm) and unified all 15 primary controls to 10 pt Bold, clearing divider intersections."
+        "new_ver": "2.03",
+        "summary": "Synced palette badge, tightened 3×5 knob matrix in 10 pt Bold, and brick-offset bottom 4 jacks (21.57..69.87 mm) halfway between upper 5 columns."
     },
     {
         "slug": "Hecate",
         "name": "HECATE",
         "category": "Obscured / Overlap",
         "old_ver": "1.02",
-        "new_ver": "1.03",
-        "summary": "Compact 66×22 mm spectrum display and shifted knob/trimpot/jack rows down so LOW AMP / MID AMP / HIGH AMP clear the bezel and dividers."
+        "new_ver": "1.04",
+        "summary": "Synced palette badge, fixed bold AMP bug (all Zone 3/4 labels 8 pt Regular), and added LOW/MID/HIGH headers + centered bracketed AMP/SMOOTH rows."
     },
     {
         "slug": "Maude",
         "name": "MAUDE",
         "category": "Obscured / Overlap",
         "old_ver": "2.04",
-        "new_ver": "2.05",
+        "new_ver": "2.06",
         "summary": "Unified all 12 primary knobs in 10 pt Bold above divider 1, removed redundant IN/OUT edge text colliding with jacks, and added SYNC IN / SYNC OUT."
     },
     {
@@ -118,7 +118,7 @@ MODULES = [
         "name": "RGBI VCA",
         "category": "Obscured / Overlap",
         "old_ver": "2.01",
-        "new_ver": "2.02",
+        "new_ver": "2.03",
         "summary": "Redistributed vertical spacing across Zones 2–4 so top R/G/B and output labels clear dividers, with 10 pt Bold controls and 8 pt Regular jacks."
     },
     {
@@ -126,7 +126,7 @@ MODULES = [
         "name": "BEATRICE",
         "category": "Obscured / Overlap",
         "old_ver": "1.04",
-        "new_ver": "1.05",
+        "new_ver": "1.06",
         "summary": "Compact 7.75 mm LCD and 13.10 mm jack pitch clearing BPM/START/RESET (uniform 10 pt Bold) and divider, with 8 pt Regular triplets and note glyphs."
     },
 
@@ -136,9 +136,9 @@ MODULES = [
         "name": "BLEED",
         "category": "Missing / Mislabeled",
         "old_ver": "2.01",
-        "new_ver": "2.11",
+        "new_ver": "2.12",
         "hp": "8 HP → 10 HP",
-        "summary": "Expanded 8→10 HP and added explicit per-row labels for all trimpots and jacks including missing X BLD / Y BLD / X FDBK / Y FDBK & X1..Y2 OUT."
+        "summary": "Expanded 8→10 HP, synced 2.54 mm badge, and applied non-duplication standard (single centered BLEED/FDBK/PHASE in Zone 3 and PHASE in Zone 4)."
     },
     {
         "slug": "Ants",
@@ -161,32 +161,32 @@ MODULES = [
         "name": "SMOOTH",
         "category": "Missing / Mislabeled",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Added X/Y & SLOPE group headers to primary knobs and labeled Row 1/Row 2 trimpots as X SMOOTH / Y SMOOTH and X SLOPE / Y SLOPE."
+        "new_ver": "2.03",
+        "summary": "Applied authoritative non-duplication standard with single centered SMOOTH/SLOPE labels in Zone 3."
     },
     {
         "slug": "Wiggle",
         "name": "WIGGLE",
         "category": "Missing / Mislabeled",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Fixed AMT./RATE vs DEPTH/RATE mismatch: unified knob headers (X DEPTH Y, RATE), jack DEPTH label, and stripped redundant CV from trimpots."
+        "new_ver": "2.03",
+        "summary": "Applied authoritative non-duplication standard with single centered DEPTH/RATE labels in Zone 3."
     },
     {
         "slug": "Petals",
         "name": "PETALS",
         "category": "Missing / Mislabeled",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Added missing Zone 3 trimpot labels (X PETALS / Y PETALS), PETALS primary group header, and clarified PETALS CV jack row."
+        "new_ver": "2.03",
+        "summary": "Applied non-duplication standard (single centered PETALS in Zone 3) and spaced all 3 jack rows evenly at 13.00 mm pitch."
     },
     {
         "slug": "ChopXL",
         "name": "CHOP XL",
         "category": "Missing / Mislabeled",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Added missing COUNT / LENGTH / POS / VAR labels above Zone 3 CV input jacks, unified 10 pt Bold knobs, and removed baseline_y heuristic."
+        "new_ver": "2.03",
+        "summary": "Synced 2.54 mm palette badge, rebalanced vertical spacing across all zones, and placed X/Y/R/G/B/I directly above IN 1 jacks."
     },
     {
         "slug": "Lisa",
@@ -201,7 +201,7 @@ MODULES = [
         "name": "DAISY",
         "category": "Missing / Mislabeled",
         "old_ver": "2.04",
-        "new_ver": "2.05",
+        "new_ver": "2.06",
         "summary": "Added missing 10 pt Bold 'RANGE' button label above halo ring, standardized typography across Rows 1–3, and labeled SYNC IN / SYNC OUT."
     },
     {
@@ -209,7 +209,7 @@ MODULES = [
         "name": "CIRCE",
         "category": "Missing / Mislabeled",
         "old_ver": "2.04",
-        "new_ver": "2.05",
+        "new_ver": "2.06",
         "summary": "Added missing 10 pt Bold 'RANGE' button label, removed baseline_y < 50 heuristic, and updated Row 3 Sync labels to SYNC IN / SYNC OUT."
     },
     {
@@ -217,15 +217,15 @@ MODULES = [
         "name": "CRISSY",
         "category": "Missing / Mislabeled",
         "old_ver": "1.03",
-        "new_ver": "1.04",
-        "summary": "Added missing 10 pt Bold 'RANGE' button label, standardized knob vs trimpot/jack weights, and labeled SYNC IN / SYNC OUT explicitly."
+        "new_ver": "1.05",
+        "summary": "Synced palette badge and brick-offset Row 1 trimpots (FREQ, FM at 17.40/33.40 mm) halfway between Row 2 trimpots."
     },
     {
         "slug": "Ziggy",
         "name": "ZIGGY",
         "category": "Missing / Mislabeled",
         "old_ver": "1.16",
-        "new_ver": "1.17",
+        "new_ver": "1.18",
         "summary": "Added missing 10 pt Bold 'RANGE' button label, unified Row 1–3 knob sizing at 10 pt Bold (#222222), and updated SYNC IN / SYNC OUT labels."
     },
 
@@ -235,8 +235,8 @@ MODULES = [
         "name": "EUNICE",
         "category": "Typography & Consistency",
         "old_ver": "2.02",
-        "new_ver": "2.03",
-        "summary": "Removed baseline_y heuristic; made all 6 primary controls 10 pt Bold and switch positions / trimpots / jacks 8 pt Regular (#222222)."
+        "new_ver": "2.04",
+        "summary": "Synced palette badge and rebalanced Divider 1 (48.50 mm) and Zone 3 trimpots (58.00/69.50 mm) for clean label clearance."
     },
     {
         "slug": "Panopticon",
@@ -259,7 +259,7 @@ MODULES = [
         "name": "GRÁINNE",
         "category": "Typography & Consistency",
         "old_ver": "1.03",
-        "new_ver": "1.04",
+        "new_ver": "1.05",
         "summary": "Renamed Range button SCALE→RANGE, normalized HUE/midpoint trimpots to 8 pt Regular, and updated Sync jacks to SYNC IN / SYNC OUT."
     },
     {
@@ -267,7 +267,7 @@ MODULES = [
         "name": "LAIN",
         "category": "Typography & Consistency",
         "old_ver": "1.03",
-        "new_ver": "1.04",
+        "new_ver": "1.05",
         "summary": "Renamed SCALE→RANGE (10 pt Bold matching FREQ/FINE), standardized Row 2–4 trimpots at 8 pt Regular, and updated SYNC IN / SYNC OUT."
     },
     {
@@ -275,7 +275,7 @@ MODULES = [
         "name": "SALUS",
         "category": "Typography & Consistency",
         "old_ver": "1.08",
-        "new_ver": "1.09",
+        "new_ver": "1.10",
         "summary": "Upgraded primary E-STOP button label to 10 pt Bold and changed LED indicators and jack row/column labels from Bold to 8 pt Regular."
     },
     {
@@ -283,23 +283,23 @@ MODULES = [
         "name": "SERQET",
         "category": "Typography & Consistency",
         "old_ver": "1.64",
-        "new_ver": "1.65",
-        "summary": "Kept group/scope headers (CH 1, CUE MONITOR, CH 2, MAIN OUT) Bold while changing CRT trimpots and jack labels to 8 pt Regular."
+        "new_ver": "1.66",
+        "summary": "Synced palette badge, vertically centered 4 mm cue button labels (81.00 mm), and fixed SerqetFader::step() fb->setDirty() + linear drag at 0%/100%."
     },
     {
         "slug": "Tripotica",
         "name": "TRIPOTICA",
         "category": "Typography & Consistency",
         "old_ver": "1.01",
-        "new_ver": "1.02",
-        "summary": "Standardized jack polarity symbols (+ / ±) to 8 pt Regular and aligned 3 HP title baseline to 8.00 mm."
+        "new_ver": "1.03",
+        "summary": "Synced 1.35 mm palette badge and enlarged + / ± jack symbol labels to 11.5 pt for clear optical readability."
     },
     {
         "slug": "SwapXL",
         "name": "SWAP XL",
         "category": "Typography & Consistency",
         "old_ver": "1.01",
-        "new_ver": "1.02",
+        "new_ver": "1.03",
         "summary": "Promoted IN 1 / IN 2 / SW / OUT 1 / OUT 2 column headers to 10 pt Bold matching suite header standards."
     },
     {
@@ -307,7 +307,7 @@ MODULES = [
         "name": "AIONIDION",
         "category": "Typography & Consistency",
         "old_ver": "1.01",
-        "new_ver": "1.02",
+        "new_ver": "1.03",
         "summary": "Scaled module title from 14 pt to full 16 pt D-DIN-Bold cleanly within 8 HP side margins."
     },
     {
@@ -315,8 +315,8 @@ MODULES = [
         "name": "ERIS",
         "category": "Typography & Consistency",
         "old_ver": "1.06",
-        "new_ver": "1.07",
-        "summary": "Removed baseline_y heuristic, unified 10 pt Bold primary controls vs 8 pt Regular trims/jacks (#222222), and clarified SYNC IN / SYNC OUT."
+        "new_ver": "1.08",
+        "summary": "Synced palette badge and brick-offset Row 2 trimpots (ORBIT, RATE, Z OUT at 15.66/30.66/45.66 mm) halfway between Row 1 trimpots."
     },
 
     # Group D: Cleanup & Normalization (18)
@@ -325,24 +325,24 @@ MODULES = [
         "name": "CREST",
         "category": "Cleanup & Normalization",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Removed redundant 'CV' from Zone 3 trimpots, harmonized AMT.→AMT on Zone 4 CV jack, and normalized #222222 text & Y=8.00 title."
+        "new_ver": "2.03",
+        "summary": "Applied authoritative non-duplication standard with single centered AMT/TILT labels in Zone 3."
     },
     {
         "slug": "Quake",
         "name": "QUAKE",
         "category": "Cleanup & Normalization",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Removed redundant 'CV' from Zone 3 trimpots, harmonized AMT.→AMT on Zone 4 CV jack, and normalized #222222 text & Y=8.00 title."
+        "new_ver": "2.03",
+        "summary": "Applied authoritative non-duplication standard with single centered AMT/SPEED labels in Zone 3."
     },
     {
         "slug": "Vortex",
         "name": "VORTEX",
         "category": "Cleanup & Normalization",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Stripped redundant 'CV' from Zone 3 DEPTH/COUNT trimpot labels and normalized Medium text color (#222222) and Y=8.00 title."
+        "new_ver": "2.03",
+        "summary": "Applied authoritative non-duplication standard with single centered DEPTH/COUNT labels in Zone 3."
     },
     {
         "slug": "Fold",
@@ -405,7 +405,7 @@ MODULES = [
         "name": "MATRIX 3x3",
         "category": "Cleanup & Normalization",
         "old_ver": "2.01",
-        "new_ver": "2.02",
+        "new_ver": "2.03",
         "summary": "Removed baseline_y heuristic, unified Zone 2 knobs & Zone 3 ATTENUATE/OUT headers at 10 pt Bold (#222222), and centered title at Y=8.00."
     },
     {
@@ -413,7 +413,7 @@ MODULES = [
         "name": "SWITCH",
         "category": "Cleanup & Normalization",
         "old_ver": "2.01",
-        "new_ver": "2.02",
+        "new_ver": "2.03",
         "summary": "Removed banned baseline_y < 50 heuristic, unified all 8 jack labels at 8 pt Regular (#222222), and aligned title to Y=8.00."
     },
     {
@@ -421,7 +421,7 @@ MODULES = [
         "name": "ROUTE",
         "category": "Cleanup & Normalization",
         "old_ver": "2.01",
-        "new_ver": "2.02",
+        "new_ver": "2.03",
         "summary": "Removed banned baseline_y < 50 heuristic, unified all 8 jack labels at 8 pt Regular (#222222), and aligned title to Y=8.00."
     },
     {
@@ -429,7 +429,7 @@ MODULES = [
         "name": "SUM / MULT",
         "category": "Cleanup & Normalization",
         "old_ver": "2.01",
-        "new_ver": "2.02",
+        "new_ver": "2.03",
         "summary": "Removed banned baseline_y < 50 heuristic and standardized all 8 jack labels at uniform 8 pt Regular (#222222)."
     },
     {
@@ -437,7 +437,7 @@ MODULES = [
         "name": "SWITCH XL",
         "category": "Cleanup & Normalization",
         "old_ver": "2.02",
-        "new_ver": "2.03",
+        "new_ver": "2.04",
         "summary": "Removed baseline_y < 50 heuristic; set IN 1 / IN 2 / SW / OUT column headers at 10 pt Bold and X/Y/R/G/B/I row labels at uniform 8 pt Regular."
     },
     {
@@ -445,7 +445,7 @@ MODULES = [
         "name": "ROUTE XL",
         "category": "Cleanup & Normalization",
         "old_ver": "2.02",
-        "new_ver": "2.03",
+        "new_ver": "2.04",
         "summary": "Removed baseline_y < 50 heuristic; set IN / SW / OUT 1 / OUT 2 column headers at 10 pt Bold and X/Y/R/G/B/I row labels at 8 pt Regular."
     },
     {
@@ -453,7 +453,7 @@ MODULES = [
         "name": "SUM / MIX XL",
         "category": "Cleanup & Normalization",
         "old_ver": "2.02",
-        "new_ver": "2.03",
+        "new_ver": "2.04",
         "summary": "Removed baseline_y < 50 heuristic; set IN 1 / IN 2 / SUM / MULT headers at 10 pt Bold and X/Y/R/G/B/I row labels at 8 pt Regular."
     },
     {
@@ -461,8 +461,8 @@ MODULES = [
         "name": "RESCALE",
         "category": "Cleanup & Normalization",
         "old_ver": "2.01",
-        "new_ver": "2.02",
-        "summary": "Removed baseline_y < 50 heuristic; set IN / OUT section headers at 10 pt Bold and voltage jack labels (0-1V..±10V) at uniform 8 pt Regular."
+        "new_ver": "2.03",
+        "summary": "Synced 1.35 mm palette badge from palette.json and removed unnecessary top divider line."
     },
 ]
 

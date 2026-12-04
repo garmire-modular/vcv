@@ -106,10 +106,8 @@ def main():
     svg_parts.append(render_font_text(ddin_cond_bold, "TILT", 15.24, 34.500, knob_scale, "#222222", "TILT"))
 
     # Attenuverters (D-DINCondensed, 8pt = 0.002822)
-    svg_parts.append(render_font_text(ddin_cond, "AMT", 7.62, 56.500, trim_scale, "#222222", "AMT"))
-    svg_parts.append(render_font_text(ddin_cond, "AMT", 22.86, 56.500, trim_scale, "#222222", "AMT"))
-    svg_parts.append(render_font_text(ddin_cond, "TILT", 7.62, 68.500, trim_scale, "#222222", "TILT"))
-    svg_parts.append(render_font_text(ddin_cond, "TILT", 22.86, 68.500, trim_scale, "#222222", "TILT"))
+    svg_parts.append(render_font_text(ddin_cond, "AMT", 15.24, 56.500, trim_scale, "#222222", "AMT CV Trim"))
+    svg_parts.append(render_font_text(ddin_cond, "TILT", 15.24, 68.500, trim_scale, "#222222", "TILT CV Trim"))
 
     # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
     svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))

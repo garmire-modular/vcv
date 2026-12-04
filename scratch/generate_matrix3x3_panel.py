@@ -114,7 +114,6 @@ def main():
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.2f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge: Default Placeholder #5d5d5d (Centered 88.9mm, Flush X=0) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
         '  <!-- Delineator Line (Between Scanner Controls and 3x3 Arrays at Y = 78.00mm) -->',

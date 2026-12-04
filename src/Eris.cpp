@@ -729,10 +729,10 @@ struct ErisWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 66.00f)), module, Eris::MODEL_TRIM_PARAM));
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 66.00f)), module, Eris::COMPLEX_TRIM_PARAM));
 
-		// Row 2 (Right-aligned): ORBIT, RATE, Z OUT (Center Y = 77.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 77.00f)), module, Eris::ORBIT_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 77.00f)), module, Eris::RATE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 77.00f)), module, Eris::Z_AMOUNT_PARAM));
+		// Row 2 (Brick-offset halfway between Row 1 cols): ORBIT, RATE, Z OUT (Center Y = 77.00 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.66f, 77.00f)), module, Eris::ORBIT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(30.66f, 77.00f)), module, Eris::RATE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(45.66f, 77.00f)), module, Eris::Z_AMOUNT_PARAM));
 
 		// Zone 4: I/O Jacks
 		// Row 1 (Inputs): FREQ, FM, MODEL, COMPLEX (Center Y = 93.00 mm)
@@ -813,7 +813,7 @@ struct ErisWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.07");
+		garmire::addModuleVersionMenuItem(menu, "1.08");
 	}
 };
 

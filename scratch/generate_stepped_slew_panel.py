@@ -1,4 +1,4 @@
-import os
+﻿import os
 import re
 import sys
 from fontTools.ttLib import TTFont
@@ -85,67 +85,85 @@ def main():
         render_font_text(ddin_bold, "STEPPED SLEW", panel_w / 2.0, 8.000, title_scale, "#ffffff", "STEPPED SLEW")
     ]
 
+    sys.path.insert(0, 'scratch')
+    from skin_generator_helper import render_bracket_lines, text_width_mm
+
+    # ---- Layout (docs/module_design.md A1/A2: centered UP / DOWN group sub-headers, no repeated UP/DOWN words) ----
+    # Zone 2 (knobs)
+    z2_up_hdr, z2_lbl, z2_r1, z2_dn_hdr, z2_r2 = 12.00, 15.20, 21.60, 29.60, 35.80
+    div_1 = 42.80
+    # Zone 3 (attenuverters)
+    z3_up_hdr, z3_lbl, z3_r1, z3_dn_hdr, z3_r2 = 45.80, 48.50, 53.00, 59.00, 63.60
+    div_2 = 68.80
+    # Zone 4 (jacks)
+    z4_up_hdr, z4_lbl, z4_r1, z4_dn_hdr, z4_r2 = 71.80, 74.50, 79.90, 86.90, 92.30
+    r7_lbl, r7 = 99.40, 104.80
+    r8_lbl, r8 = 112.10, 117.50
+
+    br_l, br_r = col_1 - 5.0, col_3 + 5.0
+    cap8, cap10 = 2.0, 2.5
+
+    def group_header(text, baseline):
+        tw = text_width_mm(ddin_cond_bold, text, trim_scale)
+        return "\n".join([
+            render_font_text(ddin_cond_bold, text, col_2, baseline, trim_scale, "#222222", f"{text} Group Sub-header"),
+            render_bracket_lines(col_2, tw, baseline, br_l, br_r, cap_h=cap8),
+        ])
+
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
         '  <!-- Panel Background: 12 HP -->',
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.2f}" fill="#6e6e6e"/>',
-        '  <!-- Left Edge Color Badge (Centered 88.9mm, Flush X=0) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Above Attenuverters at Y = 44.50mm) -->',
-        render_section_divider(44.50, panel_w),
+        f'  <!-- Delineator Line 1 (Above Attenuverters at Y = {div_1:.2f}mm) -->',
+        render_section_divider(div_1, panel_w),
         '',
-        '  <!-- Delineator Line 2 (Above I/O Jacks at Y = 69.50mm) -->',
-        render_section_divider(69.50, panel_w),
+        f'  <!-- Delineator Line 2 (Above I/O Jacks at Y = {div_2:.2f}mm) -->',
+        render_section_divider(div_2, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
-    # Zone 2: Primary Knobs (Center Y = 19.50, 36.50 -> Labels 13.75, 30.75 in 10pt Bold)
-    svg_parts.append(render_font_text(ddin_cond_bold, "UP TIME", col_1, 13.750, knob_scale, "#222222", "UP TIME Knob"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "UP SHAPE", col_2, 13.750, knob_scale, "#222222", "UP SHAPE Knob"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "UP STEPS", col_3, 13.750, knob_scale, "#222222", "UP STEPS Knob"))
 
-    svg_parts.append(render_font_text(ddin_cond_bold, "DOWN TIME", col_1, 30.750, knob_scale, "#222222", "DOWN TIME Knob"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "DOWN SHAPE", col_2, 30.750, knob_scale, "#222222", "DOWN SHAPE Knob"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "DOWN STEPS", col_3, 30.750, knob_scale, "#222222", "DOWN STEPS Knob"))
+    # Zone 2: Primary Knobs
+    svg_parts.append(group_header("UP", z2_up_hdr))
+    svg_parts.append(render_font_text(ddin_cond_bold, "TIME", col_1, z2_lbl, knob_scale, "#222222", "TIME Knob Column"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "SHAPE", col_2, z2_lbl, knob_scale, "#222222", "SHAPE Knob Column"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "STEPS", col_3, z2_lbl, knob_scale, "#222222", "STEPS Knob Column"))
+    svg_parts.append(group_header("DOWN", z2_dn_hdr))
 
-    # Zone 3: CV Attenuverters (Center Y = 52.00, 63.00 -> Labels 48.00, 59.00 in 8pt Regular)
-    svg_parts.append(render_font_text(ddin_cond, "UP TIME", col_1, 48.000, trim_scale, "#222222", "UP TIME Atten"))
-    svg_parts.append(render_font_text(ddin_cond, "UP SHAPE", col_2, 48.000, trim_scale, "#222222", "UP SHAPE Atten"))
-    svg_parts.append(render_font_text(ddin_cond, "UP STEPS", col_3, 48.000, trim_scale, "#222222", "UP STEPS Atten"))
+    # Zone 3: CV Attenuverters
+    svg_parts.append(group_header("UP", z3_up_hdr))
+    svg_parts.append(render_font_text(ddin_cond, "TIME", col_1, z3_lbl, trim_scale, "#222222", "TIME Atten Column"))
+    svg_parts.append(render_font_text(ddin_cond, "SHAPE", col_2, z3_lbl, trim_scale, "#222222", "SHAPE Atten Column"))
+    svg_parts.append(render_font_text(ddin_cond, "STEPS", col_3, z3_lbl, trim_scale, "#222222", "STEPS Atten Column"))
+    svg_parts.append(group_header("DOWN", z3_dn_hdr))
 
-    svg_parts.append(render_font_text(ddin_cond, "DOWN TIME", col_1, 59.000, trim_scale, "#222222", "DOWN TIME Atten"))
-    svg_parts.append(render_font_text(ddin_cond, "DOWN SHAPE", col_2, 59.000, trim_scale, "#222222", "DOWN SHAPE Atten"))
-    svg_parts.append(render_font_text(ddin_cond, "DOWN STEPS", col_3, 59.000, trim_scale, "#222222", "DOWN STEPS Atten"))
+    # Zone 4: CV Jacks
+    svg_parts.append(group_header("UP", z4_up_hdr))
+    svg_parts.append(render_font_text(ddin_cond, "TIME", col_1, z4_lbl, trim_scale, "#222222", "TIME Jack Column"))
+    svg_parts.append(render_font_text(ddin_cond, "SHAPE", col_2, z4_lbl, trim_scale, "#222222", "SHAPE Jack Column"))
+    svg_parts.append(render_font_text(ddin_cond, "STEPS", col_3, z4_lbl, trim_scale, "#222222", "STEPS Jack Column"))
+    svg_parts.append(group_header("DOWN", z4_dn_hdr))
 
-    # Zone 4: I/O Jacks (13.00mm pitch: 78.50, 91.50, 104.50, 117.50 -> Labels -5.00mm)
-    svg_parts.append(render_font_text(ddin_cond, "UP TIME", col_1, 73.500, trim_scale, "#222222", "UP TIME Jack"))
-    svg_parts.append(render_font_text(ddin_cond, "UP SHAPE", col_2, 73.500, trim_scale, "#222222", "UP SHAPE Jack"))
-    svg_parts.append(render_font_text(ddin_cond, "UP STEPS", col_3, 73.500, trim_scale, "#222222", "UP STEPS Jack"))
+    # Gates / Trigs
+    svg_parts.append(render_font_text(ddin_cond, "UP", p_col_1, r7_lbl, trim_scale, "#222222", "UP GATE"))
+    svg_parts.append(render_font_text(ddin_cond, "EOU", p_col_2, r7_lbl, trim_scale, "#222222", "EOU TRIG"))
+    svg_parts.append(render_font_text(ddin_cond, "DOWN", p_col_3, r7_lbl, trim_scale, "#222222", "DOWN GATE"))
+    svg_parts.append(render_font_text(ddin_cond, "EOD", p_col_4, r7_lbl, trim_scale, "#222222", "EOD TRIG"))
 
-    svg_parts.append(render_font_text(ddin_cond, "DOWN TIME", col_1, 86.500, trim_scale, "#222222", "DOWN TIME Jack"))
-    svg_parts.append(render_font_text(ddin_cond, "DOWN SHAPE", col_2, 86.500, trim_scale, "#222222", "DOWN SHAPE Jack"))
-    svg_parts.append(render_font_text(ddin_cond, "DOWN STEPS", col_3, 86.500, trim_scale, "#222222", "DOWN STEPS Jack"))
-
-    svg_parts.append(render_font_text(ddin_cond, "UP", p_col_1, 99.500, trim_scale, "#222222", "UP GATE"))
-    svg_parts.append(render_font_text(ddin_cond, "EOU", p_col_2, 99.500, trim_scale, "#222222", "EOU TRIG"))
-    svg_parts.append(render_font_text(ddin_cond, "DOWN", p_col_3, 99.500, trim_scale, "#222222", "DOWN GATE"))
-    svg_parts.append(render_font_text(ddin_cond, "EOD", p_col_4, 99.500, trim_scale, "#222222", "EOD TRIG"))
-
-    svg_parts.append(render_font_text(ddin_cond, "IN", p_col_1, 112.500, trim_scale, "#222222", "IN JACK"))
-    svg_parts.append(render_font_text(ddin_cond, "SLEW", p_col_2, 112.500, trim_scale, "#222222", "SLEW JACK"))
-    svg_parts.append(render_font_text(ddin_cond, "STEP", p_col_3, 112.500, trim_scale, "#222222", "STEP JACK"))
-    svg_parts.append(render_font_text(ddin_cond, "TRIG", p_col_4, 112.500, trim_scale, "#222222", "STEP TRIG"))
+    # Main signal I/O
+    svg_parts.append(render_font_text(ddin_cond, "IN", p_col_1, r8_lbl, trim_scale, "#222222", "IN JACK"))
+    svg_parts.append(render_font_text(ddin_cond, "SLEW", p_col_2, r8_lbl, trim_scale, "#222222", "SLEW JACK"))
+    svg_parts.append(render_font_text(ddin_cond, "STEP", p_col_3, r8_lbl, trim_scale, "#222222", "STEP JACK"))
+    svg_parts.append(render_font_text(ddin_cond, "TRIG", p_col_4, r8_lbl, trim_scale, "#222222", "STEP TRIG"))
 
     svg_parts.append('</svg>\n')
     svg_content = "\n".join(svg_parts)
 
     out_file = 'res/SteppedSlew.svg'
-    import sys
-    sys.path.insert(0, 'scratch')
     from skin_generator_helper import write_triple_skins
     write_triple_skins('SteppedSlew', svg_content)
     print(f"Generated {out_file} successfully.")

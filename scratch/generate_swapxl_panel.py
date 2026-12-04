@@ -1,3 +1,4 @@
+import sys
 import os
 import re
 from pathlib import Path
@@ -16,6 +17,8 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 import pathops
 import cairosvg
+sys.path.insert(0, 'scratch')
+from skin_generator_helper import get_palette_badge_svg
 from PIL import Image, ImageDraw
 
 def clean_svg_path_numbers(d_str):
@@ -120,10 +123,7 @@ def generate_panel(skin):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
         f'  <!-- Panel Background: 10 HP ({panel_w:.2f} mm x {panel_h:.2f} mm) -->',
         f'  <rect x="0" y="0" width="{panel_w:.2f}" height="{panel_h:.2f}" fill="{bg_color}" />',
-        '  <!-- Left Edge Color Badge (Default placeholder: #5d5d5d per docs/module_design.md Section 8) -->',
-        '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />',
-        '  </g>',
+        get_palette_badge_svg('SwapXL', 50.80),
         '',
         '  <!-- Zone 1: Header & Title (Fixed Y = 8.000 mm) -->',
         render_text_centered(ddin_bold, 'SWAP XL', panel_w / 2.0, 8.000, 0.005644, title_color, 'SWAP XL'),

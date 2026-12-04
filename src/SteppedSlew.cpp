@@ -300,47 +300,47 @@ struct SteppedSlewWidget : ModuleWidget {
 		const double p_col_3 = 37.313;
 		const double p_col_4 = 50.980;
 
-		// ---------------- Row 1: Primary Knobs (UP) (Center Y = 19.50 mm) ----------------
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_1, 19.50)), module, SteppedSlew::TIME_UP_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_2, 19.50)), module, SteppedSlew::SHAPE_UP_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_3, 19.50)), module, SteppedSlew::STEPS_UP_PARAM));
+		// ---------------- Row 1: Primary Knobs (UP) (Center Y = 21.60 mm) ----------------
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_1, 21.60)), module, SteppedSlew::TIME_UP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_2, 21.60)), module, SteppedSlew::SHAPE_UP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_3, 21.60)), module, SteppedSlew::STEPS_UP_PARAM));
 
-		// ---------------- Row 2: Primary Knobs (DOWN) (Center Y = 36.50 mm) ----------------
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_1, 36.50)), module, SteppedSlew::TIME_DOWN_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_2, 36.50)), module, SteppedSlew::SHAPE_DOWN_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_3, 36.50)), module, SteppedSlew::STEPS_DOWN_PARAM));
+		// ---------------- Row 2: Primary Knobs (DOWN) (Center Y = 35.80 mm) ----------------
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_1, 35.80)), module, SteppedSlew::TIME_DOWN_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_2, 35.80)), module, SteppedSlew::SHAPE_DOWN_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_3, 35.80)), module, SteppedSlew::STEPS_DOWN_PARAM));
 
-		// ---------------- Row 3: Attenuverters (UP CV) (Center Y = 52.00 mm) ----------------
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_1, 52.00)), module, SteppedSlew::TIME_UP_ATTEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_2, 52.00)), module, SteppedSlew::SHAPE_UP_ATTEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_3, 52.00)), module, SteppedSlew::STEPS_UP_ATTEN_PARAM));
+		// ---------------- Row 3: Attenuverters (UP CV) (Center Y = 53.00 mm) ----------------
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_1, 53.00)), module, SteppedSlew::TIME_UP_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_2, 53.00)), module, SteppedSlew::SHAPE_UP_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_3, 53.00)), module, SteppedSlew::STEPS_UP_ATTEN_PARAM));
 
-		// ---------------- Row 4: Attenuverters (DOWN CV) (Center Y = 63.00 mm) ----------------
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_1, 63.00)), module, SteppedSlew::TIME_DOWN_ATTEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_2, 63.00)), module, SteppedSlew::SHAPE_DOWN_ATTEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_3, 63.00)), module, SteppedSlew::STEPS_DOWN_ATTEN_PARAM));
+		// ---------------- Row 4: Attenuverters (DOWN CV) (Center Y = 63.60 mm) ----------------
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_1, 63.60)), module, SteppedSlew::TIME_DOWN_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_2, 63.60)), module, SteppedSlew::SHAPE_DOWN_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_3, 63.60)), module, SteppedSlew::STEPS_DOWN_ATTEN_PARAM));
 
-		// ---------------- Row 5: Jacks (UP CV Inputs) (Center Y = 78.50 mm) ----------------
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_1, 78.50)), module, SteppedSlew::TIME_UP_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_2, 78.50)), module, SteppedSlew::SHAPE_UP_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_3, 78.50)), module, SteppedSlew::STEPS_UP_CV_INPUT));
+		// ---------------- Row 5: Jacks (UP CV Inputs) (Center Y = 79.90 mm) ----------------
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_1, 79.90)), module, SteppedSlew::TIME_UP_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_2, 79.90)), module, SteppedSlew::SHAPE_UP_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_3, 79.90)), module, SteppedSlew::STEPS_UP_CV_INPUT));
 
 		// Up Step LED
-		addChild(createLightCentered<SmallLight<YellowLight>>(mm2px(Vec(56.80, 78.50)), module, SteppedSlew::STEP_UP_LIGHT));
+		addChild(createLightCentered<SmallLight<YellowLight>>(mm2px(Vec(56.80, 79.90)), module, SteppedSlew::STEP_UP_LIGHT));
 
-		// ---------------- Row 6: Jacks (DOWN CV Inputs) (Center Y = 91.50 mm) ----------------
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_1, 91.50)), module, SteppedSlew::TIME_DOWN_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_2, 91.50)), module, SteppedSlew::SHAPE_DOWN_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_3, 91.50)), module, SteppedSlew::STEPS_DOWN_CV_INPUT));
+		// ---------------- Row 6: Jacks (DOWN CV Inputs) (Center Y = 92.30 mm) ----------------
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_1, 92.30)), module, SteppedSlew::TIME_DOWN_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_2, 92.30)), module, SteppedSlew::SHAPE_DOWN_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_3, 92.30)), module, SteppedSlew::STEPS_DOWN_CV_INPUT));
 
 		// Down Step LED
-		addChild(createLightCentered<SmallLight<YellowLight>>(mm2px(Vec(56.80, 91.50)), module, SteppedSlew::STEP_DOWN_LIGHT));
+		addChild(createLightCentered<SmallLight<YellowLight>>(mm2px(Vec(56.80, 92.30)), module, SteppedSlew::STEP_DOWN_LIGHT));
 
-		// ---------------- Row 7: Jacks (Gates / Trigs) (Center Y = 104.50 mm) ----------------
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_1, 104.50)), module, SteppedSlew::UP_GATE_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_2, 104.50)), module, SteppedSlew::EOU_TRIG_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_3, 104.50)), module, SteppedSlew::DOWN_GATE_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_4, 104.50)), module, SteppedSlew::EOD_TRIG_OUTPUT));
+		// ---------------- Row 7: Jacks (Gates / Trigs) (Center Y = 104.80 mm) ----------------
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_1, 104.80)), module, SteppedSlew::UP_GATE_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_2, 104.80)), module, SteppedSlew::EOU_TRIG_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_3, 104.80)), module, SteppedSlew::DOWN_GATE_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_4, 104.80)), module, SteppedSlew::EOD_TRIG_OUTPUT));
 
 		// ---------------- Row 8: Jacks (Main Signal I/O) (Center Y = 117.50 mm) ----------------
 		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(p_col_1, 117.50)), module, SteppedSlew::SIGNAL_INPUT));
@@ -470,7 +470,7 @@ struct SteppedSlewWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.11");
+		garmire::addModuleVersionMenuItem(menu, "2.12");
 	}
 };
 

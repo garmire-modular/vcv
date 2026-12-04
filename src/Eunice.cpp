@@ -458,16 +458,16 @@ struct EuniceWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_b, 40.00)), module, Eunice::SLEW_RISE_PARAM));
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_c, 40.00)), module, Eunice::SLEW_FALL_PARAM));
 
-		// ---------------- Row 3: Attenuverters (Center Y = 56.00 mm) ----------------
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_a, 56.00)), module, Eunice::RATE_CV_ATTEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_b, 56.00)), module, Eunice::DIST_CV_ATTEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_c, 56.00)), module, Eunice::CORR_CV_ATTEN_PARAM));
+		// ---------------- Row 3: Attenuverters (Center Y = 58.00 mm) ----------------
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_a, 58.00)), module, Eunice::RATE_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_b, 58.00)), module, Eunice::DIST_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_c, 58.00)), module, Eunice::CORR_CV_ATTEN_PARAM));
 
-		// ---------------- Row 4: IN Attenuverter & Slew Attenuverters (Center Y = 68.00 mm) ----------------
+		// ---------------- Row 4: IN Attenuverter & Slew Attenuverters (Center Y = 69.50 mm) ----------------
 		// Order: IN, RISE, FALL
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_a, 68.00)), module, Eunice::IN_ATTEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_b, 68.00)), module, Eunice::SLEW_RISE_CV_ATTEN_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_c, 68.00)), module, Eunice::SLEW_FALL_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_a, 69.50)), module, Eunice::IN_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_b, 69.50)), module, Eunice::SLEW_RISE_CV_ATTEN_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_c, 69.50)), module, Eunice::SLEW_FALL_CV_ATTEN_PARAM));
 
 		// ---------------- Row 5: Jacks (Center Y = 89.50 mm) ----------------
 		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_a, 89.50)), module, Eunice::SIGNAL_INPUT));
@@ -573,7 +573,7 @@ struct EuniceWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 };
 

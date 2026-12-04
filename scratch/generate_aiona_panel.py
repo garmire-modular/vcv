@@ -112,7 +112,6 @@ def main():
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (Placeholder #5d5d5d per Section 7.6.2) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
         '  <!-- Time LCD Display Bezel & Frame (Center X = 20.32 mm, Center Y = 16.50 mm, W = 34.00 mm, H = 8.50 mm) -->',

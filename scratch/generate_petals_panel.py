@@ -96,7 +96,7 @@ def main():
         render_section_divider(52.50, panel_w),
         '',
         '  <!-- Delineator Line 2 -->',
-        render_section_divider(80.50, panel_w),
+        render_section_divider(81.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
@@ -106,15 +106,14 @@ def main():
     svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y"))
 
     # Attenuverters (D-DINCondensed, 8pt = 0.002822)
-    svg_parts.append(render_font_text(ddin_cond, "X PETALS", 7.62, 68.500, trim_scale, "#222222", "X PETALS CV Trim"))
-    svg_parts.append(render_font_text(ddin_cond, "Y PETALS", 22.86, 68.500, trim_scale, "#222222", "Y PETALS CV Trim"))
+    svg_parts.append(render_font_text(ddin_cond, "PETALS", 15.24, 68.500, trim_scale, "#222222", "PETALS CV Trim"))
 
-    # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
-    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))
-    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#222222", "Y"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#222222", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "PETALS", 15.24, 97.500, trim_scale, "#222222", "PETALS CV"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#222222", "OUT"))
+    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, uniform 13.00mm pitch: 92.00, 105.00, 118.00)
+    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 85.800, trim_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 85.800, trim_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 89.200, trim_scale, "#222222", "IN"))
+    svg_parts.append(render_font_text(ddin_cond, "PETALS", 15.24, 102.200, trim_scale, "#222222", "PETALS CV"))
+    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 115.200, trim_scale, "#222222", "OUT"))
 
     svg_parts.append('</svg>\n')
 

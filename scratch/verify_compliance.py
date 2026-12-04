@@ -144,6 +144,9 @@ def check_svg_file(filepath):
         if ver_str.startswith("v2.26") or ver_str.startswith("v2.25"):
             warnings.append(f"Faceplate version is '{ver_str}'. Ensure module version is independent (e.g. v1.0.x) and not matching the suite version v2.26.0 (AGENTS.md Section 2)")
 
+    # 3b. Palette badge authority: colors + width synced from scratch/palette/palette.json (docs/module_design.md A4)
+    errors.extend(check_palette_badge(filepath, content))
+
     # 4. Medium-skin SVG geometry & color authority checks (only on 3U 128.5mm module faceplates, Medium skin)
     is_faceplate = bool(re.search(r'viewBox="0 0 [\d.]+ 128\.50*"', content))
     is_base_medium = not (filepath.endswith("_Light.svg") or filepath.endswith("_Dark.svg"))
@@ -153,6 +156,55 @@ def check_svg_file(filepath):
         warnings.extend(svg_warnings)
 
     return errors, warnings
+
+
+_PALETTE = None
+
+
+def _load_palette():
+    global _PALETTE
+    if _PALETTE is None:
+        try:
+            with open("scratch/palette/palette.json", "r", encoding="utf-8") as f:
+                _PALETTE = json.load(f)
+        except Exception:
+            _PALETTE = {}
+    return _PALETTE
+
+
+def check_palette_badge(filepath, content):
+    """Badge band colors must exactly match palette.json; width 1.35mm (<=31mm panels) or 2.54mm (wider)."""
+    errors = []
+    base = os.path.splitext(os.path.basename(filepath))[0]
+    slug = re.sub(r'_(Light|Dark)$', '', base)
+    pal = _load_palette()
+    if slug not in pal:
+        return errors
+    m_vb = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', content)
+    if not m_vb:
+        return errors
+    panel_w = float(m_vb.group(1))
+    exp_w = 1.35 if panel_w <= 31.0 else 2.54
+    exp_hex = [b['hex'].upper() for b in pal[slug].get('bands', [])]
+    bm = re.search(r'<g id="palette-badge">(.*?)</g>', content, re.S)
+    if not bm:
+        errors.append(f"Missing <g id=\"palette-badge\"> (expected bands {exp_hex} from scratch/palette/palette.json)")
+        return errors
+    act_hex, widths = [], []
+    for r in re.finditer(r'<rect[^>]+>', bm.group(1)):
+        tag = r.group(0)
+        fm = re.search(r'fill="(#[0-9a-fA-F]{6})"', tag)
+        wm = re.search(r'width="([\d.]+)"', tag)
+        if fm:
+            act_hex.append(fm.group(1).upper())
+        if wm:
+            widths.append(float(wm.group(1)))
+    if act_hex != exp_hex:
+        errors.append(f"Palette badge colors {act_hex} do not match scratch/palette/palette.json {exp_hex}; use skin_generator_helper.get_palette_badge_svg()")
+    bad_w = [w for w in widths if abs(w - exp_w) > 0.05]
+    if bad_w or not widths:
+        errors.append(f"Palette badge width {sorted(set(widths))} must be {exp_w:.2f}mm for a {panel_w:.2f}mm panel (docs/module_design.md A4)")
+    return errors
 
 
 def _parse_path_bbox(d):
@@ -235,7 +287,8 @@ def _extract_svg_geometry(content):
                 y1 = max(ty + bb[1] * sy, ty + bb[3] * sy)
                 glyphs.append({
                     'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1,
-                    'tx': tx, 'ty': ty, 'scale': abs(sx)
+                    'tx': tx, 'ty': ty, 'scale': abs(sx),
+                    'd': re.sub(r'\s+', ' ', elem.attrib['d']).strip()
                 })
         for c in elem:
             walk(c, tx, ty, sx, sy, now_badge)
@@ -256,12 +309,13 @@ def _extract_svg_geometry(content):
                     lb['y0'] = min(lb['y0'], g['y0'])
                     lb['x1'] = max(lb['x1'], g['x1'])
                     lb['y1'] = max(lb['y1'], g['y1'])
+                    lb['sig'].append(g['d'])
                     placed = True
                     break
         if not placed:
             labels.append({
                 'x0': g['x0'], 'y0': g['y0'], 'x1': g['x1'], 'y1': g['y1'],
-                'ty': g['ty'], 'scale': g['scale']
+                'ty': g['ty'], 'scale': g['scale'], 'sig': [g['d']]
             })
     return panel_w, glyphs, labels, dividers, badges, rings
 
@@ -448,6 +502,18 @@ def check_svg_layout_and_color(filepath, content):
         if len(pts) > 1 and (max(pts) - min(pts)) > 0.4:
             errors.append(f"Mixed font point sizes {pts} on same horizontal row Y~{ry:.2f}mm")
 
+    # 5b. Non-duplication standard (docs/module_design.md A1): no identical adjacent labels on the same row
+    row_groups = defaultdict(list)
+    for lb in labels:
+        if lb['ty'] < 10.5 or len(lb.get('sig', [])) < 2:
+            continue
+        row_groups[(round(lb['ty'] * 2.0) / 2.0, round(lb['scale'], 5))].append(lb)
+    for (ry, _sc), rlbs in sorted(row_groups.items()):
+        rlbs.sort(key=lambda l: l['x0'])
+        for a, b in zip(rlbs, rlbs[1:]):
+            if a['sig'] == b['sig']:
+                errors.append(f"Duplicate adjacent label on row Y~{ry:.2f}mm at X={a['x0']:.2f} and X={b['x0']:.2f}; use a single centered row label (docs/module_design.md A1)")
+
     # 6. C++ Widget vs SVG Label overlap + Missing RANGE/Trimpot labels
     slug = os.path.splitext(os.path.basename(filepath))[0]
     cpp_candidates = [f"src/{slug}.cpp", f"src/{slug}Module.cpp"]
@@ -486,8 +552,11 @@ def check_generator_script(filepath):
     content = open(filepath, 'r', encoding='utf-8', errors='ignore').read()
     lines = content.splitlines()
     for idx, line in enumerate(lines, start=1):
-        if re.search(r'baseline_y\s*<\s*50', line):
-            errors.append(f"Line {idx}: Banned 'baseline_y < 50' font-selection heuristic; specify explicit D-DINCondensed-Bold (10pt) vs D-DINCondensed (8pt) per control role")
+        if re.search(r'baseline_y\s*[<>]=?\s*\d', line) and not line.strip().startswith('#'):
+            errors.append(f"Line {idx}: Banned 'baseline_y' threshold font-selection heuristic; specify explicit D-DINCondensed-Bold (10pt) vs D-DINCondensed (8pt) per control role")
+        # Ban hardcoded placeholder palette badges (must come from palette.json via skin_generator_helper)
+        if re.search(r'fill=\\?"#5[dD]5[dD]5[dD]\\?"', line) and 'badge' in content.lower() and 'width=' in line:
+            errors.append(f"Line {idx}: Hardcoded #5d5d5d placeholder palette badge; use skin_generator_helper.get_palette_badge_svg(slug, panel_w)")
         # Check for redundant " CV" in trimpot label strings (literal first arg in Zone 3 / trim comments)
         ctx = line.lower()
         if ('trim' in ctx or 'atten' in ctx or 'zone 3' in ctx) and not line.strip().startswith('#'):

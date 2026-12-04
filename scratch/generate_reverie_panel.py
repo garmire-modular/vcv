@@ -118,7 +118,6 @@ def render_skin(skin: dict):
 
     # Palette Badge
     svg.append('  <g id="palette-badge">')
-    svg.append('    <rect x="0" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />')
     svg.append('  </g>')
 
     # Header: Module Title (centered at W/2 = 50.80 mm) & Version Tag

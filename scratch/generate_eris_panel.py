@@ -115,7 +115,6 @@ def main():
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (New module default placeholder: #5d5d5d neutral gray per AGENTS.md 7.6.2) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
         render_section_divider(57.00, panel_w),
@@ -157,9 +156,10 @@ def main():
     svg_parts.append(render_qs_text(ddin_cond, "MODEL", col_x[2], 62.000, 0.002822, "#222222", "MODEL CV Trim Label", pt_size=8.0))
     svg_parts.append(render_qs_text(ddin_cond, "COMPLEX", col_x[3], 62.000, 0.002822, "#222222", "COMPLEX CV Trim Label", pt_size=8.0))
 
-    svg_parts.append(render_qs_text(ddin_cond, "ORBIT", col_x[1], 73.000, 0.002822, "#222222", "ORBIT CV Trim Label", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "RATE", col_x[2], 73.000, 0.002822, "#222222", "RATE CV Trim Label", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "Z OUT", col_x[3], 73.000, 0.002822, "#222222", "Z OUT Trim Label", pt_size=8.0))
+    # Brick-offset Row 2 trimpots halfway between Row 1 cols [8.16, 23.16, 38.16, 53.16]
+    svg_parts.append(render_qs_text(ddin_cond, "ORBIT", 15.66, 73.000, 0.002822, "#222222", "ORBIT CV Trim Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "RATE", 30.66, 73.000, 0.002822, "#222222", "RATE CV Trim Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Z OUT", 45.66, 73.000, 0.002822, "#222222", "Z OUT Trim Label", pt_size=8.0))
 
     # Zone 4: I/O Jacks (8pt Regular)
     svg_parts.append(render_qs_text(ddin_cond, "FREQ", col_x[0], 87.000, 0.002822, "#222222", "FREQ Jack Label", pt_size=8.0))

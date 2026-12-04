@@ -139,12 +139,9 @@ def main():
     svg_parts.append(render_qs_text(ddin_cond_bold, "PHASE", cx_mid, 38.800, 0.003528, "#222222", "Row 3 Phase Header", pt_size=10.0))
 
     # Zone 3: Trimpots (3 rows at Y = 57.00, 66.50, 76.00)
-    svg_parts.append(render_qs_text(ddin_cond, "X BLEED", kx_left, 53.100, 0.002822, "#222222", "X Bleed CV Trim", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "Y BLEED", kx_right, 53.100, 0.002822, "#222222", "Y Bleed CV Trim", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "X FDBK", kx_left, 62.500, 0.002822, "#222222", "X Fdbk CV Trim", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "Y FDBK", kx_right, 62.500, 0.002822, "#222222", "Y Fdbk CV Trim", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "X PHASE", kx_left, 72.000, 0.002822, "#222222", "X Phase CV Trim", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "Y PHASE", kx_right, 72.000, 0.002822, "#222222", "Y Phase CV Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "BLEED", cx_mid, 53.100, 0.002822, "#222222", "Bleed CV Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "FDBK", cx_mid, 62.500, 0.002822, "#222222", "Fdbk CV Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "PHASE", cx_mid, 72.000, 0.002822, "#222222", "Phase CV Trim", pt_size=8.0))
 
     # Zone 4: I/O Jacks (10 HP, 4 cols: 7.90, 19.57, 31.23, 42.90)
     col_x = [7.90, 19.57, 31.23, 42.90]
@@ -158,8 +155,7 @@ def main():
         svg_parts.append(render_qs_text(ddin_cond, lbl, cx, 92.800, 0.002822, "#222222", f"{lbl} CV", pt_size=8.0))
 
     # Jack Row 3 (Phase CV at Y = 108.00 mm, at kx_left and kx_right)
-    svg_parts.append(render_qs_text(ddin_cond, "X PHASE", kx_left, 103.500, 0.002822, "#222222", "X Phase CV", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "Y PHASE", kx_right, 103.500, 0.002822, "#222222", "Y Phase CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "PHASE", cx_mid, 103.500, 0.002822, "#222222", "Phase CV", pt_size=8.0))
 
     # Jack Row 4 (Signal Outputs at Y = 118.70 mm)
     for lbl, cx in zip(["X1 OUT", "Y1 OUT", "X2 OUT", "Y2 OUT"], col_x):

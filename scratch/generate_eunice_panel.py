@@ -103,14 +103,13 @@ def main():
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.2f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge: Default Placeholder #5d5d5d (Centered 88.9mm, Flush X=0) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Above Attenuverters at Y = 49.00mm) -->',
-        render_section_divider(49.00, panel_w),
+        '  <!-- Delineator Line 1 (Above Attenuverters at Y = 48.50mm) -->',
+        render_section_divider(48.50, panel_w),
         '',
-        '  <!-- Delineator Line 2 (Above I/O Jacks at Y = 77.00mm) -->',
-        render_section_divider(77.00, panel_w),
+        '  <!-- Delineator Line 2 (Above I/O Jacks at Y = 76.50mm) -->',
+        render_section_divider(76.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
@@ -131,15 +130,15 @@ def main():
     svg_parts.append(render_qs_text(ddin_cond, "T&H", col_a + 4.70, 44.50, 0.002822, "#222222", "T&H POS", pt_size=8.0))
 
     # ---------------- Zone 3: CV Attenuverters ----------------
-    # Row 3 Trimpots (Center Y = 56.00, Baseline Y = 51.50)
-    svg_parts.append(render_qs_text(ddin_cond, "RATE", col_a, 51.50, 0.002822, "#222222", "RATE TRIM", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "DIST", col_b, 51.50, 0.002822, "#222222", "DIST TRIM", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "CORR", col_c, 51.50, 0.002822, "#222222", "CORR TRIM", pt_size=8.0))
+    # Row 3 Trimpots (Center Y = 58.00, Baseline Y = 53.50)
+    svg_parts.append(render_qs_text(ddin_cond, "RATE", col_a, 53.50, 0.002822, "#222222", "RATE TRIM", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "DIST", col_b, 53.50, 0.002822, "#222222", "DIST TRIM", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "CORR", col_c, 53.50, 0.002822, "#222222", "CORR TRIM", pt_size=8.0))
 
-    # Row 4 Trimpots (Center Y = 68.00, Baseline Y = 63.50): IN, RISE, FALL
-    svg_parts.append(render_qs_text(ddin_cond, "IN", col_a, 63.50, 0.002822, "#222222", "IN TRIM", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "RISE", col_b, 63.50, 0.002822, "#222222", "RISE TRIM", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "FALL", col_c, 63.50, 0.002822, "#222222", "FALL TRIM", pt_size=8.0))
+    # Row 4 Trimpots (Center Y = 69.50, Baseline Y = 65.00): IN, RISE, FALL
+    svg_parts.append(render_qs_text(ddin_cond, "IN", col_a, 65.00, 0.002822, "#222222", "IN TRIM", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "RISE", col_b, 65.00, 0.002822, "#222222", "RISE TRIM", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "FALL", col_c, 65.00, 0.002822, "#222222", "FALL TRIM", pt_size=8.0))
 
     # ---------------- Zone 4: I/O Jacks ----------------
     # Row 5 Jacks (Center Y = 89.50, Baseline Y = 82.50)
@@ -155,7 +154,7 @@ def main():
     # Row 7 Jacks (Fixed Bottom Center Y = 118.00, Baseline Y = 111.00)
     svg_parts.append(render_qs_text(ddin_cond, "RISE", col_a, 111.00, 0.002822, "#222222", "RISE CV", pt_size=8.0))
     svg_parts.append(render_qs_text(ddin_cond, "FALL", col_b, 111.00, 0.002822, "#222222", "FALL CV", pt_size=8.0))
-    svg_parts.append(render_qs_text(qs_font, "T&H", col_c, 111.00, 0.002200, "#1c1c1c", "T&H OUT"))
+    svg_parts.append(render_qs_text(ddin_cond, "T&H", col_c, 111.00, 0.002822, "#222222", "T&H OUT", pt_size=8.0))
 
     svg_parts.append('</svg>\n')
     svg_content = "\n".join(svg_parts)

@@ -107,10 +107,8 @@ def main():
     svg_parts.append(render_font_text(ddin_cond_bold, "SLOPE", 15.24, 34.500, knob_scale, "#222222", "SLOPE Group Header"))
 
     # Attenuverters (D-DINCondensed, 8pt = 0.002822)
-    svg_parts.append(render_font_text(ddin_cond, "X SMOOTH", 7.62, 56.500, trim_scale, "#222222", "X SMOOTH CV Trim"))
-    svg_parts.append(render_font_text(ddin_cond, "Y SMOOTH", 22.86, 56.500, trim_scale, "#222222", "Y SMOOTH CV Trim"))
-    svg_parts.append(render_font_text(ddin_cond, "X SLOPE", 7.62, 68.500, trim_scale, "#222222", "X SLOPE CV Trim"))
-    svg_parts.append(render_font_text(ddin_cond, "Y SLOPE", 22.86, 68.500, trim_scale, "#222222", "Y SLOPE CV Trim"))
+    svg_parts.append(render_font_text(ddin_cond, "SMOOTH", 15.24, 56.500, trim_scale, "#222222", "SMOOTH CV Trim"))
+    svg_parts.append(render_font_text(ddin_cond, "SLOPE", 15.24, 68.500, trim_scale, "#222222", "SLOPE CV Trim"))
 
     # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
     svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))

@@ -105,7 +105,6 @@ def get_palette_badge_svg(module_name="Ildacord"):
             print(f"Warning: could not load palette.json: {e}")
     return '''  <!-- Left Edge Color Badge (Placeholder #5d5d5d) -->
   <g id="palette-badge">
-    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>
   </g>'''
 
 
@@ -154,7 +153,7 @@ def generate_ildacord_svg(skin):
         get_palette_badge_svg("Ildacord"),
         '',
         '  <!-- ZONE 1: HEADER & TITLE -->',
-        render_text(ddin_bold, "ILDACORD", mid_x, 8.000, s_title, title_color, "ILDACORD"),
+        render_text(ddin_bold, "ILDACord", mid_x, 8.000, s_title, title_color, "ILDACord"),
         '',
         '  <!-- Top Capture Preview & Buffer Monitor Bezel (X = 9.48..51.48 mm, Y = 11.00..38.00 mm) -->',
         f'  <rect x="9.480" y="11.000" width="42.000" height="27.000" rx="1.500" fill="#101014" stroke="{ring_color}" stroke-width="0.350"/>',

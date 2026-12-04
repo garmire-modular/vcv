@@ -15,6 +15,9 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 import pathops
 import cairosvg
+import sys
+sys.path.insert(0, 'scratch')
+from skin_generator_helper import get_palette_badge_svg
 
 def clean_svg_path_numbers(d_str):
     d_str = re.sub(r'([MLHVCSQTAZmlhvcsqtaz])', r' \1 ', d_str)
@@ -77,10 +80,7 @@ def generate_serqet_panel(skin):
     svg.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">')
     svg.append(f'  <rect x="0" y="0" width="{panel_w:.2f}" height="{panel_h:.2f}" fill="{bg_color}" />')
     
-    # Palette badge (Placeholder: #5d5d5d, 2.54mm width, 88.90mm height, centered vertically)
-    svg.append('  <g id="palette-badge">')
-    svg.append('    <rect x="0" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />')
-    svg.append('  </g>')
+    svg.append(get_palette_badge_svg('Serqet', panel_w))
     
     # ── ZONE 1: HEADER & TITLE ──
     # Module Title: Fixed Y = 8.000 mm (D-DIN-Bold 16 pt, centered)
@@ -99,10 +99,10 @@ def generate_serqet_panel(skin):
     svg.append('  <!-- Scope 2: Main Out Bezel -->')
     svg.append(f'  <rect x="{main_x:.2f}" y="{main_y:.2f}" width="{main_w:.2f}" height="{main_h:.2f}" rx="1.5" ry="1.5" fill="#111111" stroke="{scope_bezel}" stroke-width="0.8" />')
     
-    # ── CUE BUTTONS & SCOPE LABELS (Y = 80.00 mm, Y baseline = 81.75 mm) ──
+    # ── CUE BUTTONS & SCOPE LABELS (Y = 80.00 mm, Y baseline = 81.00 mm) ──
     # CH 1 cue button: Center X: 7, Center Y: 80
     # CH 2 cue button: Center X: 67, Center Y: 80
-    lbl_y = 81.75
+    lbl_y = 81.00
     
     svg.append(render_text(ddin_cond_bold, 'CH 1', 13.00, lbl_y, 8.0, label_color))
     svg.append(render_text(ddin_cond_bold, 'CUE MONITOR', 37.00, lbl_y, 8.0, label_color))

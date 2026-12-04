@@ -376,7 +376,7 @@ struct OctaviaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.12");
+		garmire::addModuleVersionMenuItem(menu, "1.13");
 	}
 
 	OctaviaWidget(Octavia* module) {

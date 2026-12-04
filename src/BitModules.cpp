@@ -161,7 +161,7 @@ struct BaseBitModule : Module {
 struct BaseBitWidget : ModuleWidget {
 	SvgPanel* panel = nullptr;
 	std::string slugName;
-	std::string moduleVersion = "2.01";
+	std::string moduleVersion = "2.02";
 	BaseBitModule::SkinTheme currentTheme = BaseBitModule::THEME_MEDIUM;
 
 	void setTheme(BaseBitModule::SkinTheme theme) {
@@ -192,7 +192,7 @@ struct BaseBitWidget : ModuleWidget {
 		}
 	}
 
-	BaseBitWidget(BaseBitModule* module, const char* svgPath, const char* versionStr = "2.01") : moduleVersion(versionStr ? versionStr : "2.01") {
+	BaseBitWidget(BaseBitModule* module, const char* svgPath, const char* versionStr = "2.02") : moduleVersion(versionStr ? versionStr : "2.02") {
 		setModule(module);
 
 		// Extract slug from svgPath (e.g. "res/BitMorton.svg" -> "BitMorton")
@@ -350,7 +350,7 @@ struct BitMortonModule : BaseBitModule {
 	}
 };
 struct BitMortonWidget : BaseBitWidget {
-	BitMortonWidget(BitMortonModule* module) : BaseBitWidget(module, "res/BitMorton.svg", "2.01") {}
+	BitMortonWidget(BitMortonModule* module) : BaseBitWidget(module, "res/BitMorton.svg", "2.02") {}
 };
 Model* modelBitMorton = createModel<BitMortonModule, BitMortonWidget>("BitMorton");
 
@@ -403,7 +403,7 @@ struct BitReverseModule : BaseBitModule {
 	}
 };
 struct BitReverseWidget : BaseBitWidget {
-	BitReverseWidget(BitReverseModule* module) : BaseBitWidget(module, "res/BitReverse.svg", "2.01") {}
+	BitReverseWidget(BitReverseModule* module) : BaseBitWidget(module, "res/BitReverse.svg", "2.02") {}
 };
 Model* modelBitReverse = createModel<BitReverseModule, BitReverseWidget>("BitReverse");
 
@@ -456,7 +456,7 @@ struct BitTransposeModule : BaseBitModule {
 	}
 };
 struct BitTransposeWidget : BaseBitWidget {
-	BitTransposeWidget(BitTransposeModule* module) : BaseBitWidget(module, "res/BitTranspose.svg", "2.01") {}
+	BitTransposeWidget(BitTransposeModule* module) : BaseBitWidget(module, "res/BitTranspose.svg", "2.02") {}
 };
 Model* modelBitTranspose = createModel<BitTransposeModule, BitTransposeWidget>("BitTranspose");
 
@@ -509,7 +509,7 @@ struct BitValancheModule : BaseBitModule {
 	}
 };
 struct BitValancheWidget : BaseBitWidget {
-	BitValancheWidget(BitValancheModule* module) : BaseBitWidget(module, "res/BitValanche.svg", "2.01") {}
+	BitValancheWidget(BitValancheModule* module) : BaseBitWidget(module, "res/BitValanche.svg", "2.02") {}
 };
 Model* modelBitValanche = createModel<BitValancheModule, BitValancheWidget>("BitValanche");
 
@@ -566,7 +566,7 @@ struct BitPermuteModule : BaseBitModule {
 	}
 };
 struct BitPermuteWidget : BaseBitWidget {
-	BitPermuteWidget(BitPermuteModule* module) : BaseBitWidget(module, "res/BitPermute.svg", "2.01") {}
+	BitPermuteWidget(BitPermuteModule* module) : BaseBitWidget(module, "res/BitPermute.svg", "2.02") {}
 };
 Model* modelBitPermute = createModel<BitPermuteModule, BitPermuteWidget>("BitPermute");
 
@@ -619,7 +619,7 @@ struct BitGrayBinModule : BaseBitModule {
 	}
 };
 struct BitGrayBinWidget : BaseBitWidget {
-	BitGrayBinWidget(BitGrayBinModule* module) : BaseBitWidget(module, "res/BitGrayBin.svg", "2.01") {}
+	BitGrayBinWidget(BitGrayBinModule* module) : BaseBitWidget(module, "res/BitGrayBin.svg", "2.02") {}
 };
 Model* modelBitGrayBin = createModel<BitGrayBinModule, BitGrayBinWidget>("BitGrayBin");
 
@@ -674,7 +674,7 @@ struct BitGaloisModule : BaseBitModule {
 	}
 };
 struct BitGaloisWidget : BaseBitWidget {
-	BitGaloisWidget(BitGaloisModule* module) : BaseBitWidget(module, "res/BitGalois.svg", "2.01") {}
+	BitGaloisWidget(BitGaloisModule* module) : BaseBitWidget(module, "res/BitGalois.svg", "2.02") {}
 };
 Model* modelBitGalois = createModel<BitGaloisModule, BitGaloisWidget>("BitGalois");
 
@@ -727,7 +727,7 @@ struct BitomataModule : BaseBitModule {
 	}
 };
 struct BitomataWidget : BaseBitWidget {
-	BitomataWidget(BitomataModule* module) : BaseBitWidget(module, "res/Bitomata.svg", "2.01") {}
+	BitomataWidget(BitomataModule* module) : BaseBitWidget(module, "res/Bitomata.svg", "2.02") {}
 };
 Model* modelBitomata = createModel<BitomataModule, BitomataWidget>("Bitomata");
 
@@ -780,6 +780,6 @@ struct BitHammingModule : BaseBitModule {
 	}
 };
 struct BitHammingWidget : BaseBitWidget {
-	BitHammingWidget(BitHammingModule* module) : BaseBitWidget(module, "res/BitHamming.svg", "2.01") {}
+	BitHammingWidget(BitHammingModule* module) : BaseBitWidget(module, "res/BitHamming.svg", "2.02") {}
 };
 Model* modelBitHamming = createModel<BitHammingModule, BitHammingWidget>("BitHamming");

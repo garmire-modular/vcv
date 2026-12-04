@@ -81,8 +81,87 @@ def apply_skin_theme(svg_content, skin_name):
 
     return svg_content
 
+def render_bracket_lines(cx, text_w, baseline_y, x_left, x_right, cap_h=2.0, gap=1.0, color='#222222', thickness=0.25):
+    """Subtle flanking horizontal bracket lines for a single centered group/row label
+    (docs/module_design.md A1 Non-Duplication Standard). Returns two thin rects on either
+    side of the centered label, vertically centred on the label's cap height."""
+    y = baseline_y - cap_h / 2.0 - thickness / 2.0
+    lx0, lx1 = x_left, cx - text_w / 2.0 - gap
+    rx0, rx1 = cx + text_w / 2.0 + gap, x_right
+    out = [f'  <!-- Group bracket lines (centered label at X={cx:.2f}, baseline {baseline_y:.2f}) -->']
+    if lx1 - lx0 > 0.5:
+        out.append(f'  <rect x="{lx0:.3f}" y="{y:.3f}" width="{lx1 - lx0:.3f}" height="{thickness:.3f}" fill="{color}" />')
+    if rx1 - rx0 > 0.5:
+        out.append(f'  <rect x="{rx0:.3f}" y="{y:.3f}" width="{rx1 - rx0:.3f}" height="{thickness:.3f}" fill="{color}" />')
+    return '\n'.join(out)
+
+
+def text_width_mm(font, text, scale):
+    cmap = font.getBestCmap()
+    hmtx = font['hmtx']
+    return sum(hmtx[cmap[ord(c)]][0] * scale if ord(c) in cmap else 500 * scale for c in str(text))
+
+
+_PALETTE_CACHE = None
+_PALETTE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'palette', 'palette.json')
+
+
+def load_palette():
+    """Loads scratch/palette/palette.json (authoritative badge source, keyed by slug)."""
+    global _PALETTE_CACHE
+    if _PALETTE_CACHE is None:
+        import json
+        with open(_PALETTE_PATH, 'r', encoding='utf-8') as f:
+            _PALETTE_CACHE = json.load(f)
+    return _PALETTE_CACHE
+
+
+def palette_badge_width(panel_w_mm):
+    """A4 standard: 1.35 mm on 3-6 HP panels (<= 31.0 mm), 2.54 mm on >= 8 HP panels."""
+    return 1.35 if panel_w_mm <= 31.0 else 2.54
+
+
+def get_palette_badge_svg(slug, panel_w_mm):
+    """Returns the <g id="palette-badge"> block for slug, synced from palette.json."""
+    pal = load_palette()
+    if slug not in pal:
+        raise KeyError(f"Module '{slug}' missing from scratch/palette/palette.json")
+    bw = palette_badge_width(panel_w_mm)
+    y = 19.800
+    lines = [
+        '  <!-- Left Edge Color Badge (Synced from scratch/palette/palette.json) -->',
+        '  <g id="palette-badge">',
+    ]
+    for b in pal[slug]['bands']:
+        h = float(b['heightMm'])
+        lines.append(f'    <rect x="0.000" y="{y:.3f}" width="{bw:.3f}" height="{h:.3f}" fill="{b["hex"].upper()}" stroke="none"/>')
+        y += h
+    lines.append('  </g>')
+    return '\n'.join(lines)
+
+
+def apply_palette_badge(svg_content, slug):
+    """Replaces (or inserts) the palette badge in svg_content with the palette.json-synced badge."""
+    pal = load_palette()
+    if slug not in pal:
+        return svg_content
+    m = re.search(r'viewBox="0 0 ([0-9.]+) ([0-9.]+)"', svg_content)
+    if not m:
+        return svg_content
+    badge = get_palette_badge_svg(slug, float(m.group(1)))
+    pat = re.compile(r'[ \t]*(?:<!--[^\n]*?Badge[^\n]*?-->\s*)?<g id="palette-badge">.*?</g>', re.S | re.I)
+    if pat.search(svg_content):
+        return pat.sub(lambda _m: badge, svg_content, count=1)
+    # Insert right after the background rect (first <rect ...> after <svg>)
+    bg = re.search(r'(<svg[^>]*>\s*(?:<!--.*?-->\s*)*<rect[^>]*/?>)', svg_content, re.S)
+    if bg:
+        return svg_content[:bg.end()] + '\n' + badge + svg_content[bg.end():]
+    return svg_content
+
+
 def write_triple_skins(slug, base_svg_content):
     """Writes Medium, Light, Dark SVGs for the given module slug."""
+    base_svg_content = apply_palette_badge(base_svg_content, slug)
     skins = [
         ('Medium', f'res/{slug}.svg'),
         ('Light', f'res/{slug}_Light.svg'),

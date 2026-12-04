@@ -204,33 +204,33 @@ struct HsvRgbWidget : ModuleWidget {
 		setPanel(panel);
 
 		// Main Knobs (Center X = 20.32mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 21.59)), module, HsvRgb::HUE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 40.00)), module, HsvRgb::SAT_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 58.41)), module, HsvRgb::VAL_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 19.50)), module, HsvRgb::HUE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 36.50)), module, HsvRgb::SAT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 53.50)), module, HsvRgb::VAL_PARAM));
 
-		// Small & Offset Mode Switch (X = 32.82mm, Y = 58.41mm, next to VAL knob)
-		addParam(createParamCentered<garmire::GarmireSwitch2>(mm2px(Vec(32.82, 58.41)), module, HsvRgb::MODE_PARAM));
+		// Small & Offset Mode Switch (X = 32.82mm, Y = 53.50mm, next to VAL knob)
+		addParam(createParamCentered<garmire::GarmireSwitch2>(mm2px(Vec(32.82, 53.50)), module, HsvRgb::MODE_PARAM));
 
-		// Live Color Preview Rounded Rectangle (25.00mm x 3.81mm [0.15in] at center Y = 71.58mm)
-		HsvRgbColorPreviewWidget* preview = createWidget<HsvRgbColorPreviewWidget>(mm2px(Vec(7.82, 69.675)));
+		// Live Color Preview Rounded Rectangle (25.00mm x 3.81mm [0.15in] at center Y = 67.50mm)
+		HsvRgbColorPreviewWidget* preview = createWidget<HsvRgbColorPreviewWidget>(mm2px(Vec(7.82, 65.595)));
 		preview->box.size = mm2px(Vec(25.00, 3.81));
 		preview->module = module;
 		addChild(preview);
 
-		// Trimpots (Row Y = 83.00mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.82, 83.00)), module, HsvRgb::HUE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 83.00)), module, HsvRgb::SAT_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(32.82, 83.00)), module, HsvRgb::VAL_TRIM_PARAM));
+		// Trimpots (Row Y = 85.50mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.82, 85.50)), module, HsvRgb::HUE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(20.32, 85.50)), module, HsvRgb::SAT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(32.82, 85.50)), module, HsvRgb::VAL_TRIM_PARAM));
 
-		// CV Inputs (Middle Jack Row Y = 105.41mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.82, 105.41)), module, HsvRgb::HUE_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 105.41)), module, HsvRgb::SAT_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(32.82, 105.41)), module, HsvRgb::VAL_INPUT));
+		// CV Inputs (Middle Jack Row Y = 104.50mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.82, 104.50)), module, HsvRgb::HUE_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 104.50)), module, HsvRgb::SAT_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(32.82, 104.50)), module, HsvRgb::VAL_INPUT));
 
-		// Outputs (Bottom Jack Row Y = 116.84mm)
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.82, 116.84)), module, HsvRgb::R_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 116.84)), module, HsvRgb::G_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(32.82, 116.84)), module, HsvRgb::B_OUTPUT));
+		// Outputs (Bottom Jack Row Y = 118.00mm)
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.82, 118.00)), module, HsvRgb::R_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(20.32, 118.00)), module, HsvRgb::G_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(32.82, 118.00)), module, HsvRgb::B_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -257,7 +257,7 @@ struct HsvRgbWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.04");
+		garmire::addModuleVersionMenuItem(menu, "2.05");
 	}
 };
 

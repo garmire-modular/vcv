@@ -654,7 +654,7 @@ struct GeorgiaWidget : ModuleWidget {
 		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 107.50f)), module, Georgia::STRETCH_CV_INPUT));
 
 		// Row 4 (Fixed Center Y = 118.50 mm): SYNC IN, X, Y, SYNC OUT
-		const float bottom_jacks[4] = {17.50f, 36.31f, 55.13f, 73.94f};
+		const float bottom_jacks[4] = {21.57f, 37.67f, 53.77f, 69.87f};
 		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[0], 118.50f)), module, Georgia::SYNC_INPUT));
 		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[1], 118.50f)), module, Georgia::X_OUTPUT));
 		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[2], 118.50f)), module, Georgia::Y_OUTPUT));
@@ -702,7 +702,7 @@ struct GeorgiaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.02");
+		garmire::addModuleVersionMenuItem(menu, "2.03");
 	}
 };
 

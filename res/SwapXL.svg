@@ -2,9 +2,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="50.80mm" height="128.50mm" viewBox="0 0 50.80 128.50">
   <!-- Panel Background: 10 HP (50.80 mm x 128.50 mm) -->
   <rect x="0" y="0" width="50.80" height="128.50" fill="#6e6e6e" />
-  <!-- Left Edge Color Badge (Default placeholder: #5d5d5d per docs/module_design.md Section 8) -->
+  <!-- Left Edge Color Badge (Synced from scratch/palette/palette.json) -->
   <g id="palette-badge">
-    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />
+    <rect x="0.000" y="19.800" width="2.540" height="33.782" fill="#E4DAC2" stroke="none"/>
+    <rect x="0.000" y="53.582" width="2.540" height="21.336" fill="#442288" stroke="none"/>
+    <rect x="0.000" y="74.918" width="2.540" height="12.446" fill="#FFA600" stroke="none"/>
+    <rect x="0.000" y="87.364" width="2.540" height="21.336" fill="#005566" stroke="none"/>
   </g>
 
   <!-- Zone 1: Header & Title (Fixed Y = 8.000 mm) -->

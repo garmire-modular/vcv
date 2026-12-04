@@ -2,6 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="30.48mm" height="128.5mm" viewBox="0 0 30.48 128.5">
   <!-- Panel Background: 6 HP -->
   <rect width="30.48" height="128.5" fill="#ffffff"/>
+  <!-- Left Edge Color Badge (Synced from scratch/palette/palette.json) -->
   <g id="palette-badge">
     <rect x="0.000" y="19.800" width="1.350" height="42.672" fill="#FFFFFF" stroke="none"/>
     <rect x="0.000" y="62.472" width="1.350" height="17.780" fill="#882255" stroke="none"/>
@@ -38,24 +39,15 @@
     <g transform="translate(14.215, 34.500) scale(0.003528, -0.003528)"><path d="M 46.0 690.0 V 0.0 H 168.0 V 690.0 Z" fill="#ffffff"/></g>
     <g transform="translate(14.970, 34.500) scale(0.003528, -0.003528)"><path d="M 42.0 690.0 V 0.0 H 350.0 V 110.0 H 165.0 V 690.0 Z" fill="#ffffff"/></g>
     <g transform="translate(16.265, 34.500) scale(0.003528, -0.003528)"><path d="M 365.0 579.0 V 690.0 H 4.0 V 579.0 H 124.0 V 0.0 H 246.0 V 579.0 Z" fill="#ffffff"/></g>
-  <!-- Label: "AMT" -->
-    <g transform="translate(5.606, 56.500) scale(0.002822, -0.002822)"><path d="M 331.0 176.0 375.0 0.0 H 452.0 L 264.0 690.0 H 197.0 L 9.0 0.0 H 85.0 L 129.0 176.0 Z M 315.0 239.0 H 145.0 L 230.0 580.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(6.907, 56.500) scale(0.002822, -0.002822)"><path d="M 538.0 690.0 H 465.0 L 300.0 264.0 L 133.0 690.0 H 60.0 V 0.0 H 133.0 V 527.0 L 275.0 160.0 H 323.0 L 465.0 530.0 V 0.0 H 538.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(8.595, 56.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
-  <!-- Label: "AMT" -->
-    <g transform="translate(20.846, 56.500) scale(0.002822, -0.002822)"><path d="M 331.0 176.0 375.0 0.0 H 452.0 L 264.0 690.0 H 197.0 L 9.0 0.0 H 85.0 L 129.0 176.0 Z M 315.0 239.0 H 145.0 L 230.0 580.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(22.147, 56.500) scale(0.002822, -0.002822)"><path d="M 538.0 690.0 H 465.0 L 300.0 264.0 L 133.0 690.0 H 60.0 V 0.0 H 133.0 V 527.0 L 275.0 160.0 H 323.0 L 465.0 530.0 V 0.0 H 538.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(23.835, 56.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
-  <!-- Label: "TILT" -->
-    <g transform="translate(5.742, 68.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(6.780, 68.500) scale(0.002822, -0.002822)"><path d="M 66.0 690.0 V 0.0 H 138.0 V 690.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(7.356, 68.500) scale(0.002822, -0.002822)"><path d="M 60.0 690.0 V 0.0 H 367.0 V 65.0 H 133.0 V 690.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(8.460, 68.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
-  <!-- Label: "TILT" -->
-    <g transform="translate(20.982, 68.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(22.020, 68.500) scale(0.002822, -0.002822)"><path d="M 66.0 690.0 V 0.0 H 138.0 V 690.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(22.596, 68.500) scale(0.002822, -0.002822)"><path d="M 60.0 690.0 V 0.0 H 367.0 V 65.0 H 133.0 V 690.0 Z" fill="#ffffff"/></g>
-    <g transform="translate(23.700, 68.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
+  <!-- Label: "AMT CV Trim" -->
+    <g transform="translate(13.226, 56.500) scale(0.002822, -0.002822)"><path d="M 331.0 176.0 375.0 0.0 H 452.0 L 264.0 690.0 H 197.0 L 9.0 0.0 H 85.0 L 129.0 176.0 Z M 315.0 239.0 H 145.0 L 230.0 580.0 Z" fill="#ffffff"/></g>
+    <g transform="translate(14.527, 56.500) scale(0.002822, -0.002822)"><path d="M 538.0 690.0 H 465.0 L 300.0 264.0 L 133.0 690.0 H 60.0 V 0.0 H 133.0 V 527.0 L 275.0 160.0 H 323.0 L 465.0 530.0 V 0.0 H 538.0 Z" fill="#ffffff"/></g>
+    <g transform="translate(16.215, 56.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
+  <!-- Label: "TILT CV Trim" -->
+    <g transform="translate(13.362, 68.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
+    <g transform="translate(14.400, 68.500) scale(0.002822, -0.002822)"><path d="M 66.0 690.0 V 0.0 H 138.0 V 690.0 Z" fill="#ffffff"/></g>
+    <g transform="translate(14.976, 68.500) scale(0.002822, -0.002822)"><path d="M 60.0 690.0 V 0.0 H 367.0 V 65.0 H 133.0 V 690.0 Z" fill="#ffffff"/></g>
+    <g transform="translate(16.080, 68.500) scale(0.002822, -0.002822)"><path d="M 362.0 625.0 V 690.0 H 6.0 V 625.0 H 148.0 V 0.0 H 220.0 V 625.0 Z" fill="#ffffff"/></g>
   <!-- Label: "X" -->
     <g transform="translate(7.033, 84.000) scale(0.002822, -0.002822)"><path d="M 166.0 358.0 9.0 0.0 H 91.0 L 208.0 286.0 L 324.0 0.0 H 407.0 L 249.0 359.0 L 394.0 690.0 H 312.0 L 209.0 431.0 L 104.0 690.0 H 22.0 Z" fill="#ffffff"/></g>
   <!-- Label: "Y" -->

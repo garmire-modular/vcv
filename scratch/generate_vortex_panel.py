@@ -106,10 +106,8 @@ def main():
     svg_parts.append(render_font_text(ddin_cond_bold, "COUNT", 15.24, 34.500, knob_scale, "#222222", "COUNT"))
 
     # Attenuverters (D-DINCondensed, 8pt = 0.002822)
-    svg_parts.append(render_font_text(ddin_cond, "DEPTH", 7.62, 56.500, trim_scale, "#222222", "DEPTH"))
-    svg_parts.append(render_font_text(ddin_cond, "DEPTH", 22.86, 56.500, trim_scale, "#222222", "DEPTH"))
-    svg_parts.append(render_font_text(ddin_cond, "COUNT", 7.62, 68.500, trim_scale, "#222222", "COUNT"))
-    svg_parts.append(render_font_text(ddin_cond, "COUNT", 22.86, 68.500, trim_scale, "#222222", "COUNT"))
+    svg_parts.append(render_font_text(ddin_cond, "DEPTH", 15.24, 56.500, trim_scale, "#222222", "DEPTH CV Trim"))
+    svg_parts.append(render_font_text(ddin_cond, "COUNT", 15.24, 68.500, trim_scale, "#222222", "COUNT CV Trim"))
 
     # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
     svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))

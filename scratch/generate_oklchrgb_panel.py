@@ -90,35 +90,32 @@ def main():
         '    <rect x="0.000" y="87.364" width="1.350" height="21.336" fill="#B8A0E8" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Above Color Preview Swatch at Y = 66.00mm) -->',
-        render_section_divider(66.00, panel_w),
+        '  <!-- Color Display Swatch (25.00mm x 3.81mm [0.15in] at center Y = 67.50mm) -->',
+        '  <rect x="7.820" y="65.595" width="25.000" height="3.81" rx="1.0" ry="1.0" fill="#ff7a85" stroke="#222222" stroke-width="0.3"/>',
         '',
-        '  <!-- Color Display Swatch (25.00mm x 3.81mm [0.15in] at center Y = 71.58mm) -->',
-        '  <rect x="7.820" y="69.675" width="25.000" height="3.81" rx="1.0" ry="1.0" fill="#ff7a85" stroke="#222222" stroke-width="0.3"/>',
-        '',
-        '  <!-- Delineator Line 2 (Above Attenuverters at Y = 76.00mm) -->',
+        '  <!-- Delineator Line 1 (Above Attenuverters at Y = 76.00mm) -->',
         render_section_divider(76.00, panel_w),
         '',
-        '  <!-- Delineator Line 3 (Above I/O Jacks at Y = 91.50mm) -->',
-        render_section_divider(91.50, panel_w),
+        '  <!-- Delineator Line 2 (Above I/O Jacks at Y = 93.00mm) -->',
+        render_section_divider(93.00, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
-    svg_parts.append(render_text(ddin_cond_bold, "LIGHTNESS", 20.32, 13.070, knob_scale, "#222222", "LIGHTNESS"))
-    svg_parts.append(render_text(ddin_cond_bold, "CHROMA", 20.32, 31.480, knob_scale, "#222222", "CHROMA"))
-    svg_parts.append(render_text(ddin_cond_bold, "HUE", 20.32, 49.890, knob_scale, "#222222", "HUE"))
+    svg_parts.append(render_text(ddin_cond_bold, "LIGHTNESS", 20.32, 13.200, knob_scale, "#222222", "LIGHTNESS"))
+    svg_parts.append(render_text(ddin_cond_bold, "CHROMA", 20.32, 30.200, knob_scale, "#222222", "CHROMA"))
+    svg_parts.append(render_text(ddin_cond_bold, "HUE", 20.32, 47.200, knob_scale, "#222222", "HUE"))
 
-    svg_parts.append(render_text(ddin_cond, "LGT", 7.82, 78.800, trim_scale, "#222222", "LIGHT CV"))
-    svg_parts.append(render_text(ddin_cond, "CHR", 20.32, 78.800, trim_scale, "#222222", "CHROMA CV"))
-    svg_parts.append(render_text(ddin_cond, "HUE", 32.82, 78.800, trim_scale, "#222222", "HUE CV"))
+    svg_parts.append(render_text(ddin_cond, "LGT", 7.82, 80.800, trim_scale, "#222222", "LIGHT CV"))
+    svg_parts.append(render_text(ddin_cond, "CHR", 20.32, 80.800, trim_scale, "#222222", "CHROMA CV"))
+    svg_parts.append(render_text(ddin_cond, "HUE", 32.82, 80.800, trim_scale, "#222222", "HUE CV"))
 
-    svg_parts.append(render_text(ddin_cond, "LGT", 7.82, 100.410, trim_scale, "#222222", "LGT IN"))
-    svg_parts.append(render_text(ddin_cond, "CHR", 20.32, 100.410, trim_scale, "#222222", "CHR IN"))
-    svg_parts.append(render_text(ddin_cond, "HUE", 32.82, 100.410, trim_scale, "#222222", "HUE IN"))
+    svg_parts.append(render_text(ddin_cond, "LGT", 7.82, 98.800, trim_scale, "#222222", "LGT IN"))
+    svg_parts.append(render_text(ddin_cond, "CHR", 20.32, 98.800, trim_scale, "#222222", "CHR IN"))
+    svg_parts.append(render_text(ddin_cond, "HUE", 32.82, 98.800, trim_scale, "#222222", "HUE IN"))
 
-    svg_parts.append(render_text(ddin_cond, "R", 7.82, 111.840, trim_scale, "#222222", "R OUT"))
-    svg_parts.append(render_text(ddin_cond, "G", 20.32, 111.840, trim_scale, "#222222", "G OUT"))
-    svg_parts.append(render_text(ddin_cond, "B", 32.82, 111.840, trim_scale, "#222222", "B OUT"))
+    svg_parts.append(render_text(ddin_cond, "R", 7.82, 112.300, trim_scale, "#222222", "R OUT"))
+    svg_parts.append(render_text(ddin_cond, "G", 20.32, 112.300, trim_scale, "#222222", "G OUT"))
+    svg_parts.append(render_text(ddin_cond, "B", 32.82, 112.300, trim_scale, "#222222", "B OUT"))
 
     svg_parts.append('</svg>')
 

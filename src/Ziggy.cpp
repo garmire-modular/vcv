@@ -588,7 +588,7 @@ struct ZiggyWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.17");
+		garmire::addModuleVersionMenuItem(menu, "1.18");
 	}
 };
 

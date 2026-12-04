@@ -14,6 +14,9 @@ if os.path.exists(msys_bin):
 
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
+import sys
+sys.path.insert(0, 'scratch')
+from skin_generator_helper import get_palette_badge_svg
 import pathops
 import cairosvg
 from PIL import Image, ImageDraw
@@ -98,29 +101,26 @@ def generate_panel(skin):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
         f'  <!-- Panel Background: 3 HP (15.24 mm x 128.50 mm) -->',
         f'  <rect x="0" y="0" width="{panel_w:.2f}" height="{panel_h:.2f}" fill="{bg_color}" />',
-        '  <!-- Left Edge Color Badge (3 HP default placeholder: #5d5d5d) -->',
-        '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="1.350" height="88.900" fill="#5d5d5d" stroke="none" />',
-        '  </g>',
+        get_palette_badge_svg('Tripotica', panel_w),
         '',
         '  <!-- Zone 1: Header & Title -->',
         render_text_centered(ddin_bold, 'TRIPOTICA', cx, 8.000, title_scale, title_color, 'TRIPOTICA'),
         '',
         '  <!-- Group A: Knob A (Y = 15.50 mm, unlabeled), + Out (Y = 28.00 mm), ± Out (Y = 40.00 mm) -->',
-        render_text_centered(ddin_cond, '+', cx, 22.800, 0.002822, label_color, 'Channel A Unipolar Label'),
-        render_text_centered(ddin_cond, '±', cx, 34.800, 0.002822, label_color, 'Channel A Bipolar Label'),
+        render_text_centered(ddin_cond, '+', cx, 23.100, 0.004057, label_color, 'Channel A Unipolar Label'),
+        render_text_centered(ddin_cond, '±', cx, 35.100, 0.004057, label_color, 'Channel A Bipolar Label'),
         '',
         render_section_divider(47.00, panel_w, hi_color, sh_color),
         '',
         '  <!-- Group B: Knob B (Y = 54.00 mm, unlabeled), + Out (Y = 66.50 mm), ± Out (Y = 78.50 mm) -->',
-        render_text_centered(ddin_cond, '+', cx, 61.300, 0.002822, label_color, 'Channel B Unipolar Label'),
-        render_text_centered(ddin_cond, '±', cx, 73.300, 0.002822, label_color, 'Channel B Bipolar Label'),
+        render_text_centered(ddin_cond, '+', cx, 61.600, 0.004057, label_color, 'Channel B Unipolar Label'),
+        render_text_centered(ddin_cond, '±', cx, 73.600, 0.004057, label_color, 'Channel B Bipolar Label'),
         '',
         render_section_divider(85.50, panel_w, hi_color, sh_color),
         '',
         '  <!-- Group C: Knob C (Y = 92.50 mm, unlabeled), + Out (Y = 105.00 mm), ± Out (Y = 117.00 mm) -->',
-        render_text_centered(ddin_cond, '+', cx, 99.800, 0.002822, label_color, 'Channel C Unipolar Label'),
-        render_text_centered(ddin_cond, '±', cx, 111.800, 0.002822, label_color, 'Channel C Bipolar Label'),
+        render_text_centered(ddin_cond, '+', cx, 100.100, 0.004057, label_color, 'Channel C Unipolar Label'),
+        render_text_centered(ddin_cond, '±', cx, 112.100, 0.004057, label_color, 'Channel C Bipolar Label'),
         '</svg>'
     ]
 

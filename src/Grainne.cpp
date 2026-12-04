@@ -677,7 +677,7 @@ struct GrainneWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.04");
+		garmire::addModuleVersionMenuItem(menu, "1.05");
 	}
 
 	GrainneWidget(Grainne* module) {

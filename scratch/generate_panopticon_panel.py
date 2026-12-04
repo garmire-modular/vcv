@@ -89,7 +89,6 @@ def get_palette_badge_svg(module_name="Panopticon"):
             print(f"Warning: could not load palette.json: {e}")
     return '''  <!-- Left Edge Color Badge (Placeholder #5d5d5d) -->
   <g id="palette-badge">
-    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>
   </g>'''
 
 def build_svg_panel(theme_name, bg_color, title_color, label_color, line_color, hi_color, sh_color, screen_bg, fonts):

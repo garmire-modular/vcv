@@ -139,9 +139,6 @@ def main():
         '    <rect x="0.000" y="90.920" width="1.350" height="17.780" fill="#56B4E9" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Below Title/Version at Y = 15.00mm) -->',
-        render_section_divider(15.00, panel_w),
-        '',
         '  <!-- Delineator Line 2 (Between Inputs & Outputs at Y = 72.50mm) -->',
         render_section_divider(72.50, panel_w),
         ''

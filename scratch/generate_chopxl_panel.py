@@ -141,11 +141,14 @@ def main():
         '    <rect x="0.000" y="90.920" width="1.350" height="17.780" fill="#D55E00" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Horizontal Line 1 (Between Knobs & Trim Labels at Y = 33.50mm) -->',
-        render_section_divider(33.50, panel_w),
+        '  <!-- Horizontal Line 1 (Between Knobs & Trim Labels at Y = 28.50mm) -->',
+        render_section_divider(28.50, panel_w),
         '',
-        '  <!-- Horizontal Line 2 (Between Trims & CV Inputs at Y = 53.50mm) -->',
-        render_section_divider(53.50, panel_w),
+        '  <!-- Horizontal Line 2 (Between Trims & CV Inputs at Y = 45.00mm) -->',
+        render_section_divider(45.00, panel_w),
+        '',
+        '  <!-- Horizontal Line 3 (Between CV Inputs & 6-Channel Matrix at Y = 64.00mm) -->',
+        render_section_divider(64.00, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
@@ -153,51 +156,48 @@ def main():
     ctrl_x = [7.62, 22.86, 38.10, 53.34]
     ctrl_names = ["COUNT", "LENGTH", "POSITION", "VARIETY"]
 
-    # Row 1: Knobs (center Y = 23.50 mm, label baseline Y = 14.50 mm)
+    # Row 1: Knobs (center Y = 20.50 mm, label baseline Y = 13.20 mm)
     for name, cx in zip(ctrl_names, ctrl_x):
-        svg_parts.append(render_qs_text(ddin_cond_bold, name, cx, 14.50, 0.003528, "#222222", f"Knob: {name}", pt_size=10.0))
+        svg_parts.append(render_qs_text(ddin_cond_bold, name, cx, 13.20, 0.003528, "#222222", f"Knob: {name}", pt_size=10.0))
 
-    # Row 2: Attenuverter Trimpots (center Y = 45.50 mm, label baseline Y = 38.50 mm)
+    # Row 2: Attenuverter Trimpots (center Y = 38.00 mm, label baseline Y = 33.30 mm)
     trim_labels = ["COUNT", "LENGTH", "POS", "VAR"]
     for t_label, cx in zip(trim_labels, ctrl_x):
-        svg_parts.append(render_qs_text(ddin_cond, t_label, cx, 38.50, 0.002822, "#222222", f"Trim: {t_label}", pt_size=8.0))
+        svg_parts.append(render_qs_text(ddin_cond, t_label, cx, 33.30, 0.002822, "#222222", f"Trim: {t_label}", pt_size=8.0))
 
-    # Row 3: CV Inputs (center Y = 63.00 mm, label baseline Y = 58.20 mm)
+    # Row 3: CV Inputs (center Y = 55.50 mm, label baseline Y = 49.80 mm)
     cv_labels = ["COUNT", "LENGTH", "POS", "VAR"]
     for c_label, cx in zip(cv_labels, ctrl_x):
-        svg_parts.append(render_qs_text(ddin_cond, c_label, cx, 58.20, 0.002822, "#222222", f"CV Jack: {c_label}", pt_size=8.0))
+        svg_parts.append(render_qs_text(ddin_cond, c_label, cx, 49.80, 0.002822, "#222222", f"CV Jack: {c_label}", pt_size=8.0))
 
-    # Row 4: Channel Headers for the 6 channels (baseline Y = 78.00 mm, aligns with XORXY Row 5)
+    # Row 4: Channel Headers directly above IN 1 jacks (baseline Y = 78.50 mm)
     col_x = [6.73 + i * 9.50 for i in range(6)]
     chan_names = ["X", "Y", "R", "G", "B", "I"]
     for c_name, cx in zip(chan_names, col_x):
-        svg_parts.append(render_qs_text(ddin_cond, c_name, cx, 78.00, 0.002822, "#222222", f"Channel: {c_name}", pt_size=8.0))
+        svg_parts.append(render_qs_text(ddin_cond, c_name, cx, 78.50, 0.002822, "#222222", f"Channel: {c_name}", pt_size=8.0))
 
-    # Rows 5, 6, 7: Signal Jack Rows (aligned with XORXY spacing):
-    # Row 5: Input 1 (center Y = 90.50 mm, single centered label "IN 1" at baseline Y = 83.50 mm)
-    # Row 6: Input 2 (center Y = 104.50 mm, single centered label "IN 2" at baseline Y = 97.50 mm)
-    # Row 7: Output  (center Y = 118.00 mm, single centered label "OUT" at baseline Y = 111.50 mm)
+    # Rows 5, 6, 7: Signal Jack Rows (uniform spacing)
     sig_rows = [
-        ("IN 1",  90.50,  83.50),
-        ("IN 2", 104.50,  97.50),
-        ("OUT",  118.00, 111.50)
+        ("IN 1",  84.50,  72.50),
+        ("IN 2", 101.25,  95.00),
+        ("OUT",  118.00, 111.75)
     ]
 
     all_jacks = []
-    # Add CV jacks (Y = 63.00 mm)
+    # Add CV jacks (Y = 55.50 mm)
     for cx in ctrl_x:
-        all_jacks.append((cx, 63.00, 4.15))
+        all_jacks.append((cx, 55.50, 4.15))
 
     # Add signal jacks and single centered row labels
     for r_label, r_y, lbl_y in sig_rows:
-        svg_parts.append(render_qs_text(qs_font, r_label, panel_w / 2.0, lbl_y, 0.002000, "#1c1c1c", f"Row: {r_label}"))
+        svg_parts.append(render_qs_text(ddin_cond, r_label, panel_w / 2.0, lbl_y, 0.002822, "#222222", f"Row: {r_label}", pt_size=8.0))
         for cx in col_x:
             all_jacks.append((cx, r_y, 4.15))
 
-    # Trimpot centers (Y = 45.50 mm)
-    all_trims = [(cx, 45.50, 3.25) for cx in ctrl_x]
-    # Knob centers (Y = 23.50 mm)
-    all_knobs = [(cx, 23.50, 5.00) for cx in ctrl_x]
+    # Trimpot centers (Y = 38.00 mm)
+    all_trims = [(cx, 38.00, 3.25) for cx in ctrl_x]
+    # Knob centers (Y = 20.50 mm)
+    all_knobs = [(cx, 20.50, 5.00) for cx in ctrl_x]
 
     svg_parts.append('</svg>')
 

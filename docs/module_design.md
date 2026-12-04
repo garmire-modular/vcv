@@ -161,7 +161,9 @@ See also [TYPOGRAPHY.md](file:///g:/dupe/work/garmire/docs/TYPOGRAPHY.md) for fu
 2. **NanoSVG Number Formatting**: Coordinates must be formatted with `clean_svg_path_numbers()` (1 decimal place rounding `.1f` and space padding around command letters `M C L Z`).
 
 ### Panel Labeling Directives:
-1. **No Duplicate Identical Labels**: Never repeat identical labels across adjacent columns (e.g. no `"X X X"`). Place a single, horizontally centered label spanning across the controls.
+1. **No Duplicate Identical Labels (Authoritative Non-Duplication Rule)**: Never repeat identical parameter labels across adjacent columns in Zones 2, 3, or 4 (e.g., no `"AMT AMT"`, `"X SMOOTH / Y SMOOTH"`, or `"UP TIME / UP SHAPE / UP STEPS"`).
+   - For symmetric 2-column (`X`/`Y`) modules, place `X`/`Y` column headers once at the top of Zone 2 and Zone 4, and place a single centered parameter label per row in Zones 2, 3, and 4.
+   - For multi-column repeated-parameter grids (e.g., `SteppedSlew` `UP`/`DOWN` rows, `Hecate` `LOW`/`MID`/`HIGH` bands), place column headers once per zone/group and use a single centered group/row label with optional flanking horizontal bracket lines (`stroke-width="0.25"`, `#222222` in Medium/Light, `#ffffff` in Dark).
 2. **No Redundant "CV" in Trimpot Zone**: Trimpots in Zone 3 are inherently CV depth controls; label with the parameter name alone (e.g. `DEPTH`, `RATE`, `SLOPE`).
 
 ---
@@ -171,16 +173,11 @@ See also [TYPOGRAPHY.md](file:///g:/dupe/work/garmire/docs/TYPOGRAPHY.md) for fu
 All Garmire hardware modules include a vertical color badge oriented along the far left edge of the faceplate:
 1. **Badge Dimensions & Geometry**:
    - Flush left at $X = 0.00\text{ mm}$ ($x = 0$).
-   - Width: Eurorack $2.54\text{ mm}$ ($0.10\text{ in}$ / $0.5\text{ HP}$).
+   - Width: **`1.35 mm`** on narrow 3–6 HP panels (`panel_w <= 31.0 mm`) and **`2.54 mm`** ($0.10\text{ in}$) on `>= 8 HP` panels (`panel_w >= 40.0 mm`).
    - Height: $88.90\text{ mm}$ ($3.50\text{ in}$).
    - Vertically centered at $Y = 64.25\text{ mm}$ ($y = 19.80\text{ mm}$ to $y = 108.70\text{ mm}$).
-2. **Placeholder Badge (`#5d5d5d`)**:
-   - New modules start with `#5d5d5d` neutral gray:
-     ```xml
-     <g id="palette-badge">
-       <rect x="0" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />
-     </g>
-     ```
+2. **Single Source of Truth (`scratch/palette/palette.json`)**:
+   - All 80 active modules MUST read band colors (`hex`) and heights (`heightMm`) from `scratch/palette/palette.json` via `scratch/skin_generator_helper.py` (`get_palette_badge_svg()` / `apply_palette_badge()` — automatically applied by `write_triple_skins()`). Hardcoded `#5d5d5d` placeholder badges are rejected by `scratch/verify_compliance.py`.
 3. **Palette Builder Database Synchronization**:
    - After generating or updating a module's SVG, run:
      ```powershell

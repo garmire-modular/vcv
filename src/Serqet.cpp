@@ -1235,8 +1235,12 @@ struct SerqetBumperButton : app::SvgSwitch {
 };
 
 struct SerqetFader : app::SvgSlider {
+	float lastDrawnNorm = -1.f;
+
 	SerqetFader() {
 		horizontal = true;
+		forceLinear = true;
+		speed = 2.0f;
 		box.size = mm2px(math::Vec(108.24f, 10.00f));
 		if (fb) {
 			fb->box.size = box.size;
@@ -1254,8 +1258,14 @@ struct SerqetFader : app::SvgSlider {
 		SvgSlider::step();
 		auto* mod = dynamic_cast<Serqet*>(module);
 		if (mod && handle) {
-			float norm = mod->effectiveAlpha.load(std::memory_order_relaxed);
-			handle->box.pos = minHandlePos.plus(maxHandlePos.minus(minHandlePos).mult(norm));
+			float norm = clamp(mod->effectiveAlpha.load(std::memory_order_relaxed), 0.f, 1.f);
+			if (std::fabs(norm - lastDrawnNorm) > 1e-4f) {
+				lastDrawnNorm = norm;
+				handle->box.pos = minHandlePos.plus(maxHandlePos.minus(minHandlePos).mult(norm));
+				if (fb) {
+					fb->setDirty();
+				}
+			}
 		}
 	}
 };
@@ -1352,7 +1362,7 @@ struct SerqetWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.65");
+		garmire::addModuleVersionMenuItem(menu, "1.66");
 	}
 
 	SerqetWidget(Serqet* module) {

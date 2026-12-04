@@ -61,12 +61,9 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif baseline_y < 52.0:
-        use_font = ddin_cond_bold
-        use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
-        use_font = ddin_cond
-        use_scale = 8.0 * 25.4 / (72.0 * 1000.0)   # 8pt = 0.002822
+        use_font = font if font else ddin_cond
+        use_scale = scale
     
     cmap = use_font.getBestCmap()
     hmtx = use_font['hmtx']
@@ -114,7 +111,6 @@ def main():
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (New module default placeholder: #5d5d5d neutral gray per AGENTS.md 6.6.2) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 56.50mm) -->',
@@ -138,12 +134,12 @@ def main():
     # Col 3: SHAPE
     # Col 4: WARP
     # Col 5: WINDOW
-    svg_parts.append(render_qs_text(qs_font, "FREQ", cols[0], 14.500, L_SCALE, "#1c1c1c", "FREQ Label"))
-    svg_parts.append(render_qs_text(qs_font, "RANGE", cols[1], 14.500, L_SCALE, "#1c1c1c", "RANGE Label"))
-    svg_parts.append(render_qs_text(qs_font, "FINE", cols[2], 14.500, L_SCALE, "#1c1c1c", "FINE Label"))
-    svg_parts.append(render_qs_text(qs_font, "SHAPE", cols[3], 14.500, L_SCALE, "#1c1c1c", "SHAPE Label"))
-    svg_parts.append(render_qs_text(qs_font, "WARP", cols[4], 14.500, L_SCALE, "#1c1c1c", "WARP Label"))
-    svg_parts.append(render_qs_text(qs_font, "WINDOW", cols[5], 14.500, L_SCALE, "#1c1c1c", "WINDOW Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "FREQ", cols[0], 14.500, 0.003528, "#222222", "FREQ Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "RANGE", cols[1], 14.500, 0.003528, "#222222", "RANGE Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "FINE", cols[2], 14.500, 0.003528, "#222222", "FINE Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "SHAPE", cols[3], 14.500, 0.003528, "#222222", "SHAPE Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "WARP", cols[4], 14.500, 0.003528, "#222222", "WARP Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "WINDOW", cols[5], 14.500, 0.003528, "#222222", "WINDOW Label"))
 
     # Row 2 (Center Y = 43.00, label Y = 35.800):
     # Col 0: ROUTING
@@ -152,53 +148,53 @@ def main():
     # Col 3: FALL
     # Col 4: PHASE
     # Col 5: STRETCH
-    svg_parts.append(render_qs_text(qs_font, "ROUTING", cols[0], 35.800, L_SCALE, "#1c1c1c", "ROUTING Label"))
-    svg_parts.append(render_qs_text(qs_font, "AMP", cols[1], 35.800, L_SCALE, "#1c1c1c", "AMP Label"))
-    svg_parts.append(render_qs_text(qs_font, "RISE", cols[2], 35.800, L_SCALE, "#1c1c1c", "RISE Label"))
-    svg_parts.append(render_qs_text(qs_font, "FALL", cols[3], 35.800, L_SCALE, "#1c1c1c", "FALL Label"))
-    svg_parts.append(render_qs_text(qs_font, "PHASE", cols[4], 35.800, L_SCALE, "#1c1c1c", "PHASE Label"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", cols[5], 35.800, L_SCALE, "#1c1c1c", "STRETCH Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "ROUTING", cols[0], 35.800, 0.003528, "#222222", "ROUTING Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "AMP", cols[1], 35.800, 0.003528, "#222222", "AMP Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "RISE", cols[2], 35.800, 0.003528, "#222222", "RISE Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "FALL", cols[3], 35.800, 0.003528, "#222222", "FALL Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "PHASE", cols[4], 35.800, 0.003528, "#222222", "PHASE Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "STRETCH", cols[5], 35.800, 0.003528, "#222222", "STRETCH Label"))
 
     # Zone 3: CV Attenuverter Trimpots (6 columns)
     # Row 1: LEFT IN, RIGHT IN, FREQ, SHAPE, WARP, WINDOW (Center Y = 63.50, label Y = 59.500)
-    svg_parts.append(render_qs_text(qs_font, "LEFT IN", cols[0], 59.500, L_SCALE, "#2c2c2c", "LEFT IN Trim"))
-    svg_parts.append(render_qs_text(qs_font, "RIGHT IN", cols[1], 59.500, L_SCALE, "#2c2c2c", "RIGHT IN Trim"))
-    svg_parts.append(render_qs_text(qs_font, "FREQ", cols[2], 59.500, L_SCALE, "#2c2c2c", "FREQ Trim"))
-    svg_parts.append(render_qs_text(qs_font, "SHAPE", cols[3], 59.500, L_SCALE, "#2c2c2c", "SHAPE Trim"))
-    svg_parts.append(render_qs_text(qs_font, "WARP", cols[4], 59.500, L_SCALE, "#2c2c2c", "WARP Trim"))
-    svg_parts.append(render_qs_text(qs_font, "WINDOW", cols[5], 59.500, L_SCALE, "#2c2c2c", "WINDOW Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "LEFT IN", cols[0], 59.500, 0.002822, "#222222", "LEFT IN Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "RIGHT IN", cols[1], 59.500, 0.002822, "#222222", "RIGHT IN Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "FREQ", cols[2], 59.500, 0.002822, "#222222", "FREQ Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "SHAPE", cols[3], 59.500, 0.002822, "#222222", "SHAPE Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "WARP", cols[4], 59.500, 0.002822, "#222222", "WARP Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "WINDOW", cols[5], 59.500, 0.002822, "#222222", "WINDOW Trim"))
 
     # Row 2: ROUTING, AMP, RISE, FALL, PHASE, STRETCH (Center Y = 75.50, label Y = 71.500)
-    svg_parts.append(render_qs_text(qs_font, "ROUTING", cols[0], 71.500, L_SCALE, "#2c2c2c", "ROUTING Trim"))
-    svg_parts.append(render_qs_text(qs_font, "AMP", cols[1], 71.500, L_SCALE, "#2c2c2c", "AMP Trim"))
-    svg_parts.append(render_qs_text(qs_font, "RISE", cols[2], 71.500, L_SCALE, "#2c2c2c", "RISE Trim"))
-    svg_parts.append(render_qs_text(qs_font, "FALL", cols[3], 71.500, L_SCALE, "#2c2c2c", "FALL Trim"))
-    svg_parts.append(render_qs_text(qs_font, "PHASE", cols[4], 71.500, L_SCALE, "#2c2c2c", "PHASE Trim"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", cols[5], 71.500, L_SCALE, "#2c2c2c", "STRETCH Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "ROUTING", cols[0], 71.500, 0.002822, "#222222", "ROUTING Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "AMP", cols[1], 71.500, 0.002822, "#222222", "AMP Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "RISE", cols[2], 71.500, 0.002822, "#222222", "RISE Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "FALL", cols[3], 71.500, 0.002822, "#222222", "FALL Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "PHASE", cols[4], 71.500, 0.002822, "#222222", "PHASE Trim"))
+    svg_parts.append(render_qs_text(ddin_cond, "STRETCH", cols[5], 71.500, 0.002822, "#222222", "STRETCH Trim"))
 
     # Zone 4: Jacks
     # Row 1 Jacks: LEFT IN, RIGHT IN, FREQ, SHAPE, WARP, WINDOW (Center Y = 94.00, label Y = 89.500)
-    svg_parts.append(render_qs_text(qs_font, "LEFT IN", cols[0], 89.500, L_SCALE, "#1c1c1c", "LEFT IN Jack"))
-    svg_parts.append(render_qs_text(qs_font, "RIGHT IN", cols[1], 89.500, L_SCALE, "#1c1c1c", "RIGHT IN Jack"))
-    svg_parts.append(render_qs_text(qs_font, "FREQ", cols[2], 89.500, L_SCALE, "#2c2c2c", "FREQ Jack"))
-    svg_parts.append(render_qs_text(qs_font, "SHAPE", cols[3], 89.500, L_SCALE, "#2c2c2c", "SHAPE Jack"))
-    svg_parts.append(render_qs_text(qs_font, "WARP", cols[4], 89.500, L_SCALE, "#2c2c2c", "WARP Jack"))
-    svg_parts.append(render_qs_text(qs_font, "WINDOW", cols[5], 89.500, L_SCALE, "#2c2c2c", "WINDOW Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "LEFT IN", cols[0], 89.500, 0.002822, "#222222", "LEFT IN Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "RIGHT IN", cols[1], 89.500, 0.002822, "#222222", "RIGHT IN Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "FREQ", cols[2], 89.500, 0.002822, "#222222", "FREQ Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "SHAPE", cols[3], 89.500, 0.002822, "#222222", "SHAPE Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "WARP", cols[4], 89.500, 0.002822, "#222222", "WARP Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "WINDOW", cols[5], 89.500, 0.002822, "#222222", "WINDOW Jack"))
 
     # Row 2 Jacks: ROUTING, AMP, RISE, FALL, PHASE, STRETCH (Center Y = 106.00, label Y = 101.500)
-    svg_parts.append(render_qs_text(qs_font, "ROUTING", cols[0], 101.500, L_SCALE, "#2c2c2c", "ROUTING Jack"))
-    svg_parts.append(render_qs_text(qs_font, "AMP", cols[1], 101.500, L_SCALE, "#2c2c2c", "AMP Jack"))
-    svg_parts.append(render_qs_text(qs_font, "RISE", cols[2], 101.500, L_SCALE, "#2c2c2c", "RISE Jack"))
-    svg_parts.append(render_qs_text(qs_font, "FALL", cols[3], 101.500, L_SCALE, "#2c2c2c", "FALL Jack"))
-    svg_parts.append(render_qs_text(qs_font, "PHASE", cols[4], 101.500, L_SCALE, "#2c2c2c", "PHASE Jack"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", cols[5], 101.500, L_SCALE, "#2c2c2c", "STRETCH Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "ROUTING", cols[0], 101.500, 0.002822, "#222222", "ROUTING Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "AMP", cols[1], 101.500, 0.002822, "#222222", "AMP Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "RISE", cols[2], 101.500, 0.002822, "#222222", "RISE Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "FALL", cols[3], 101.500, 0.002822, "#222222", "FALL Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "PHASE", cols[4], 101.500, 0.002822, "#222222", "PHASE Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "STRETCH", cols[5], 101.500, 0.002822, "#222222", "STRETCH Jack"))
 
     # Row 3 Jacks (Fixed Y = 118.00): SYNC IN, X, Y, SYNC OUT (Center Y = 118.00, label Y = 113.500)
     bottom_jacks = [20.00, 40.53, 61.07, 81.60]
-    svg_parts.append(render_qs_text(qs_font, "SYNC IN", bottom_jacks[0], 113.500, L_SCALE, "#2c2c2c", "SYNC IN Jack"))
-    svg_parts.append(render_qs_text(qs_font, "X", bottom_jacks[1], 113.500, L_SCALE, "#1c1c1c", "X Jack"))
-    svg_parts.append(render_qs_text(qs_font, "Y", bottom_jacks[2], 113.500, L_SCALE, "#1c1c1c", "Y Jack"))
-    svg_parts.append(render_qs_text(qs_font, "SYNC OUT", bottom_jacks[3], 113.500, L_SCALE, "#2c2c2c", "SYNC OUT Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "SYNC IN", bottom_jacks[0], 113.500, 0.002822, "#222222", "SYNC IN Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "X", bottom_jacks[1], 113.500, 0.002822, "#222222", "X Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "Y", bottom_jacks[2], 113.500, 0.002822, "#222222", "Y Jack"))
+    svg_parts.append(render_qs_text(ddin_cond, "SYNC OUT", bottom_jacks[3], 113.500, 0.002822, "#222222", "SYNC OUT Jack"))
 
     svg_parts.append('</svg>')
 

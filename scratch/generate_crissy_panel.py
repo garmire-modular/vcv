@@ -113,7 +113,6 @@ def main():
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (New module default placeholder: #5d5d5d neutral gray per AGENTS.md 7.6.2) -->',
         '  <g id="palette-badge">',
-        '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 63.50mm) -->',
@@ -144,9 +143,9 @@ def main():
     svg_parts.append(render_qs_text(ddin_cond_bold, "PHASE", 25.40, 45.800, 0.003528, "#222222", "PHASE Knob Label", pt_size=10.0))
 
     # Zone 3: CV Attenuverter Trimpots (3 Columns: 9.40, 25.40, 41.40 mm)
-    # Attenuverter Row 1: FREQ, FM (Center Y = 70.00, label Y = 66.200)
-    svg_parts.append(render_qs_text(ddin_cond, "FREQ", 9.40, 66.200, 0.002822, "#222222", "FREQ CV Trim Label", pt_size=8.0))
-    svg_parts.append(render_qs_text(ddin_cond, "FM", 25.40, 66.200, 0.002822, "#222222", "FM CV Trim Label", pt_size=8.0))
+    # Attenuverter Row 1 (Brick-offset halfway between Row 2 cols [9.40, 25.40, 41.40]): FREQ, FM (Center Y = 70.00, label Y = 66.200)
+    svg_parts.append(render_qs_text(ddin_cond, "FREQ", 17.40, 66.200, 0.002822, "#222222", "FREQ CV Trim Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "FM", 33.40, 66.200, 0.002822, "#222222", "FM CV Trim Label", pt_size=8.0))
 
     # Attenuverter Row 2: SHAPE, PINCH, PHASE (Center Y = 79.50, label Y = 75.700)
     svg_parts.append(render_qs_text(ddin_cond, "SHAPE", 9.40, 75.700, 0.002822, "#222222", "SHAPE CV Trim Label", pt_size=8.0))
