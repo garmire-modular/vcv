@@ -19,6 +19,8 @@ metamodule/output/
 *.gif
 *.mp4
 *.wav
+scratch/*.png
+scratch/**/*.png
 
 # Temporary / Scratch Ignored Assets
 .ignore/
