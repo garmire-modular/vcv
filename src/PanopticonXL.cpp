@@ -51,7 +51,7 @@ struct LayoutSpec {
 	SpeakerCoord speakers[16];
 };
 
-static const LayoutSpec LAYOUT_SPECS[14] = {
+static const LayoutSpec LAYOUT_SPECS[15] = {
 	// 0: Stereo (2-CH)
 	{
 		2, 4.0f, false,
@@ -98,7 +98,18 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"Left", -1.000f, 0.000f}
 		}
 	},
-	// 5: 6-CH Room
+	// 5: 5.0 Surround (5-CH, ITU-R BS.775 standard 5.1 minus LFE: L -30 deg, R +30 deg, C 0 deg, Ls -110 deg, Rs +110 deg)
+	{
+		5, 6.0f, false,
+		{
+			{"L",  -0.5000f, +0.8660f},
+			{"R",  +0.5000f, +0.8660f},
+			{"C",   0.0000f, +1.0000f},
+			{"Ls", -0.9397f, -0.3420f},
+			{"Rs", +0.9397f, -0.3420f}
+		}
+	},
+	// 6: 6-CH Room
 	{
 		6, 7.0f, false,
 		{
@@ -110,7 +121,7 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"RR", +0.750f, -0.820f}
 		}
 	},
-	// 6: 6-CH Circle
+	// 7: 6-CH Circle
 	{
 		6, 7.0f, false,
 		{
@@ -122,7 +133,7 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"SL", -0.880f, 0.000f}
 		}
 	},
-	// 7: 6-CH Center
+	// 8: 6-CH Center
 	{
 		6, 7.0f, false,
 		{
@@ -134,7 +145,7 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"FL", -0.866f, +0.500f}
 		}
 	},
-	// 8: 8-CH Room
+	// 9: 8-CH Room
 	{
 		8, 8.0f, false,
 		{
@@ -148,7 +159,7 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"RR", +0.450f, -0.880f}
 		}
 	},
-	// 9: 8-CH Circle
+	// 10: 8-CH Circle
 	{
 		8, 8.0f, false,
 		{
@@ -162,7 +173,7 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"Side-UL", -0.880f, +0.380f}
 		}
 	},
-	// 10: 8-CH Center
+	// 11: 8-CH Center
 	{
 		8, 8.0f, false,
 		{
@@ -176,7 +187,7 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"FL", -0.707f, +0.707f}
 		}
 	},
-	// 11: 16-CH Room (8 symmetric L/R pairs Front-to-Rear at +/-11.25, 33.75, 56.25, 78.75, 101.25, 123.75, 146.25, 168.75 deg)
+	// 12: 16-CH Room (8 symmetric L/R pairs Front-to-Rear at +/-11.25, 33.75, 56.25, 78.75, 101.25, 123.75, 146.25, 168.75 deg)
 	{
 		16, 14.0f, false,
 		{
@@ -198,7 +209,7 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"RR1", +0.1951f, -0.9808f}
 		}
 	},
-	// 12: 16-CH Circle (Clockwise from Front-Left -11.25 deg)
+	// 13: 16-CH Circle (Clockwise from Front-Left -11.25 deg)
 	{
 		16, 14.0f, false,
 		{
@@ -220,7 +231,7 @@ static const LayoutSpec LAYOUT_SPECS[14] = {
 			{"16", -0.5556f, +0.8315f}
 		}
 	},
-	// 13: 16-CH Center (Regular 16-gon starting at Front (0, +1) clockwise every 22.5 deg)
+	// 14: 16-CH Center (Regular 16-gon starting at Front (0, +1) clockwise every 22.5 deg)
 	{
 		16, 14.0f, false,
 		{
@@ -478,16 +489,17 @@ struct PanopticonXL : Module {
 		LAYOUT_4CH_ROOM = 2,
 		LAYOUT_4CH_CIRCLE = 3,
 		LAYOUT_4CH_CENTER = 4,
-		LAYOUT_6CH_ROOM = 5,
-		LAYOUT_6CH_CIRCLE = 6,
-		LAYOUT_6CH_CENTER = 7,
-		LAYOUT_8CH_ROOM = 8,
-		LAYOUT_8CH_CIRCLE = 9,
-		LAYOUT_8CH_CENTER = 10,
-		LAYOUT_16CH_ROOM = 11,
-		LAYOUT_16CH_CIRCLE = 12,
-		LAYOUT_16CH_CENTER = 13,
-		LAYOUTS_COUNT = 14
+		LAYOUT_5CH_SURROUND = 5,
+		LAYOUT_6CH_ROOM = 6,
+		LAYOUT_6CH_CIRCLE = 7,
+		LAYOUT_6CH_CENTER = 8,
+		LAYOUT_8CH_ROOM = 9,
+		LAYOUT_8CH_CIRCLE = 10,
+		LAYOUT_8CH_CENTER = 11,
+		LAYOUT_16CH_ROOM = 12,
+		LAYOUT_16CH_CIRCLE = 13,
+		LAYOUT_16CH_CENTER = 14,
+		LAYOUTS_COUNT = 15
 	};
 
 	enum SkinTheme {
@@ -533,13 +545,14 @@ struct PanopticonXL : Module {
 	PanopticonXL() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		// Layout selector knob: 14 discrete positions [0 to 13], default 2 ("4-CH Room")
-		configSwitch(LAYOUT_PARAM, 0.0f, 13.0f, 2.0f, "Arrangement", {
+		// Layout selector knob: 15 discrete positions [0 to 14], default 2 ("4-CH Room")
+		configSwitch(LAYOUT_PARAM, 0.0f, 14.0f, 2.0f, "Arrangement", {
 			"Stereo (2-CH)",
 			"Stereo Binaural (2-CH)",
 			"4-CH Room",
 			"4-CH Circle",
 			"4-CH Center",
+			"5.0 Surround (5-CH)",
 			"6-CH Room",
 			"6-CH Circle",
 			"6-CH Center",
@@ -1230,7 +1243,7 @@ struct PanopticonXLWidget : ModuleWidget {
 			}
 		}));
 
-		garmire::addModuleVersionMenuItem(menu, "1.10");
+		garmire::addModuleVersionMenuItem(menu, "1.11");
 	}
 };
 
