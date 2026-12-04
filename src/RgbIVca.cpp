@@ -163,17 +163,17 @@ struct RgbIVcaWidget : ModuleWidget {
 		setPanel(panel);
 
 		// Section 1: Intensity / I Modulation
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, RgbIVca::I_ATTV_PARAM));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 35.00)), module, RgbIVca::I_INPUT));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 20.50)), module, RgbIVca::I_ATTV_PARAM));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 33.50)), module, RgbIVca::I_INPUT));
 
 		// Section 2: RGB Inputs
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 49.00)), module, RgbIVca::R_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 61.50)), module, RgbIVca::G_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 74.00)), module, RgbIVca::B_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 47.50)), module, RgbIVca::R_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 59.50)), module, RgbIVca::G_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 71.50)), module, RgbIVca::B_INPUT));
 
 		// Section 3: RGB Outputs
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 95.00)), module, RgbIVca::R_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 106.50)), module, RgbIVca::G_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 93.00)), module, RgbIVca::R_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 105.50)), module, RgbIVca::G_OUTPUT));
 		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, RgbIVca::B_OUTPUT));
 	}
 
@@ -219,7 +219,7 @@ struct RgbIVcaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

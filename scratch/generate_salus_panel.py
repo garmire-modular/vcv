@@ -98,7 +98,7 @@ def generate_panel(skin):
         ly = led_rows[i]
         label_base = ly - 3.50
         # Single centered label across both LED columns (col_mid) strictly 8 pt per AGENTS.md 7.5
-        svg.append(render_text(ddin_cond_bold, layer_labels[i], col_mid, label_base, 8.0, label_color))
+        svg.append(render_text(ddin_cond, layer_labels[i], col_mid, label_base, 8.0, label_color))
         # Subtle guide rings for 4mm LEDs in both columns
         svg.append(f'  <circle cx="{col_in:.3f}" cy="{ly:.3f}" r="2.000" fill="none" stroke="{bezel_color}" stroke-width="0.300" />')
         svg.append(f'  <circle cx="{col_out:.3f}" cy="{ly:.3f}" r="2.000" fill="none" stroke="{bezel_color}" stroke-width="0.300" />')
@@ -107,7 +107,7 @@ def generate_panel(skin):
     # Single centered label "E-STOP" strictly 8 pt at Y = 35.50 mm
     # Button center: Y = 40.50 mm (diameter 8.38 mm)
     # Jack center:   Y = 50.00 mm
-    svg.append(render_text(ddin_cond_bold, 'E-STOP', col_mid, 35.50, 8.0, label_color))
+    svg.append(render_text(ddin_cond_bold, 'E-STOP', col_mid, 35.50, 10.0, label_color))
     
     # Section Delineator line between E-STOP section and I/O Jacks at Y = 56.00 mm
     delin_y = 56.00
@@ -118,8 +118,8 @@ def generate_panel(skin):
     
     # ROW 3-7 Column Headers: IN over col_in, OUT over col_out at Y = 59.50 mm (strictly 8 pt)
     hdr_y = 59.50
-    svg.append(render_text(ddin_cond_bold, 'IN', col_in, hdr_y, 8.0, label_color))
-    svg.append(render_text(ddin_cond_bold, 'OUT', col_out, hdr_y, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'IN', col_in, hdr_y, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'OUT', col_out, hdr_y, 8.0, label_color))
     
     # 5 Jack Rows: Bottom-up: Row 7 at 117.00, Row 6 at 104.00, Row 5 at 91.00, Row 4 at 78.00, Row 3 at 65.00
     jack_rows = [65.00, 78.00, 91.00, 104.00, 117.00]
@@ -129,7 +129,7 @@ def generate_panel(skin):
         jy = jack_rows[r]
         j_label_y = jy - 5.00
         # Single centered label across both columns at midline strictly 8 pt per AGENTS.md 7.5
-        svg.append(render_text(ddin_cond_bold, row_labels[r], col_mid, j_label_y, 8.0, label_color))
+        svg.append(render_text(ddin_cond, row_labels[r], col_mid, j_label_y, 8.0, label_color))
         
     svg.append('</svg>')
     

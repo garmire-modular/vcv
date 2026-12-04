@@ -504,7 +504,7 @@ struct BeatriceDisplayWidget : OpaqueWidget {
 	Beatrice* module = nullptr;
 
 	BeatriceDisplayWidget() {
-		box.size = mm2px(Vec(34.0f, 8.5f));
+		box.size = mm2px(Vec(34.0f, 7.75f));
 	}
 
 	void drawArrow(NVGcontext* vg, float cx, float cy, bool up, NVGcolor col) {
@@ -825,7 +825,7 @@ struct BeatriceWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.04");
+		garmire::addModuleVersionMenuItem(menu, "1.05");
 	}
 
 	BeatriceWidget(Beatrice* module) {
@@ -854,21 +854,21 @@ struct BeatriceWidget : ModuleWidget {
 		float col1 = 20.32f;
 		float col2 = 33.64f;
 
-		// LCD Display (34.00 x 8.50 mm) at Y = 10.75mm, centered horizontally at X = 20.32mm
+		// LCD Display (34.00 x 7.75 mm) at Y = 10.25mm, centered horizontally at X = 20.32mm
 		BeatriceDisplayWidget* display = new BeatriceDisplayWidget();
 		display->module = module;
-		display->box.pos = mm2px(Vec(col1 - 17.0f, 10.75f));
+		display->box.pos = mm2px(Vec(col1 - 17.0f, 10.25f));
 		addChild(display);
 
-		// Controls Row at Y = 26.50mm
-		float ctrlY = 26.50f;
+		// Controls Row at Y = 25.50mm
+		float ctrlY = 25.50f;
 		addParam(createParamCentered<GarmireTrimpot>(mm2px(Vec(col0, ctrlY)), module, Beatrice::BPM_PARAM));
 		addParam(createParamCentered<GarmireButton>(mm2px(Vec(col1, ctrlY)), module, Beatrice::START_PARAM));
 		addParam(createParamCentered<GarmireButton>(mm2px(Vec(col2, ctrlY)), module, Beatrice::RESET_PARAM));
 
-		// Jack Rows (Universal 13.00mm pitch, bottom anchor Y = 117.00mm)
-		float pitch = 13.00f;
-		float bottomY = 117.00f;
+		// Jack Rows (13.10mm pitch, bottom anchor Y = 117.10mm)
+		float pitch = 13.10f;
+		float bottomY = 117.10f;
 		float jackRows[7];
 		for (int i = 0; i < 7; ++i) {
 			jackRows[i] = bottomY - (6 - i) * pitch;

@@ -78,7 +78,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "CREST" (D-DIN-Bold) -->',
-        render_font_text(ddin_bold, "CREST", panel_w / 2.0, 7.620, title_scale, "#ffffff", "CREST")
+        render_font_text(ddin_bold, "CREST", panel_w / 2.0, 8.000, title_scale, "#ffffff", "CREST")
     ]
 
     svg_parts = [
@@ -100,24 +100,24 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "TILT", 15.24, 34.500, knob_scale, "#1c1c1c", "TILT"))
+    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528)
+    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "TILT", 15.24, 34.500, knob_scale, "#222222", "TILT"))
 
-    # Attenuverters (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "AMT CV", 7.62, 56.500, trim_scale, "#2c2c2c", "AMT CV"))
-    svg_parts.append(render_font_text(ddin_cond, "AMT CV", 22.86, 56.500, trim_scale, "#2c2c2c", "AMT CV"))
-    svg_parts.append(render_font_text(ddin_cond, "TILT CV", 7.62, 68.500, trim_scale, "#2c2c2c", "TILT CV"))
-    svg_parts.append(render_font_text(ddin_cond, "TILT CV", 22.86, 68.500, trim_scale, "#2c2c2c", "TILT CV"))
+    # Attenuverters (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "AMT", 7.62, 56.500, trim_scale, "#222222", "AMT"))
+    svg_parts.append(render_font_text(ddin_cond, "AMT", 22.86, 56.500, trim_scale, "#222222", "AMT"))
+    svg_parts.append(render_font_text(ddin_cond, "TILT", 7.62, 68.500, trim_scale, "#222222", "TILT"))
+    svg_parts.append(render_font_text(ddin_cond, "TILT", 22.86, 68.500, trim_scale, "#222222", "TILT"))
 
-    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#1c1c1c", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "AMT.", 15.24, 97.500, trim_scale, "#2c2c2c", "AMT."))
-    svg_parts.append(render_font_text(ddin_cond, "TILT", 15.24, 107.000, trim_scale, "#2c2c2c", "TILT"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#1c1c1c", "OUT"))
+    # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#222222", "IN"))
+    svg_parts.append(render_font_text(ddin_cond, "AMT", 15.24, 97.500, trim_scale, "#222222", "AMT"))
+    svg_parts.append(render_font_text(ddin_cond, "TILT", 15.24, 107.000, trim_scale, "#222222", "TILT"))
+    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#222222", "OUT"))
 
     svg_parts.append('</svg>\n')
 

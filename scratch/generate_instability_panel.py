@@ -77,8 +77,7 @@ def main():
         title_scale = title_scale * ((panel_w - 3.0) / raw_w)
 
     title_block = [
-        '  <!-- Label: "INSTABILITY" (D-DIN-Bold) -->',
-        render_font_text(ddin_bold, "INSTABILITY", panel_w / 2.0, 7.620, title_scale, "#ffffff", "INSTABILITY")
+        render_font_text(ddin_bold, "INSTABILITY", panel_w / 2.0, 8.000, title_scale, "#ffffff", "INSTABILITY")
     ]
 
     svg_parts = [
@@ -92,29 +91,29 @@ def main():
   </g>''',
         '',
         '  <!-- Delineator Line 1 -->',
-        render_section_divider(59.50, panel_w),
+        render_section_divider(56.50, panel_w),
         '',
         '  <!-- Delineator Line 2 -->',
-        render_section_divider(90.00, panel_w),
+        render_section_divider(84.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
-    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond_bold, "FREQ", 7.62, 13.070, knob_scale, "#1c1c1c", "FREQ"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "PHASE", 22.86, 13.070, knob_scale, "#1c1c1c", "PHASE"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "AMP", 15.24, 34.500, knob_scale, "#1c1c1c", "AMP"))
+    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528)
+    svg_parts.append(render_font_text(ddin_cond_bold, "FREQ", 7.62, 13.070, knob_scale, "#222222", "FREQ"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "PHASE", 22.86, 13.070, knob_scale, "#222222", "PHASE"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "AMP", 15.24, 34.500, knob_scale, "#222222", "AMP"))
 
-    # Attenuverters (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "FREQ", 7.62, 64.500, trim_scale, "#2c2c2c", "FREQ"))
-    svg_parts.append(render_font_text(ddin_cond, "PHASE", 22.86, 64.500, trim_scale, "#2c2c2c", "PHASE"))
-    svg_parts.append(render_font_text(ddin_cond, "AMP", 15.24, 76.500, trim_scale, "#2c2c2c", "AMP"))
+    # Attenuverters (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "FREQ", 7.62, 61.000, trim_scale, "#222222", "FREQ"))
+    svg_parts.append(render_font_text(ddin_cond, "PHASE", 22.86, 61.000, trim_scale, "#222222", "PHASE"))
+    svg_parts.append(render_font_text(ddin_cond, "AMP", 15.24, 73.000, trim_scale, "#222222", "AMP"))
 
-    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "FREQ", 7.62, 97.500, trim_scale, "#2c2c2c", "FREQ"))
-    svg_parts.append(render_font_text(ddin_cond, "PHASE", 22.86, 97.500, trim_scale, "#2c2c2c", "PHASE"))
-    svg_parts.append(render_font_text(ddin_cond, "AMP", 15.24, 107.000, trim_scale, "#2c2c2c", "AMP"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 7.62, 116.500, trim_scale, "#1c1c1c", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 22.86, 116.500, trim_scale, "#1c1c1c", "OUT"))
+    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, -5.00mm above 93.00/105.50/118.00)
+    svg_parts.append(render_font_text(ddin_cond, "FREQ", 7.62, 88.000, trim_scale, "#222222", "FREQ"))
+    svg_parts.append(render_font_text(ddin_cond, "PHASE", 22.86, 88.000, trim_scale, "#222222", "PHASE"))
+    svg_parts.append(render_font_text(ddin_cond, "AMP", 15.24, 100.500, trim_scale, "#222222", "AMP"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", 7.62, 113.000, trim_scale, "#222222", "IN"))
+    svg_parts.append(render_font_text(ddin_cond, "OUT", 22.86, 113.000, trim_scale, "#222222", "OUT"))
 
     svg_parts.append('</svg>\n')
 

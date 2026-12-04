@@ -546,27 +546,24 @@ struct MaudeWidget : ModuleWidget {
 		const float col_x[4] = {8.56f, 26.56f, 44.56f, 62.56f};
 
 		// ── Zone 1 & 2: Primary Parameter Knobs ──
-		// Row 1: FREQ, RANGE (Button + Ring), FINE, PHASE (Center Y = 18.50 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 18.50)), module, Maude::FREQ_PARAM));
-		// Concentric Illuminated Ring and Range Button at col_x[1] (18.50 mm)
-		// 1. Light ring added FIRST via addChild (renders in background under button cap)
-		addChild(createLightCentered<MaudeRangeLightRing>(mm2px(Vec(col_x[1], 18.50)), module, Maude::RANGE_LIGHT_YELLOW));
-		// 2. Button added SECOND via addParam (renders on top, captures mouse events directly)
-		addParam(createParamCentered<MaudeCustomButton>(mm2px(Vec(col_x[1], 18.50)), module, Maude::RANGE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 18.50)), module, Maude::FINE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 18.50)), module, Maude::PHASE_PARAM));
+		// Row 1: FREQ, RANGE (Button + Ring), FINE, PHASE (Center Y = 18.00 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 18.00)), module, Maude::FREQ_PARAM));
+		addChild(createLightCentered<MaudeRangeLightRing>(mm2px(Vec(col_x[1], 18.00)), module, Maude::RANGE_LIGHT_YELLOW));
+		addParam(createParamCentered<MaudeCustomButton>(mm2px(Vec(col_x[1], 18.00)), module, Maude::RANGE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 18.00)), module, Maude::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 18.00)), module, Maude::PHASE_PARAM));
 
-		// Row 2: DIV, RATIO, SHAPE, DEPTH (Center Y = 32.00 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 32.00)), module, Maude::DIV_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[1], 32.00)), module, Maude::RATIO_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 32.00)), module, Maude::SHAPE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 32.00)), module, Maude::DEPTH_PARAM));
+		// Row 2: DIV, RATIO, SHAPE, DEPTH (Center Y = 31.20 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 31.20)), module, Maude::DIV_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[1], 31.20)), module, Maude::RATIO_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 31.20)), module, Maude::SHAPE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 31.20)), module, Maude::DEPTH_PARAM));
 
-		// Row 3: SPLIT, FOLD, TWIST, STRETCH (Center Y = 45.50 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 45.50)), module, Maude::SPLIT_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[1], 45.50)), module, Maude::FOLD_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 45.50)), module, Maude::TWIST_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 45.50)), module, Maude::STRETCH_PARAM));
+		// Row 3: SPLIT, FOLD, TWIST, STRETCH (Center Y = 44.40 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[0], 44.40)), module, Maude::SPLIT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[1], 44.40)), module, Maude::FOLD_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[2], 44.40)), module, Maude::TWIST_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_x[3], 44.40)), module, Maude::STRETCH_PARAM));
 
 		// ── Zone 3: CV Attenuverter Trimpots (3 Rows x 4 Trimpots) ──
 		// Trim Row 1: FREQ, FM, FINE, PHASE (Center Y = 56.50 mm)
@@ -575,42 +572,42 @@ struct MaudeWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 56.50)), module, Maude::FINE_TRIM_PARAM));
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 56.50)), module, Maude::PHASE_TRIM_PARAM));
 
-		// Trim Row 2: DIV, RATIO, SHAPE, DEPTH (Center Y = 64.50 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[0], 64.50)), module, Maude::DIV_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 64.50)), module, Maude::RATIO_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 64.50)), module, Maude::SHAPE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 64.50)), module, Maude::DEPTH_TRIM_PARAM));
+		// Trim Row 2: DIV, RATIO, SHAPE, DEPTH (Center Y = 65.20 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[0], 65.20)), module, Maude::DIV_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 65.20)), module, Maude::RATIO_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 65.20)), module, Maude::SHAPE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 65.20)), module, Maude::DEPTH_TRIM_PARAM));
 
-		// Trim Row 3: SPLIT, FOLD, TWIST, STRETCH (Center Y = 72.50 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[0], 72.50)), module, Maude::SPLIT_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 72.50)), module, Maude::FOLD_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 72.50)), module, Maude::TWIST_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 72.50)), module, Maude::STRETCH_TRIM_PARAM));
+		// Trim Row 3: SPLIT, FOLD, TWIST, STRETCH (Center Y = 73.90 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[0], 73.90)), module, Maude::SPLIT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[1], 73.90)), module, Maude::FOLD_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[2], 73.90)), module, Maude::TWIST_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_x[3], 73.90)), module, Maude::STRETCH_TRIM_PARAM));
 
 		// ── Zone 4: I/O Jacks (4 Rows x 4 Jacks) ──
-		// Jack Row 1 (CV): FREQ, FM, FINE, PHASE (Center Y = 85.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 85.00)), module, Maude::FREQ_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 85.00)), module, Maude::FM_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 85.00)), module, Maude::FINE_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 85.00)), module, Maude::PHASE_CV_INPUT));
+		// Jack Row 1 (CV): FREQ, FM, FINE, PHASE (Center Y = 85.50 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 85.50)), module, Maude::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 85.50)), module, Maude::FM_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 85.50)), module, Maude::FINE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 85.50)), module, Maude::PHASE_CV_INPUT));
 
-		// Jack Row 2 (CV): DIV, RATIO, SHAPE, DEPTH (Center Y = 96.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 96.00)), module, Maude::DIV_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 96.00)), module, Maude::RATIO_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 96.00)), module, Maude::SHAPE_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 96.00)), module, Maude::DEPTH_CV_INPUT));
+		// Jack Row 2 (CV): DIV, RATIO, SHAPE, DEPTH (Center Y = 96.50 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 96.50)), module, Maude::DIV_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 96.50)), module, Maude::RATIO_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 96.50)), module, Maude::SHAPE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 96.50)), module, Maude::DEPTH_CV_INPUT));
 
-		// Jack Row 3 (CV): SPLIT, FOLD, TWIST, STRETCH (Center Y = 107.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 107.00)), module, Maude::SPLIT_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 107.00)), module, Maude::FOLD_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 107.00)), module, Maude::TWIST_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 107.00)), module, Maude::STRETCH_CV_INPUT));
+		// Jack Row 3 (CV): SPLIT, FOLD, TWIST, STRETCH (Center Y = 107.50 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 107.50)), module, Maude::SPLIT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 107.50)), module, Maude::FOLD_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 107.50)), module, Maude::TWIST_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 107.50)), module, Maude::STRETCH_CV_INPUT));
 
-		// Jack Row 4 (Fixed Bottom Signal/Sync Row: SYNC IN, X OUT, Y OUT, SYNC OUT, Center Y = 118.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 118.00)), module, Maude::SYNC_INPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 118.00)), module, Maude::X_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 118.00)), module, Maude::Y_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 118.00)), module, Maude::SYNC_OUTPUT));
+		// Jack Row 4 (Fixed Bottom Signal/Sync Row: SYNC IN, X OUT, Y OUT, SYNC OUT, Center Y = 118.50 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[0], 118.50)), module, Maude::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[1], 118.50)), module, Maude::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[2], 118.50)), module, Maude::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_x[3], 118.50)), module, Maude::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -653,7 +650,7 @@ struct MaudeWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.04");
+		garmire::addModuleVersionMenuItem(menu, "2.05");
 	}
 };
 

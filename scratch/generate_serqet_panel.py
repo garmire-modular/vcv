@@ -139,32 +139,25 @@ def generate_serqet_panel(skin):
         svg.append(f'  <line x1="{tx:.3f}" y1="{fader_cy + 1.80:.2f}" x2="{tx:.3f}" y2="{fader_cy + 1.80 + h_tick:.2f}" stroke="{fader_hash_color}" stroke-width="{sw:.2f}" />')
     
 
-    # ── LABELS ABOVE ROW AT Y = 104 mm (Y baseline: 99.00 mm) ──
-    # CH 1 (label) Center X: 32.648
+    # CRT Engine Trimpot & Group Header Labels (Headers Bold, Trimpot Labels Regular 8pt)
     svg.append(render_text(ddin_cond_bold, 'CH 1', 32.648, 99.00, 8.0, label_color))
-    # GRATICULE (label) Center X: 77.532, Y baseline: 99.00 (no CUE or MAIN sub-labels)
-    svg.append(render_text(ddin_cond_bold, 'GRATICULE', 77.532, 99.00, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'GRATICULE', 77.532, 99.00, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'FOCUS', 96.768, 99.00, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'BEAM', 109.592, 99.00, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'DECAY', 122.416, 99.00, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'BLOOM', 135.240, 99.00, 8.0, label_color))
     
-    # CRT Engine Control Labels
-    svg.append(render_text(ddin_cond_bold, 'FOCUS', 96.768, 99.00, 8.0, label_color))
-    svg.append(render_text(ddin_cond_bold, 'BEAM', 109.592, 99.00, 8.0, label_color))
-    svg.append(render_text(ddin_cond_bold, 'DECAY', 122.416, 99.00, 8.0, label_color))
-    svg.append(render_text(ddin_cond_bold, 'BLOOM', 135.240, 99.00, 8.0, label_color))
-    
-    # ── LABELS AT Y BASELINE: 112.00 mm ──
-    # CH 1 & CH 2 Input Column Labels: X - 7, Y - 19.824, R - 32.648, G - 45.472, B - 58.296
+    # ── LABELS AT Y BASELINE: 112.00 mm (Jack Labels Regular 8pt) ──
     ch_labels = ['X', 'Y', 'R', 'G', 'B']
     ch1_x_coords = [7.000, 19.824, 32.648, 45.472, 58.296]
     for lbl, x in zip(ch_labels, ch1_x_coords):
-        svg.append(render_text(ddin_cond_bold, lbl, x, 112.00, 8.0, label_color))
+        svg.append(render_text(ddin_cond, lbl, x, 112.00, 8.0, label_color))
         
-    # XFADE CV label at 71.12
-    svg.append(render_text(ddin_cond_bold, 'XFADE', 71.120, 112.00, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'XFADE', 71.120, 112.00, 8.0, label_color))
     
-    # Output Column Labels: X - 83.944, Y - 96.768, R - 109.592, G - 122.416, B - 135.24
     out_x_coords = [83.944, 96.768, 109.592, 122.416, 135.240]
     for lbl, x in zip(ch_labels, out_x_coords):
-        svg.append(render_text(ddin_cond_bold, lbl, x, 112.00, 8.0, label_color))
+        svg.append(render_text(ddin_cond, lbl, x, 112.00, 8.0, label_color))
         
     # ── BOTTOM LABELS AT Y BASELINE: 125.50 mm ──
     # CH 2 (label) Center X: 32.648

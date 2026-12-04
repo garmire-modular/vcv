@@ -76,15 +76,15 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
     text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['COPIES', 'SCALE', 'SHIFT', 'ROTATE', 'FEEDBACK']) and baseline_y < 50.0:
+    elif 'knob' in comment.lower() or 'header' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -126,7 +126,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "SUM/MIX XL" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "SUM/MIX XL", panel_w / 2.0, 7.620, title_scale, "#ffffff", "SUM/MIX XL")
+        render_qs_text(ddin_bold, "SUM/MIX XL", panel_w / 2.0, 8.000, title_scale, "#ffffff", "SUM/MIX XL")
     ]
 
     svg_parts = [
@@ -152,9 +152,9 @@ def main():
     svg_parts.extend(title_block)
     col_x = [7.40, 19.40, 31.40, 43.40]
 
-    # Column Headers at Y = 15.50
+    # Column Headers at Y = 15.50 (10pt Bold)
     for header, cx in zip(col_headers, col_x):
-        svg_parts.append(render_qs_text(qs_font, header, cx, 15.50, 0.002200, "#1c1c1c", f"Header: {header}"))
+        svg_parts.append(render_qs_text(ddin_cond_bold, header, cx, 15.50, 0.003528, "#222222", f"Header: {header}", pt_size=10.0))
 
     # 6 Rows: X, Y, R, G, B, I
     row_data = [
@@ -168,8 +168,8 @@ def main():
 
     all_jacks = []
     for r_label, ry in row_data:
-        # Single horizontally centered label across the row (no duplicated labels)
-        svg_parts.append(render_qs_text(qs_font, r_label, panel_w / 2.0, ry - 5.60, 0.002600, "#1c1c1c", f"Row: {r_label}"))
+        # Single horizontally centered label across the row (8pt Regular)
+        svg_parts.append(render_qs_text(ddin_cond, r_label, panel_w / 2.0, ry - 5.60, 0.002822, "#222222", f"Row: {r_label}", pt_size=8.0))
         for cx in col_x:
             all_jacks.append((cx, ry))
 

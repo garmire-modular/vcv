@@ -76,15 +76,15 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
     text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['COPIES', 'SCALE', 'SHIFT', 'ROTATE', 'FEEDBACK']) and baseline_y < 50.0:
+    elif 'knob' in comment.lower() or 'header' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -124,7 +124,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "ROUTE" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "ROUTE", panel_w / 2.0, 7.620, title_scale, "#ffffff", "ROUTE")
+        render_qs_text(ddin_bold, "ROUTE", panel_w / 2.0, 8.000, title_scale, "#ffffff", "ROUTE")
     ]
 
     svg_parts = [
@@ -173,9 +173,9 @@ def main():
         ("Y2", 118.00),
     ]
 
-    # Labels sit -5.70 mm above jack center
+    # Labels sit -5.70 mm above jack center (8pt Regular)
     for label, y in jacks:
-        svg_parts.append(render_qs_text(qs_font, label, 7.62, y - 5.70, 0.001900, "#1c1c1c", label))
+        svg_parts.append(render_qs_text(ddin_cond, label, 7.62, y - 5.70, 0.002822, "#222222", label, pt_size=8.0))
 
     svg_parts.append('</svg>')
 

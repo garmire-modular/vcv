@@ -7,7 +7,19 @@ def apply_skin_theme(svg_content, skin_name):
     strictly complying with Garmire Design Directives & Stage 1 UI Audit specifications.
     Preserves palette badges intact.
     """
+    # Normalize Medium skin deprecated label dark grays to canonical #222222 (outside palette-badge)
     if skin_name == 'Medium':
+        badge_match = re.search(r'(<!--[^\n]*Palette Badge[^\n]*-->\s*<g id="palette-badge">.*?</g>|<g id="palette-badge">.*?</g>)', svg_content, re.DOTALL | re.IGNORECASE)
+        badge_placeholder = "<!-- PALETTE_BADGE_PLACEHOLDER -->"
+        if badge_match:
+            badge_xml = badge_match.group(1)
+            svg_content = svg_content[:badge_match.start()] + badge_placeholder + svg_content[badge_match.end():]
+        else:
+            badge_xml = None
+        for c in ['#1c1c1c', '#2c2c2c', '#3c3c3c']:
+            svg_content = re.sub(f'fill="{c}"', 'fill="#222222"', svg_content, flags=re.IGNORECASE)
+        if badge_xml:
+            svg_content = svg_content.replace(badge_placeholder, badge_xml)
         return svg_content
 
     # Isolate palette badge if present so its band colors are never altered

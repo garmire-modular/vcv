@@ -132,7 +132,7 @@ def generate_panel(skin):
     ]
 
     for header, cx in zip(col_headers, col_x):
-        svg.append(render_text_centered(ddin_cond_bold, header, cx, 15.500, 0.002822, label_color, f'Header: {header}'))
+        svg.append(render_text_centered(ddin_cond_bold, header, cx, 15.500, 0.003528, label_color, f'Header: {header}'))
 
     svg.append('')
     svg.append(render_section_divider(54.00, panel_w, hi_color, sh_color))

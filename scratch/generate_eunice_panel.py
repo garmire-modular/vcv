@@ -42,15 +42,15 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
     text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['FREQ', 'PHASE', 'AMP', 'TIME', 'WIDTH', 'SLEW', 'SHAPE']) and baseline_y < 50.0:
+    elif 'knob' in comment.lower() or 'header' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -93,7 +93,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "EUNICE" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "EUNICE", panel_w / 2.0, 7.620, title_scale, "#ffffff", "EUNICE")
+        render_qs_text(ddin_bold, "EUNICE", panel_w / 2.0, 8.000, title_scale, "#ffffff", "EUNICE")
     ]
 
     svg_parts = [
@@ -115,49 +115,46 @@ def main():
     ]
     svg_parts.extend(title_block)
     # ---------------- Zone 1 & 2: Primary Controls ----------------
-    # Row 1 Labels (Baseline Y = 13.070, scale 0.0024)
-    # Rate, Dist, Corr
-    svg_parts.append(render_qs_text(qs_font, "RATE", col_a, 13.070, 0.002400, "#1c1c1c", "RATE"))
-    svg_parts.append(render_qs_text(qs_font, "DIST", col_b, 13.070, 0.002400, "#1c1c1c", "DIST"))
-    svg_parts.append(render_qs_text(qs_font, "CORR", col_c, 13.070, 0.002400, "#1c1c1c", "CORR"))
+    # Row 1 Labels (10pt Bold)
+    svg_parts.append(render_qs_text(ddin_cond_bold, "RATE", col_a, 13.070, 0.003528, "#222222", "RATE", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "DIST", col_b, 13.070, 0.003528, "#222222", "DIST", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "CORR", col_c, 13.070, 0.003528, "#222222", "CORR", pt_size=10.0))
 
-    # Row 2 Labels (Baseline Y = 32.500, scale 0.0024)
-    # Slew Dest switch label above switch, Rise & Fall
-    svg_parts.append(render_qs_text(qs_font, "SLEW", col_a, 32.500, 0.002400, "#1c1c1c", "SLEW"))
-    svg_parts.append(render_qs_text(qs_font, "RISE", col_b, 32.500, 0.002400, "#1c1c1c", "RISE"))
-    svg_parts.append(render_qs_text(qs_font, "FALL", col_c, 32.500, 0.002400, "#1c1c1c", "FALL"))
+    # Row 2 Labels (10pt Bold)
+    svg_parts.append(render_qs_text(ddin_cond_bold, "SLEW", col_a, 32.500, 0.003528, "#222222", "SLEW", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "RISE", col_b, 32.500, 0.003528, "#222222", "RISE", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "FALL", col_c, 32.500, 0.003528, "#222222", "FALL", pt_size=10.0))
 
-    # Switch position indicators for Slew Dest on RIGHT side: S&H (top), + (mid), T&H (bot)
-    # Switch center is at x = col_a (8.13), Y = 40.00. Indicators at x = 12.80 mm
-    svg_parts.append(render_qs_text(qs_font, "S&H", col_a + 4.70, 37.50, 0.001600, "#2c2c2c", "S&H POS"))
-    svg_parts.append(render_qs_text(qs_font, "+", col_a + 4.70, 41.00, 0.002000, "#2c2c2c", "+ POS"))
-    svg_parts.append(render_qs_text(qs_font, "T&H", col_a + 4.70, 44.50, 0.001600, "#2c2c2c", "T&H POS"))
+    # Switch position indicators (8pt Regular)
+    svg_parts.append(render_qs_text(ddin_cond, "S&H", col_a + 4.70, 37.50, 0.002822, "#222222", "S&H POS", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "+", col_a + 4.70, 41.00, 0.002822, "#222222", "+ POS", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "T&H", col_a + 4.70, 44.50, 0.002822, "#222222", "T&H POS", pt_size=8.0))
 
     # ---------------- Zone 3: CV Attenuverters ----------------
     # Row 3 Trimpots (Center Y = 56.00, Baseline Y = 51.50)
-    svg_parts.append(render_qs_text(qs_font, "RATE", col_a, 51.50, 0.002000, "#2c2c2c", "RATE TRIM"))
-    svg_parts.append(render_qs_text(qs_font, "DIST", col_b, 51.50, 0.002000, "#2c2c2c", "DIST TRIM"))
-    svg_parts.append(render_qs_text(qs_font, "CORR", col_c, 51.50, 0.002000, "#2c2c2c", "CORR TRIM"))
+    svg_parts.append(render_qs_text(ddin_cond, "RATE", col_a, 51.50, 0.002822, "#222222", "RATE TRIM", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "DIST", col_b, 51.50, 0.002822, "#222222", "DIST TRIM", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "CORR", col_c, 51.50, 0.002822, "#222222", "CORR TRIM", pt_size=8.0))
 
     # Row 4 Trimpots (Center Y = 68.00, Baseline Y = 63.50): IN, RISE, FALL
-    svg_parts.append(render_qs_text(qs_font, "IN", col_a, 63.50, 0.002000, "#2c2c2c", "IN TRIM"))
-    svg_parts.append(render_qs_text(qs_font, "RISE", col_b, 63.50, 0.002000, "#2c2c2c", "RISE TRIM"))
-    svg_parts.append(render_qs_text(qs_font, "FALL", col_c, 63.50, 0.002000, "#2c2c2c", "FALL TRIM"))
+    svg_parts.append(render_qs_text(ddin_cond, "IN", col_a, 63.50, 0.002822, "#222222", "IN TRIM", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "RISE", col_b, 63.50, 0.002822, "#222222", "RISE TRIM", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "FALL", col_c, 63.50, 0.002822, "#222222", "FALL TRIM", pt_size=8.0))
 
     # ---------------- Zone 4: I/O Jacks ----------------
     # Row 5 Jacks (Center Y = 89.50, Baseline Y = 82.50)
-    svg_parts.append(render_qs_text(qs_font, "IN", col_a, 82.50, 0.002200, "#1c1c1c", "IN JACK"))
-    svg_parts.append(render_qs_text(qs_font, "DIST", col_b, 82.50, 0.002200, "#1c1c1c", "DIST CV"))
-    svg_parts.append(render_qs_text(qs_font, "CORR", col_c, 82.50, 0.002200, "#1c1c1c", "CORR CV"))
+    svg_parts.append(render_qs_text(ddin_cond, "IN", col_a, 82.50, 0.002822, "#222222", "IN JACK", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "DIST", col_b, 82.50, 0.002822, "#222222", "DIST CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "CORR", col_c, 82.50, 0.002822, "#222222", "CORR CV", pt_size=8.0))
 
     # Row 6 Jacks (Center Y = 103.75, Baseline Y = 96.75)
-    svg_parts.append(render_qs_text(qs_font, "RATE", col_a, 96.75, 0.002200, "#1c1c1c", "RATE CV"))
-    svg_parts.append(render_qs_text(qs_font, "GATE", col_b, 96.75, 0.002200, "#1c1c1c", "GATE JACK"))
-    svg_parts.append(render_qs_text(qs_font, "S&H", col_c, 96.75, 0.002200, "#1c1c1c", "S&H OUT"))
+    svg_parts.append(render_qs_text(ddin_cond, "RATE", col_a, 96.75, 0.002822, "#222222", "RATE CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "GATE", col_b, 96.75, 0.002822, "#222222", "GATE JACK", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "S&H", col_c, 96.75, 0.002822, "#222222", "S&H OUT", pt_size=8.0))
 
     # Row 7 Jacks (Fixed Bottom Center Y = 118.00, Baseline Y = 111.00)
-    svg_parts.append(render_qs_text(qs_font, "RISE", col_a, 111.00, 0.002200, "#1c1c1c", "RISE CV"))
-    svg_parts.append(render_qs_text(qs_font, "FALL", col_b, 111.00, 0.002200, "#1c1c1c", "FALL CV"))
+    svg_parts.append(render_qs_text(ddin_cond, "RISE", col_a, 111.00, 0.002822, "#222222", "RISE CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "FALL", col_b, 111.00, 0.002822, "#222222", "FALL CV", pt_size=8.0))
     svg_parts.append(render_qs_text(qs_font, "T&H", col_c, 111.00, 0.002200, "#1c1c1c", "T&H OUT"))
 
     svg_parts.append('</svg>\n')

@@ -41,23 +41,10 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
-    if ('v' in str(text) and '.' in str(text)) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
-    elif font == ddin_bold:
-        use_font = ddin_bold
-        use_scale = scale
-    elif baseline_y < 52.0:
-        use_font = ddin_cond_bold
-        use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
-    else:
-        use_font = ddin_cond
-        use_scale = 8.0 * 25.4 / (72.0 * 1000.0)   # 8pt = 0.002822
-    
-    cmap = use_font.getBestCmap()
-    hmtx = use_font['hmtx']
-    widths = [hmtx[cmap[ord(c)]][0] * use_scale if ord(c) in cmap else 500 * use_scale for c in str(text)]
+def render_text(font, text, center_x, baseline_y, scale, fill="#222222", comment=""):
+    cmap = font.getBestCmap()
+    hmtx = font['hmtx']
+    widths = [hmtx[cmap[ord(c)]][0] * scale if ord(c) in cmap else 500 * scale for c in str(text)]
     total_w = sum(widths)
     start_x = center_x - total_w / 2.0
     res = []
@@ -66,19 +53,19 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
     curr = start_x
     for c, w in zip(str(text), widths):
         if c != ' ':
-            pd = get_simplified_glyph_path(use_font, c)
-            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({use_scale:.6f}, {-use_scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
+            pd = get_simplified_glyph_path(font, c)
+            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({scale:.6f}, {-scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
         curr += w
     return "\n".join(res)
 
 def main():
-    node_font = ddin_bold
-    qs_font = ddin_cond
     panel_w = 40.64
     panel_h = 128.50
 
-    # Title "OKLCH" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
     base_title_scale = 16.0 * 25.4 / (72.0 * 1000.0)
+    knob_scale = 10.0 * 25.4 / (72.0 * 1000.0)
+    trim_scale = 8.0 * 25.4 / (72.0 * 1000.0)
+
     cmap = ddin_bold.getBestCmap()
     hmtx = ddin_bold['hmtx']
     raw_w = sum(hmtx[cmap[ord(c)]][0] * base_title_scale if ord(c) in cmap else 500 * base_title_scale for c in "OKLCH")
@@ -87,8 +74,7 @@ def main():
         title_scale = base_title_scale * ((panel_w - 3.0) / raw_w)
 
     title_block = [
-        '  <!-- Label: "OKLCH" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "OKLCH", panel_w / 2.0, 7.620, title_scale, "#ffffff", "OKLCH")
+        render_text(ddin_bold, "OKLCH", panel_w / 2.0, 8.000, title_scale, "#ffffff", "OKLCH")
     ]
 
     svg_parts = [
@@ -108,7 +94,7 @@ def main():
         render_section_divider(66.00, panel_w),
         '',
         '  <!-- Color Display Swatch (25.00mm x 3.81mm [0.15in] at center Y = 71.58mm) -->',
-        '  <rect x="7.820" y="69.675" width="25.000" height="3.81" rx="1.0" ry="1.0" fill="#ff7a85" stroke="#2c2c2c" stroke-width="0.3"/>',
+        '  <rect x="7.820" y="69.675" width="25.000" height="3.81" rx="1.0" ry="1.0" fill="#ff7a85" stroke="#222222" stroke-width="0.3"/>',
         '',
         '  <!-- Delineator Line 2 (Above Attenuverters at Y = 76.00mm) -->',
         render_section_divider(76.00, panel_w),
@@ -118,29 +104,21 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    # Row 1 Knob: LIGHTNESS (Y = 13.070, scale = 0.003000)
-    svg_parts.append(render_qs_text(qs_font, "LIGHTNESS", 20.32, 13.070, 0.003000, "#1c1c1c", "LIGHTNESS"))
+    svg_parts.append(render_text(ddin_cond_bold, "LIGHTNESS", 20.32, 13.070, knob_scale, "#222222", "LIGHTNESS"))
+    svg_parts.append(render_text(ddin_cond_bold, "CHROMA", 20.32, 31.480, knob_scale, "#222222", "CHROMA"))
+    svg_parts.append(render_text(ddin_cond_bold, "HUE", 20.32, 49.890, knob_scale, "#222222", "HUE"))
 
-    # Row 2 Knob: CHROMA (Y = 31.480, scale = 0.003000)
-    svg_parts.append(render_qs_text(qs_font, "CHROMA", 20.32, 31.480, 0.003000, "#1c1c1c", "CHROMA"))
+    svg_parts.append(render_text(ddin_cond, "LGT", 7.82, 78.800, trim_scale, "#222222", "LIGHT CV"))
+    svg_parts.append(render_text(ddin_cond, "CHR", 20.32, 78.800, trim_scale, "#222222", "CHROMA CV"))
+    svg_parts.append(render_text(ddin_cond, "HUE", 32.82, 78.800, trim_scale, "#222222", "HUE CV"))
 
-    # Row 3 Knob: HUE (Y = 49.890, scale = 0.003000)
-    svg_parts.append(render_qs_text(qs_font, "HUE", 20.32, 49.890, 0.003000, "#1c1c1c", "HUE"))
+    svg_parts.append(render_text(ddin_cond, "LGT", 7.82, 100.410, trim_scale, "#222222", "LGT IN"))
+    svg_parts.append(render_text(ddin_cond, "CHR", 20.32, 100.410, trim_scale, "#222222", "CHR IN"))
+    svg_parts.append(render_text(ddin_cond, "HUE", 32.82, 100.410, trim_scale, "#222222", "HUE IN"))
 
-    # Trimpot Row: LGT, CHR, HUE (Center Y = 83.000, baseline Y = 78.800, scale = 0.002000)
-    svg_parts.append(render_qs_text(qs_font, "LGT", 7.82, 78.800, 0.002000, "#2c2c2c", "LIGHT CV"))
-    svg_parts.append(render_qs_text(qs_font, "CHR", 20.32, 78.800, 0.002000, "#2c2c2c", "CHROMA CV"))
-    svg_parts.append(render_qs_text(qs_font, "HUE", 32.82, 78.800, 0.002000, "#2c2c2c", "HUE CV"))
-
-    # Jack Row 1 (CV Inputs): LGT, CHR, HUE (Center Y = 105.410, baseline Y = 103.910, scale = 0.002400)
-    svg_parts.append(render_qs_text(qs_font, "LGT", 7.82, 103.910, 0.002400, "#2c2c2c", "LGT IN"))
-    svg_parts.append(render_qs_text(qs_font, "CHR", 20.32, 103.910, 0.002400, "#2c2c2c", "CHR IN"))
-    svg_parts.append(render_qs_text(qs_font, "HUE", 32.82, 103.910, 0.002400, "#2c2c2c", "HUE IN"))
-
-    # Jack Row 2 (Outputs): R, G, B (Center Y = 116.840, baseline Y = 115.340, scale = 0.002400)
-    svg_parts.append(render_qs_text(qs_font, "R", 7.82, 115.340, 0.002400, "#1c1c1c", "R OUT"))
-    svg_parts.append(render_qs_text(qs_font, "G", 20.32, 115.340, 0.002400, "#1c1c1c", "G OUT"))
-    svg_parts.append(render_qs_text(qs_font, "B", 32.82, 115.340, 0.002400, "#1c1c1c", "B OUT"))
+    svg_parts.append(render_text(ddin_cond, "R", 7.82, 111.840, trim_scale, "#222222", "R OUT"))
+    svg_parts.append(render_text(ddin_cond, "G", 20.32, 111.840, trim_scale, "#222222", "G OUT"))
+    svg_parts.append(render_text(ddin_cond, "B", 32.82, 111.840, trim_scale, "#222222", "B OUT"))
 
     svg_parts.append('</svg>')
 

@@ -41,14 +41,15 @@ def get_simplified_glyph_path(font, char):
     path_d = re.sub(r'\s+', ' ', path_d).strip()
     return path_d
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
-    if ('v' in text and '.' in text) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
+    text_str = str(text)
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif baseline_y < 52.0:
+    elif 'knob' in comment.lower() or 'header' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -75,10 +76,10 @@ def main():
     panel_w = 30.48
     title_scale = 16.0 * 25.4 / (72.0 * 1000.0)
 
-    # Title "ANTS" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
+    # Title "ANTS" in D-DIN-Bold (16pt, scale 0.005644, baseline 8.000)
     ants_title_block = [
         '  <!-- Label: "ANTS" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "ANTS", panel_w / 2.0, 7.620, title_scale, "#ffffff", "ANTS")
+        render_qs_text(ddin_bold, "ANTS", panel_w / 2.0, 8.000, title_scale, "#ffffff", "ANTS")
     ]
 
     # Version tag "v2.0.0"
@@ -95,39 +96,38 @@ def main():
         '  </g>',
         '',
         '  <!-- Delineator Line 1 (Main Controls / Attenuverters) -->',
-        render_section_divider(52.50, panel_w),
+        render_section_divider(45.50, panel_w),
         '',
         '  <!-- Delineator Line 2 (Attenuverters / I/O Jacks) -->',
-        render_section_divider(80.50, panel_w),
+        render_section_divider(69.50, panel_w),
         ''
     ]
     svg_parts.extend(ants_title_block)
-    # Top Knobs Row 1 Labels (Y = 13.070): COUNT (X=7.62) & LENGTH (X=22.86)
-    svg_parts.append(render_qs_text(None, "COUNT", 7.62, 13.070, 0.002400, "#1c1c1c", "COUNT"))
-    svg_parts.append(render_qs_text(None, "LENGTH", 22.86, 13.070, 0.002400, "#1c1c1c", "LENGTH"))
+    # Top Knobs Row 1 Labels (Y = 12.500): COUNT (X=7.62) & LENGTH (X=22.86)
+    svg_parts.append(render_qs_text(ddin_cond_bold, "COUNT", 7.62, 12.500, 0.003528, "#222222", "COUNT Knob", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "LENGTH", 22.86, 12.500, 0.003528, "#222222", "LENGTH Knob", pt_size=10.0))
 
-    # Knob Row 2 Labels (Y = 34.500): POS (X=7.62) & VAR (X=22.86)
-    svg_parts.append(render_qs_text(None, "POS", 7.62, 34.500, 0.002400, "#1c1c1c", "POS"))
-    svg_parts.append(render_qs_text(None, "VAR", 22.86, 34.500, 0.002400, "#1c1c1c", "VAR"))
+    # Knob Row 2 Labels (Y = 30.500): POS (X=7.62) & VAR (X=22.86)
+    svg_parts.append(render_qs_text(ddin_cond_bold, "POS", 7.62, 30.500, 0.003528, "#222222", "POS Knob", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "VAR", 22.86, 30.500, 0.003528, "#222222", "VAR Knob", pt_size=10.0))
 
-    # Trimpot Row 1 Labels (Y = 56.500, scale = 0.002000): COUNT & LENGTH
-    svg_parts.append(render_qs_text(None, "COUNT", 7.62, 56.500, 0.002000, "#2c2c2c", "COUNT TRIM"))
-    svg_parts.append(render_qs_text(None, "LENGTH", 22.86, 56.500, 0.002000, "#2c2c2c", "LENGTH TRIM"))
+    # Trimpot Row 1 Labels (Y = 48.800, 8pt): COUNT & LENGTH
+    svg_parts.append(render_qs_text(ddin_cond, "COUNT", 7.62, 48.800, 0.002822, "#222222", "COUNT Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "LENGTH", 22.86, 48.800, 0.002822, "#222222", "LENGTH Trim", pt_size=8.0))
 
-    # Trimpot Row 2 Labels (Y = 68.500, scale = 0.002000): POS & VAR
-    svg_parts.append(render_qs_text(None, "POS", 7.62, 68.500, 0.002000, "#2c2c2c", "POS TRIM"))
-    svg_parts.append(render_qs_text(None, "VAR", 22.86, 68.500, 0.002000, "#2c2c2c", "VAR TRIM"))
+    # Trimpot Row 2 Labels (Y = 59.300, 8pt): POS & VAR
+    svg_parts.append(render_qs_text(ddin_cond, "POS", 7.62, 59.300, 0.002822, "#222222", "POS Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "VAR", 22.86, 59.300, 0.002822, "#222222", "VAR Trim", pt_size=8.0))
 
-    # Jack Row 1: X, Y (Y = 84.000), IN (Y = 88.000)
-    svg_parts.append(render_qs_text(None, "X", 7.62, 84.000, 0.003000, "#1c1c1c", "X"))
-    svg_parts.append(render_qs_text(None, "Y", 22.86, 84.000, 0.003000, "#1c1c1c", "Y"))
-    svg_parts.append(render_qs_text(None, "IN", 15.24, 88.000, 0.002400, "#2c2c2c", "IN"))
-
-    # Jack Row 2: Standard centered CV text between the first two CV jacks (Y = 97.500, scale = 0.002400)
-    svg_parts.append(render_qs_text(None, "CV", 15.24, 97.500, 0.002400, "#2c2c2c", "CV"))
-
-    # Jack Row 4: OUT (Y = 116.500)
-    svg_parts.append(render_qs_text(None, "OUT", 15.24, 116.500, 0.002400, "#2c2c2c", "OUT"))
+    # I/O Jacks (uniform 13.00mm pitch: 78.50, 91.50, 104.50, 117.50; explicit per-jack labels)
+    svg_parts.append(render_qs_text(ddin_cond, "X IN", 7.62, 73.700, 0.002822, "#222222", "X IN", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Y IN", 22.86, 73.700, 0.002822, "#222222", "Y IN", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "COUNT", 7.62, 86.700, 0.002822, "#222222", "COUNT CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "LENGTH", 22.86, 86.700, 0.002822, "#222222", "LENGTH CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "POS", 7.62, 99.700, 0.002822, "#222222", "POS CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "VAR", 22.86, 99.700, 0.002822, "#222222", "VAR CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "X OUT", 7.62, 112.700, 0.002822, "#222222", "X OUT", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Y OUT", 22.86, 112.700, 0.002822, "#222222", "Y OUT", pt_size=8.0))
 
     svg_parts.append('</svg>\n')
 

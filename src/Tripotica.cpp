@@ -264,7 +264,7 @@ struct TripoticaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.01");
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 
 	TripoticaWidget(Tripotica* module) {

@@ -93,33 +93,36 @@ def main():
   </g>''',
         '',
         '  <!-- Delineator Line 1 -->',
-        render_section_divider(52.50, panel_w),
+        render_section_divider(45.50, panel_w),
         '',
         '  <!-- Delineator Line 2 -->',
-        render_section_divider(80.50, panel_w),
+        render_section_divider(69.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
-    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond_bold, "COPIES", 7.62, 13.070, knob_scale, "#1c1c1c", "COPIES"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "SCALE", 22.86, 13.070, knob_scale, "#1c1c1c", "SCALE"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "SHIFT", 7.62, 34.500, knob_scale, "#1c1c1c", "SHIFT"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "ROTATE", 22.86, 34.500, knob_scale, "#1c1c1c", "ROTATE"))
+    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528)
+    svg_parts.append(render_font_text(ddin_cond_bold, "COPIES", 7.62, 12.500, knob_scale, "#222222", "COPIES"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "SCALE", 22.86, 12.500, knob_scale, "#222222", "SCALE"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "SHIFT", 7.62, 30.500, knob_scale, "#222222", "SHIFT"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "ROTATE", 22.86, 30.500, knob_scale, "#222222", "ROTATE"))
 
-    # Attenuverters (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "COPIES", 7.62, 56.500, trim_scale, "#2c2c2c", "COPIES"))
-    svg_parts.append(render_font_text(ddin_cond, "SCALE", 15.24, 56.500, trim_scale, "#2c2c2c", "SCALE"))
-    svg_parts.append(render_font_text(ddin_cond, "FLIP X", 22.86, 56.500, trim_scale, "#2c2c2c", "FLIP X"))
-    svg_parts.append(render_font_text(ddin_cond, "SHIFT", 7.62, 68.500, trim_scale, "#2c2c2c", "SHIFT"))
-    svg_parts.append(render_font_text(ddin_cond, "ROTATE", 15.24, 68.500, trim_scale, "#2c2c2c", "ROTATE"))
-    svg_parts.append(render_font_text(ddin_cond, "FLIP Y", 22.86, 68.500, trim_scale, "#2c2c2c", "FLIP Y"))
+    # Attenuverters & Toggle Switches (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "COPIES", 7.62, 48.800, trim_scale, "#222222", "COPIES"))
+    svg_parts.append(render_font_text(ddin_cond, "SCALE", 15.24, 48.800, trim_scale, "#222222", "SCALE"))
+    svg_parts.append(render_font_text(ddin_cond, "FLIP X", 22.86, 48.800, trim_scale, "#222222", "FLIP X"))
+    svg_parts.append(render_font_text(ddin_cond, "SHIFT", 7.62, 59.300, trim_scale, "#222222", "SHIFT"))
+    svg_parts.append(render_font_text(ddin_cond, "ROTATE", 15.24, 59.300, trim_scale, "#222222", "ROTATE"))
+    svg_parts.append(render_font_text(ddin_cond, "FLIP Y", 22.86, 59.300, trim_scale, "#222222", "FLIP Y"))
 
-    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#1c1c1c", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "CV", 15.24, 97.500, trim_scale, "#2c2c2c", "CV"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#1c1c1c", "OUT"))
+    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, uniform 13.00mm pitch)
+    svg_parts.append(render_font_text(ddin_cond, "X IN", 7.62, 73.700, trim_scale, "#222222", "X IN"))
+    svg_parts.append(render_font_text(ddin_cond, "Y IN", 22.86, 73.700, trim_scale, "#222222", "Y IN"))
+    svg_parts.append(render_font_text(ddin_cond, "COPIES", 7.62, 86.700, trim_scale, "#222222", "COPIES CV"))
+    svg_parts.append(render_font_text(ddin_cond, "SCALE", 22.86, 86.700, trim_scale, "#222222", "SCALE CV"))
+    svg_parts.append(render_font_text(ddin_cond, "SHIFT", 7.62, 99.700, trim_scale, "#222222", "SHIFT CV"))
+    svg_parts.append(render_font_text(ddin_cond, "ROTATE", 22.86, 99.700, trim_scale, "#222222", "ROTATE CV"))
+    svg_parts.append(render_font_text(ddin_cond, "X OUT", 7.62, 112.700, trim_scale, "#222222", "X OUT"))
+    svg_parts.append(render_font_text(ddin_cond, "Y OUT", 22.86, 112.700, trim_scale, "#222222", "Y OUT"))
 
     svg_parts.append('</svg>\n')
 

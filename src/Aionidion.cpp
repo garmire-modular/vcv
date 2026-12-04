@@ -821,7 +821,7 @@ struct AionidionWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.01");
+		garmire::addModuleVersionMenuItem(menu, "1.02");
 	}
 };
 

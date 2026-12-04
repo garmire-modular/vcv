@@ -1352,7 +1352,7 @@ struct SerqetWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.64");
+		garmire::addModuleVersionMenuItem(menu, "1.65");
 	}
 
 	SerqetWidget(Serqet* module) {

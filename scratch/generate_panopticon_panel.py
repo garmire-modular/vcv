@@ -94,6 +94,7 @@ def get_palette_badge_svg(module_name="Panopticon"):
 
 def build_svg_panel(theme_name, bg_color, title_color, label_color, line_color, hi_color, sh_color, screen_bg, fonts):
     d_din_bold = fonts['d_din_bold']
+    d_din_cond_bold = fonts['d_din_cond_bold']
     d_din_cond = fonts['d_din_cond']
     qs_reg_font = fonts['qs_reg_font']
 
@@ -155,7 +156,7 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, line_color, 
 
     for i, lbl in enumerate(knob_labels):
         label_y = knob_y[i] - 6.20
-        svg_parts.append(render_text(d_din_cond, lbl, ctrl_x, label_y, knob_label_scale, label_color, f"Knob {i+1}: {lbl}"))
+        svg_parts.append(render_text(d_din_cond_bold, lbl, ctrl_x, label_y, 0.003528, label_color, f"Knob {i+1}: {lbl}"))
 
     # ── Input Jacks Row (below field visualizer, Y = 118.00 mm -> Label Y = 111.00 mm) ──
     jack_labels = ["X", "Y", "ROTATION", "FOCUS", "CENTER", "SMOOTH"]
@@ -168,6 +169,7 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, line_color, 
 def main():
     fonts = {
         'd_din_bold': TTFont('res/D-DIN-Bold.otf'),
+        'd_din_cond_bold': TTFont('res/D-DINCondensed-Bold.otf'),
         'd_din_cond': TTFont('res/D-DINCondensed.otf'),
         'qs_reg_font': TTFont('res/Quicksand-Regular.ttf')
     }

@@ -76,15 +76,15 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
     text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['COPIES', 'SCALE', 'SHIFT', 'ROTATE', 'FEEDBACK']) and baseline_y < 50.0:
+    elif 'knob' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -125,7 +125,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "CHOP XL" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "CHOP XL", panel_w / 2.0, 7.620, title_scale, "#ffffff", "CHOP XL")
+        render_qs_text(ddin_bold, "CHOP XL", panel_w / 2.0, 8.000, title_scale, "#ffffff", "CHOP XL")
     ]
 
     svg_parts = [
@@ -155,20 +155,23 @@ def main():
 
     # Row 1: Knobs (center Y = 23.50 mm, label baseline Y = 14.50 mm)
     for name, cx in zip(ctrl_names, ctrl_x):
-        svg_parts.append(render_qs_text(qs_font, name, cx, 14.50, 0.002200, "#1c1c1c", f"Knob: {name}"))
+        svg_parts.append(render_qs_text(ddin_cond_bold, name, cx, 14.50, 0.003528, "#222222", f"Knob: {name}", pt_size=10.0))
 
     # Row 2: Attenuverter Trimpots (center Y = 45.50 mm, label baseline Y = 38.50 mm)
     trim_labels = ["COUNT", "LENGTH", "POS", "VAR"]
     for t_label, cx in zip(trim_labels, ctrl_x):
-        svg_parts.append(render_qs_text(qs_font, t_label, cx, 38.50, 0.001800, "#2c2c2c", f"Trim: {t_label}"))
+        svg_parts.append(render_qs_text(ddin_cond, t_label, cx, 38.50, 0.002822, "#222222", f"Trim: {t_label}", pt_size=8.0))
 
-    # Row 3: CV Inputs (center Y = 63.00 mm, aligns with XORXY Row 4)
+    # Row 3: CV Inputs (center Y = 63.00 mm, label baseline Y = 58.20 mm)
+    cv_labels = ["COUNT", "LENGTH", "POS", "VAR"]
+    for c_label, cx in zip(cv_labels, ctrl_x):
+        svg_parts.append(render_qs_text(ddin_cond, c_label, cx, 58.20, 0.002822, "#222222", f"CV Jack: {c_label}", pt_size=8.0))
 
     # Row 4: Channel Headers for the 6 channels (baseline Y = 78.00 mm, aligns with XORXY Row 5)
     col_x = [6.73 + i * 9.50 for i in range(6)]
     chan_names = ["X", "Y", "R", "G", "B", "I"]
     for c_name, cx in zip(chan_names, col_x):
-        svg_parts.append(render_qs_text(qs_font, c_name, cx, 78.00, 0.002400, "#1c1c1c", f"Channel: {c_name}"))
+        svg_parts.append(render_qs_text(ddin_cond, c_name, cx, 78.00, 0.002822, "#222222", f"Channel: {c_name}", pt_size=8.0))
 
     # Rows 5, 6, 7: Signal Jack Rows (aligned with XORXY spacing):
     # Row 5: Input 1 (center Y = 90.50 mm, single centered label "IN 1" at baseline Y = 83.50 mm)

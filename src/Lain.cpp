@@ -843,7 +843,7 @@ struct LainWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.03");
+		garmire::addModuleVersionMenuItem(menu, "1.04");
 	}
 
 	LainWidget(Lain* module) {

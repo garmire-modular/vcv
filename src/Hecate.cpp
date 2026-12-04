@@ -332,8 +332,8 @@ struct HecateDisplayWidget : widget::TransparentWidget {
 	Hecate* module = nullptr;
 
 	HecateDisplayWidget(Hecate* m) : module(m) {
-		// Box width 66.000 mm, height 26.000 mm
-		box.size = mm2px(Vec(66.000f, 26.000f));
+		// Box width 66.000 mm, height 22.000 mm
+		box.size = mm2px(Vec(66.000f, 22.000f));
 	}
 
 	void draw(const DrawArgs& args) override {
@@ -572,7 +572,7 @@ struct HecateWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.02");
+		garmire::addModuleVersionMenuItem(menu, "1.03");
 	}
 
 	HecateWidget(Hecate* module) {
@@ -586,42 +586,42 @@ struct HecateWidget : ModuleWidget {
 		// Exact 4 Column Centers (Margins 9.720 mm, Pitch 24.000 mm)
 		const float col_x[4] = {9.720f, 33.720f, 57.720f, 81.720f};
 
-		// ── 3-Band Display Widget (X = 20.500 mm, Y = 13.500 mm) ──
+		// ── 3-Band Display Widget (X = 20.500 mm, Y = 12.500 mm) ──
 		auto* display = new HecateDisplayWidget(module);
-		display->box.pos = mm2px(Vec(20.500f, 13.500f));
+		display->box.pos = mm2px(Vec(20.500f, 12.500f));
 		addChild(display);
 
 		// ── Column 0 Knobs beside display ──
-		// TIME Knob at Y = 18.000 mm
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[0], 18.000f)), module, Hecate::TIME_PARAM));
-		// LOW/MID Crossover Knob at Y = 34.000 mm
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[0], 34.000f)), module, Hecate::LOW_MID_PARAM));
+		// TIME Knob at Y = 16.500 mm
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[0], 16.500f)), module, Hecate::TIME_PARAM));
+		// LOW/MID Crossover Knob at Y = 30.200 mm
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[0], 30.200f)), module, Hecate::LOW_MID_PARAM));
 
-		// ── Primary Knob Row 1 at Y = 50.000 mm ──
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[0], 50.000f)), module, Hecate::MID_HIGH_PARAM));
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[1], 50.000f)), module, Hecate::LOW_AMP_PARAM));
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[2], 50.000f)), module, Hecate::MID_AMP_PARAM));
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[3], 50.000f)), module, Hecate::HIGH_AMP_PARAM));
+		// ── Primary Knob Row 1 at Y = 44.500 mm ──
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[0], 44.500f)), module, Hecate::MID_HIGH_PARAM));
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[1], 44.500f)), module, Hecate::LOW_AMP_PARAM));
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[2], 44.500f)), module, Hecate::MID_AMP_PARAM));
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[3], 44.500f)), module, Hecate::HIGH_AMP_PARAM));
 
-		// ── Primary Knob Row 2 at Y = 65.000 mm ──
+		// ── Primary Knob Row 2 at Y = 59.500 mm ──
 		// Col 0: Audio Input Trim Trimpot
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[0], 65.000f)), module, Hecate::IN_TRIM_PARAM));
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[0], 59.500f)), module, Hecate::IN_TRIM_PARAM));
 		// Cols 1, 2, 3: SMOOTH Knobs
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[1], 65.000f)), module, Hecate::LOW_SMOOTH_PARAM));
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[2], 65.000f)), module, Hecate::MID_SMOOTH_PARAM));
-		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[3], 65.000f)), module, Hecate::HIGH_SMOOTH_PARAM));
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[1], 59.500f)), module, Hecate::LOW_SMOOTH_PARAM));
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[2], 59.500f)), module, Hecate::MID_SMOOTH_PARAM));
+		addParam(createParamCentered<HecateKnob>(mm2px(Vec(col_x[3], 59.500f)), module, Hecate::HIGH_SMOOTH_PARAM));
 
-		// ── CV Attenuverter Trimpots Row 1 at Y = 76.000 mm ──
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[0], 76.000f)), module, Hecate::LOW_MID_CV_PARAM));
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[1], 76.000f)), module, Hecate::LOW_AMP_CV_PARAM));
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[2], 76.000f)), module, Hecate::MID_AMP_CV_PARAM));
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[3], 76.000f)), module, Hecate::HIGH_AMP_CV_PARAM));
+		// ── CV Attenuverter Trimpots Row 1 at Y = 73.500 mm ──
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[0], 73.500f)), module, Hecate::LOW_MID_CV_PARAM));
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[1], 73.500f)), module, Hecate::LOW_AMP_CV_PARAM));
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[2], 73.500f)), module, Hecate::MID_AMP_CV_PARAM));
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[3], 73.500f)), module, Hecate::HIGH_AMP_CV_PARAM));
 
-		// ── CV Attenuverter Trimpots Row 2 at Y = 86.000 mm ──
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[0], 86.000f)), module, Hecate::MID_HIGH_CV_PARAM));
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[1], 86.000f)), module, Hecate::LOW_SMOOTH_CV_PARAM));
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[2], 86.000f)), module, Hecate::MID_SMOOTH_CV_PARAM));
-		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[3], 86.000f)), module, Hecate::HIGH_SMOOTH_CV_PARAM));
+		// ── CV Attenuverter Trimpots Row 2 at Y = 83.500 mm ──
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[0], 83.500f)), module, Hecate::MID_HIGH_CV_PARAM));
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[1], 83.500f)), module, Hecate::LOW_SMOOTH_CV_PARAM));
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[2], 83.500f)), module, Hecate::MID_SMOOTH_CV_PARAM));
+		addParam(createParamCentered<HecateTrimpot>(mm2px(Vec(col_x[3], 83.500f)), module, Hecate::HIGH_SMOOTH_CV_PARAM));
 
 		// ── Jack Row 1 at Y = 96.000 mm ──
 		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[0], 96.000f)), module, Hecate::AUDIO_INPUT));
@@ -629,17 +629,17 @@ struct HecateWidget : ModuleWidget {
 		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[2], 96.000f)), module, Hecate::MID_AMP_CV_INPUT));
 		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[3], 96.000f)), module, Hecate::HIGH_AMP_CV_INPUT));
 
-		// ── Jack Row 2 at Y = 106.500 mm ──
-		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[0], 106.500f)), module, Hecate::LOW_MID_CV_INPUT));
-		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[1], 106.500f)), module, Hecate::LOW_SMOOTH_CV_INPUT));
-		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[2], 106.500f)), module, Hecate::MID_SMOOTH_CV_INPUT));
-		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[3], 106.500f)), module, Hecate::HIGH_SMOOTH_CV_INPUT));
+		// ── Jack Row 2 at Y = 107.000 mm ──
+		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[0], 107.000f)), module, Hecate::LOW_MID_CV_INPUT));
+		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[1], 107.000f)), module, Hecate::LOW_SMOOTH_CV_INPUT));
+		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[2], 107.000f)), module, Hecate::MID_SMOOTH_CV_INPUT));
+		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[3], 107.000f)), module, Hecate::HIGH_SMOOTH_CV_INPUT));
 
-		// ── Jack Row 3 at Y = 117.000 mm (Bottom Outputs & M/H CV) ──
-		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[0], 117.000f)), module, Hecate::MID_HIGH_CV_INPUT));
-		addOutput(createOutputCentered<HecatePort>(mm2px(Vec(col_x[1], 117.000f)), module, Hecate::LOW_OUTPUT));
-		addOutput(createOutputCentered<HecatePort>(mm2px(Vec(col_x[2], 117.000f)), module, Hecate::MID_OUTPUT));
-		addOutput(createOutputCentered<HecatePort>(mm2px(Vec(col_x[3], 117.000f)), module, Hecate::HIGH_OUTPUT));
+		// ── Jack Row 3 at Y = 118.000 mm (Bottom Outputs & M/H CV) ──
+		addInput(createInputCentered<HecatePort>(mm2px(Vec(col_x[0], 118.000f)), module, Hecate::MID_HIGH_CV_INPUT));
+		addOutput(createOutputCentered<HecatePort>(mm2px(Vec(col_x[1], 118.000f)), module, Hecate::LOW_OUTPUT));
+		addOutput(createOutputCentered<HecatePort>(mm2px(Vec(col_x[2], 118.000f)), module, Hecate::MID_OUTPUT));
+		addOutput(createOutputCentered<HecatePort>(mm2px(Vec(col_x[3], 118.000f)), module, Hecate::HIGH_OUTPUT));
 	}
 };
 

@@ -54,14 +54,14 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
-    if ('v' in str(text) and '.' in str(text)) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif baseline_y < 52.0:
+    elif 'knob' in comment.lower() or 'header' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -104,7 +104,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "MATRIX 3x3" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "MATRIX 3x3", panel_w / 2.0, 7.620, title_scale, "#ffffff", "MATRIX 3x3")
+        render_qs_text(ddin_bold, "MATRIX 3x3", panel_w / 2.0, 8.000, title_scale, "#ffffff", "MATRIX 3x3")
     ]
 
     svg_parts = [
@@ -128,9 +128,9 @@ def main():
 
     # Row 1: Three Knobs (Scan X, Scan Y, Bleed) at Center Y = 21.00 mm (Fixed anchor)
     knob_y = 21.00
-    svg_parts.append(render_qs_text(qs_font, "SCAN X", col_x[0], knob_y - 8.20, 0.002200, "#1c1c1c", "SCAN X KNOB"))
-    svg_parts.append(render_qs_text(qs_font, "SCAN Y", col_x[1], knob_y - 8.20, 0.002200, "#1c1c1c", "SCAN Y KNOB"))
-    svg_parts.append(render_qs_text(qs_font, "BLEED", col_x[2], knob_y - 8.20, 0.002200, "#1c1c1c", "BLEED KNOB"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "SCAN X", col_x[0], knob_y - 8.20, 0.003528, "#222222", "SCAN X KNOB", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "SCAN Y", col_x[1], knob_y - 8.20, 0.003528, "#222222", "SCAN Y KNOB", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "BLEED", col_x[2], knob_y - 8.20, 0.003528, "#222222", "BLEED KNOB", pt_size=10.0))
 
     # Row 2: Square Shaped Matrix with 5mm LEDs (Center Y = 45.50 mm)
     # Square bezel: 28 mm x 28 mm centered at (30.48, 45.50) -> Y: [31.50, 59.50]
@@ -165,8 +165,8 @@ def main():
     cell_y = [91.00, 104.50, 118.00]
 
     # Section Headers (Y = 82.50 mm)
-    svg_parts.append(render_qs_text(qs_font, "ATTENUATE", 18.50, 82.50, 0.002000, "#1c1c1c", "ATTENUATE HEADER"))
-    svg_parts.append(render_qs_text(qs_font, "OUT", 46.50, 82.50, 0.002000, "#1c1c1c", "OUTPUT HEADER"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "ATTENUATE", 18.50, 82.50, 0.003528, "#222222", "ATTENUATE HEADER", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "OUT", 46.50, 82.50, 0.003528, "#222222", "OUTPUT HEADER", pt_size=10.0))
 
     cell_names = [
         ["1", "2", "3"],

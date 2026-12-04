@@ -78,7 +78,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "FOLD" (D-DIN-Bold) -->',
-        render_font_text(ddin_bold, "FOLD", panel_w / 2.0, 7.620, title_scale, "#ffffff", "FOLD")
+        render_font_text(ddin_bold, "FOLD", panel_w / 2.0, 8.000, title_scale, "#ffffff", "FOLD")
     ]
 
     svg_parts = [
@@ -100,20 +100,20 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#1c1c1c", "Y"))
+    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528)
+    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y"))
 
-    # Attenuverters (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "X CV", 7.62, 74.210, trim_scale, "#2c2c2c", "X CV"))
-    svg_parts.append(render_font_text(ddin_cond, "Y CV", 22.86, 74.210, trim_scale, "#2c2c2c", "Y CV"))
+    # Attenuverters (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 74.210, trim_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 74.210, trim_scale, "#222222", "Y"))
 
-    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 88.508, trim_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 88.508, trim_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 92.500, trim_scale, "#2c2c2c", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "CV", 15.24, 102.000, trim_scale, "#2c2c2c", "CV"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#1c1c1c", "OUT"))
+    # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 88.508, trim_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 88.508, trim_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 92.500, trim_scale, "#222222", "IN"))
+    svg_parts.append(render_font_text(ddin_cond, "CV", 15.24, 102.000, trim_scale, "#222222", "CV"))
+    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#222222", "OUT"))
 
     svg_parts.append('</svg>\n')
 

@@ -99,9 +99,14 @@ def main():
     col1 = panel_w / 2.0  # 20.320 mm
     col2 = panel_w - 7.000  # 33.640 mm
 
-    # Title "AIONIDION" in D-DIN-Bold (14 pt scale 0.004938 to fit 8 HP width cleanly)
+    # Title "AIONIDION" in D-DIN-Bold (16 pt if it fits 8 HP width cleanly)
+    base_title_scale = 16.0 * 25.4 / (72.0 * 1000.0)
+    t_cmap = din_bold.getBestCmap()
+    t_hmtx = din_bold['hmtx']
+    raw_w = sum(t_hmtx[t_cmap[ord(c)]][0] * base_title_scale for c in "AIONIDION")
+    title_scale = base_title_scale if raw_w <= (panel_w - 3.0) else base_title_scale * ((panel_w - 3.0) / raw_w)
     title_block = [
-        render_text_centered(din_bold, "AIONIDION", panel_w / 2.0, 8.000, 0.004938, "#ffffff", "AIONIDION")
+        render_text_centered(din_bold, "AIONIDION", panel_w / 2.0, 8.000, title_scale, "#ffffff", "AIONIDION")
     ]
 
     # Version tag "v1.0.0"

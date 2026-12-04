@@ -100,21 +100,25 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond_bold, "SMOOTH", 7.62, 13.070, knob_scale, "#1c1c1c", "SMOOTH"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "SLOPE", 22.86, 13.070, knob_scale, "#1c1c1c", "SLOPE"))
+    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528)
+    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#222222", "X Smooth"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "SMOOTH", 15.24, 13.070, knob_scale, "#222222", "SMOOTH Group Header"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y Smooth"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "SLOPE", 15.24, 34.500, knob_scale, "#222222", "SLOPE Group Header"))
 
-    # Attenuverters (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "SMOOTH", 7.62, 56.500, trim_scale, "#2c2c2c", "SMOOTH"))
-    svg_parts.append(render_font_text(ddin_cond, "SLOPE", 22.86, 56.500, trim_scale, "#2c2c2c", "SLOPE"))
+    # Attenuverters (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "X SMOOTH", 7.62, 56.500, trim_scale, "#222222", "X SMOOTH CV Trim"))
+    svg_parts.append(render_font_text(ddin_cond, "Y SMOOTH", 22.86, 56.500, trim_scale, "#222222", "Y SMOOTH CV Trim"))
+    svg_parts.append(render_font_text(ddin_cond, "X SLOPE", 7.62, 68.500, trim_scale, "#222222", "X SLOPE CV Trim"))
+    svg_parts.append(render_font_text(ddin_cond, "Y SLOPE", 22.86, 68.500, trim_scale, "#222222", "Y SLOPE CV Trim"))
 
-    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#2c2c2c", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "SMOOTH", 15.24, 97.500, trim_scale, "#2c2c2c", "SMOOTH"))
-    svg_parts.append(render_font_text(ddin_cond, "SLOPE", 15.24, 107.000, trim_scale, "#2c2c2c", "SLOPE"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#1c1c1c", "OUT"))
+    # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#222222", "IN"))
+    svg_parts.append(render_font_text(ddin_cond, "SMOOTH", 15.24, 97.500, trim_scale, "#222222", "SMOOTH"))
+    svg_parts.append(render_font_text(ddin_cond, "SLOPE", 15.24, 107.000, trim_scale, "#222222", "SLOPE"))
+    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#222222", "OUT"))
 
     svg_parts.append('</svg>\n')
 

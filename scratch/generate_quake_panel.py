@@ -78,7 +78,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "QUAKE" (D-DIN-Bold) -->',
-        render_font_text(ddin_bold, "QUAKE", panel_w / 2.0, 7.620, title_scale, "#ffffff", "QUAKE")
+        render_font_text(ddin_bold, "QUAKE", panel_w / 2.0, 8.000, title_scale, "#ffffff", "QUAKE")
     ]
 
     svg_parts = [
@@ -100,24 +100,24 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "SPEED", 15.24, 34.500, knob_scale, "#1c1c1c", "SPEED"))
+    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528)
+    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "SPEED", 15.24, 34.500, knob_scale, "#222222", "SPEED"))
 
-    # Attenuverters (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "AMT CV", 7.62, 56.500, trim_scale, "#2c2c2c", "AMT CV"))
-    svg_parts.append(render_font_text(ddin_cond, "AMT CV", 22.86, 56.500, trim_scale, "#2c2c2c", "AMT CV"))
-    svg_parts.append(render_font_text(ddin_cond, "SPEED CV", 7.62, 68.500, trim_scale, "#2c2c2c", "SPEED CV"))
-    svg_parts.append(render_font_text(ddin_cond, "SPEED CV", 22.86, 68.500, trim_scale, "#2c2c2c", "SPEED CV"))
+    # Attenuverters (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "AMT", 7.62, 56.500, trim_scale, "#222222", "AMT"))
+    svg_parts.append(render_font_text(ddin_cond, "AMT", 22.86, 56.500, trim_scale, "#222222", "AMT"))
+    svg_parts.append(render_font_text(ddin_cond, "SPEED", 7.62, 68.500, trim_scale, "#222222", "SPEED"))
+    svg_parts.append(render_font_text(ddin_cond, "SPEED", 22.86, 68.500, trim_scale, "#222222", "SPEED"))
 
-    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#1c1c1c", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "AMT.", 15.24, 97.500, trim_scale, "#2c2c2c", "AMT."))
-    svg_parts.append(render_font_text(ddin_cond, "SPEED", 15.24, 107.000, trim_scale, "#2c2c2c", "SPEED"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#1c1c1c", "OUT"))
+    # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#222222", "IN"))
+    svg_parts.append(render_font_text(ddin_cond, "AMT", 15.24, 97.500, trim_scale, "#222222", "AMT"))
+    svg_parts.append(render_font_text(ddin_cond, "SPEED", 15.24, 107.000, trim_scale, "#222222", "SPEED"))
+    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#222222", "OUT"))
 
     svg_parts.append('</svg>\n')
 

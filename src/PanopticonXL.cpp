@@ -1243,7 +1243,7 @@ struct PanopticonXLWidget : ModuleWidget {
 			}
 		}));
 
-		garmire::addModuleVersionMenuItem(menu, "1.11");
+		garmire::addModuleVersionMenuItem(menu, "1.12");
 	}
 };
 

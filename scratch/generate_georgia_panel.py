@@ -54,23 +54,10 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
-    if ('v' in str(text) and '.' in str(text)) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
-    elif font == ddin_bold:
-        use_font = ddin_bold
-        use_scale = scale
-    elif baseline_y < 52.0:
-        use_font = ddin_cond_bold
-        use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
-    else:
-        use_font = ddin_cond
-        use_scale = 8.0 * 25.4 / (72.0 * 1000.0)   # 8pt = 0.002822
-    
-    cmap = use_font.getBestCmap()
-    hmtx = use_font['hmtx']
-    widths = [hmtx[cmap[ord(c)]][0] * use_scale if ord(c) in cmap else 500 * use_scale for c in str(text)]
+def render_text(font, text, center_x, baseline_y, scale, fill="#222222", comment=""):
+    cmap = font.getBestCmap()
+    hmtx = font['hmtx']
+    widths = [hmtx[cmap[ord(c)]][0] * scale if ord(c) in cmap else 500 * scale for c in str(text)]
     total_w = sum(widths)
     start_x = center_x - total_w / 2.0
     res = []
@@ -79,22 +66,20 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
     curr = start_x
     for c, w in zip(str(text), widths):
         if c != ' ':
-            pd = get_simplified_glyph_path(use_font, c)
-            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({use_scale:.6f}, {-use_scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
+            pd = get_simplified_glyph_path(font, c)
+            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({scale:.6f}, {-scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
         curr += w
     return "\n".join(res)
 
 def main():
-    node_font = ddin_bold
-    qs_font = ddin_cond
-    panel_w = 91.44
-    panel_h = 128.50
     panel_w = 91.44
     panel_h = 128.50
     cols = [13.52 + i * 16.10 for i in range(5)]
 
-    # Title "GEORGIA" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
     base_title_scale = 16.0 * 25.4 / (72.0 * 1000.0)
+    knob_scale = 10.0 * 25.4 / (72.0 * 1000.0)
+    trim_scale = 8.0 * 25.4 / (72.0 * 1000.0)
+
     cmap = ddin_bold.getBestCmap()
     hmtx = ddin_bold['hmtx']
     raw_w = sum(hmtx[cmap[ord(c)]][0] * base_title_scale if ord(c) in cmap else 500 * base_title_scale for c in "GEORGIA")
@@ -103,8 +88,7 @@ def main():
         title_scale = base_title_scale * ((panel_w - 3.0) / raw_w)
 
     title_block = [
-        '  <!-- Label: "GEORGIA" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "GEORGIA", panel_w / 2.0, 7.620, title_scale, "#ffffff", "GEORGIA")
+        render_text(ddin_bold, "GEORGIA", panel_w / 2.0, 8.000, title_scale, "#ffffff", "GEORGIA")
     ]
 
     svg_parts = [
@@ -117,113 +101,51 @@ def main():
         '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 53.50mm) -->',
-        render_section_divider(53.50, panel_w),
+        '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 50.30mm) -->',
+        render_section_divider(50.30, panel_w),
         '',
-        '  <!-- Delineator Line 2 (Attenuverters / I/O Jacks at Y = 83.50mm) -->',
-        render_section_divider(83.50, panel_w),
+        '  <!-- Delineator Line 2 (Attenuverters / I/O Jacks at Y = 78.00mm) -->',
+        render_section_divider(78.00, panel_w),
         '',
         '  <!-- Range Button Indicator Ring Track (R = 4.12mm, Stroke = 1.40mm) -->',
-        f'  <circle cx="{cols[1]:.3f}" cy="21.590" r="4.120" fill="none" stroke="#3a3a3a" stroke-width="1.400"/>',
+        f'  <circle cx="{cols[1]:.3f}" cy="18.000" r="4.120" fill="none" stroke="#3a3a3a" stroke-width="1.400"/>',
         ''
     ]
     svg_parts.extend(title_block)
-    # Uniform typography scale for all labels
-    L_SCALE = 0.002200
 
-    # Row 1 Knobs (Center Y = 21.59 mm, label Y = 14.500 mm):
-    # Col 0: FREQ
-    # Col 1: RANGE (Button + LED centered directly above DEPTH)
-    # Col 2: FINE
-    # Col 3: SHAPE
-    # Col 4: MORPH
-    svg_parts.append(render_qs_text(qs_font, "FREQ", cols[0], 14.500, L_SCALE, "#1c1c1c", "FREQ Label"))
-    svg_parts.append(render_qs_text(qs_font, "RANGE", cols[1], 14.500, L_SCALE, "#1c1c1c", "RANGE Label"))
-    svg_parts.append(render_qs_text(qs_font, "FINE", cols[2], 14.500, L_SCALE, "#1c1c1c", "FINE Label"))
-    svg_parts.append(render_qs_text(qs_font, "SHAPE", cols[3], 14.500, L_SCALE, "#1c1c1c", "SHAPE Label"))
-    svg_parts.append(render_qs_text(qs_font, "MORPH", cols[4], 14.500, L_SCALE, "#1c1c1c", "MORPH Label"))
+    # Row 1 Knobs (Center Y = 18.00 mm, label Y = 12.500 mm, 10pt Bold)
+    for idx, lbl in enumerate(["FREQ", "RANGE", "FINE", "SHAPE", "MORPH"]):
+        svg_parts.append(render_text(ddin_cond_bold, lbl, cols[idx], 12.500, knob_scale, "#222222", f"{lbl} Label"))
 
-    # Row 2 Knobs (Center Y = 34.50 mm, label Y = 28.500 mm):
-    # Col 0: DENSITY
-    # Col 1: DEPTH
-    # Col 2: WINDOW
-    # Col 3: SPREAD
-    # Col 4: AMP
-    svg_parts.append(render_qs_text(qs_font, "DENSITY", cols[0], 28.500, L_SCALE, "#1c1c1c", "DENSITY Label"))
-    svg_parts.append(render_qs_text(qs_font, "DEPTH", cols[1], 28.500, L_SCALE, "#1c1c1c", "DEPTH Label"))
-    svg_parts.append(render_qs_text(qs_font, "WINDOW", cols[2], 28.500, L_SCALE, "#1c1c1c", "WINDOW Label"))
-    svg_parts.append(render_qs_text(qs_font, "SPREAD", cols[3], 28.500, L_SCALE, "#1c1c1c", "SPREAD Label"))
-    svg_parts.append(render_qs_text(qs_font, "AMP", cols[4], 28.500, L_SCALE, "#1c1c1c", "AMP Label"))
+    # Row 2 Knobs (Center Y = 31.20 mm, label Y = 25.700 mm, 10pt Bold)
+    for idx, lbl in enumerate(["DENSITY", "DEPTH", "WINDOW", "SPREAD", "AMP"]):
+        svg_parts.append(render_text(ddin_cond_bold, lbl, cols[idx], 25.700, knob_scale, "#222222", f"{lbl} Label"))
 
-    # Row 3 Knobs (Center Y = 47.50 mm, label Y = 41.500 mm):
-    # Col 0: TWIST
-    # Col 1: ROT X
-    # Col 2: ROT Y
-    # Col 3: ROT Z
-    # Col 4: STRETCH
-    svg_parts.append(render_qs_text(qs_font, "TWIST", cols[0], 41.500, L_SCALE, "#1c1c1c", "TWIST Label"))
-    svg_parts.append(render_qs_text(qs_font, "ROT X", cols[1], 41.500, L_SCALE, "#1c1c1c", "ROT X Label"))
-    svg_parts.append(render_qs_text(qs_font, "ROT Y", cols[2], 41.500, L_SCALE, "#1c1c1c", "ROT Y Label"))
-    svg_parts.append(render_qs_text(qs_font, "ROT Z", cols[3], 41.500, L_SCALE, "#1c1c1c", "ROT Z Label"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", cols[4], 41.500, L_SCALE, "#1c1c1c", "STRETCH Label"))
+    # Row 3 Knobs (Center Y = 44.40 mm, label Y = 38.900 mm, 10pt Bold)
+    for idx, lbl in enumerate(["TWIST", "ROT X", "ROT Y", "ROT Z", "STRETCH"]):
+        svg_parts.append(render_text(ddin_cond_bold, lbl, cols[idx], 38.900, knob_scale, "#222222", f"{lbl} Label"))
 
-    # Zone 3: CV Attenuverter Trimpots (3 rows of 5 columns)
-    # Row 1 (Center Y = 59.50 mm, label Y = 56.000 mm):
-    # AUDIO IN (Col 0), FREQ (Col 1), FINE (Col 2), SHAPE (Col 3), MORPH (Col 4)
-    svg_parts.append(render_qs_text(qs_font, "IN", cols[0], 56.000, L_SCALE, "#2c2c2c", "IN Trim"))
-    svg_parts.append(render_qs_text(qs_font, "FREQ", cols[1], 56.000, L_SCALE, "#2c2c2c", "FREQ Trim"))
-    svg_parts.append(render_qs_text(qs_font, "FINE", cols[2], 56.000, L_SCALE, "#2c2c2c", "FINE Trim"))
-    svg_parts.append(render_qs_text(qs_font, "SHAPE", cols[3], 56.000, L_SCALE, "#2c2c2c", "SHAPE Trim"))
-    svg_parts.append(render_qs_text(qs_font, "MORPH", cols[4], 56.000, L_SCALE, "#2c2c2c", "MORPH Trim"))
+    # Zone 3: CV Attenuverter Trimpots (8pt Regular)
+    for idx, lbl in enumerate(["IN", "FREQ", "FINE", "SHAPE", "MORPH"]):
+        svg_parts.append(render_text(ddin_cond, lbl, cols[idx], 53.000, trim_scale, "#222222", f"{lbl} Trim"))
+    for idx, lbl in enumerate(["DENSITY", "DEPTH", "WINDOW", "SPREAD", "AMP"]):
+        svg_parts.append(render_text(ddin_cond, lbl, cols[idx], 61.700, trim_scale, "#222222", f"{lbl} Trim"))
+    for idx, lbl in enumerate(["TWIST", "ROT X", "ROT Y", "ROT Z", "STRETCH"]):
+        svg_parts.append(render_text(ddin_cond, lbl, cols[idx], 70.400, trim_scale, "#222222", f"{lbl} Trim"))
 
-    # Row 2 (Center Y = 68.50 mm, label Y = 65.000 mm):
-    # DENSITY (Col 0), DEPTH (Col 1), WINDOW (Col 2), SPREAD (Col 3), AMP (Col 4)
-    svg_parts.append(render_qs_text(qs_font, "DENSITY", cols[0], 65.000, L_SCALE, "#2c2c2c", "DENSITY Trim"))
-    svg_parts.append(render_qs_text(qs_font, "DEPTH", cols[1], 65.000, L_SCALE, "#2c2c2c", "DEPTH Trim"))
-    svg_parts.append(render_qs_text(qs_font, "WINDOW", cols[2], 65.000, L_SCALE, "#2c2c2c", "WINDOW Trim"))
-    svg_parts.append(render_qs_text(qs_font, "SPREAD", cols[3], 65.000, L_SCALE, "#2c2c2c", "SPREAD Trim"))
-    svg_parts.append(render_qs_text(qs_font, "AMP", cols[4], 65.000, L_SCALE, "#2c2c2c", "AMP Trim"))
+    # Zone 4: Jacks (Center Y = 85.50, 96.50, 107.50, 118.50 -> Labels 81.10, 92.10, 103.10, 114.10, 8pt Regular)
+    for idx, lbl in enumerate(["IN", "FREQ", "FINE", "SHAPE", "MORPH"]):
+        svg_parts.append(render_text(ddin_cond, lbl, cols[idx], 81.100, trim_scale, "#222222", f"{lbl} Jack"))
+    for idx, lbl in enumerate(["DENSITY", "DEPTH", "WINDOW", "SPREAD", "AMP"]):
+        svg_parts.append(render_text(ddin_cond, lbl, cols[idx], 92.100, trim_scale, "#222222", f"{lbl} Jack"))
+    for idx, lbl in enumerate(["TWIST", "ROT X", "ROT Y", "ROT Z", "STRETCH"]):
+        svg_parts.append(render_text(ddin_cond, lbl, cols[idx], 103.100, trim_scale, "#222222", f"{lbl} Jack"))
 
-    # Row 3 (Center Y = 77.50 mm, label Y = 74.000 mm):
-    # TWIST (Col 0), ROT X (Col 1), ROT Y (Col 2), ROT Z (Col 3), STRETCH (Col 4)
-    svg_parts.append(render_qs_text(qs_font, "TWIST", cols[0], 74.000, L_SCALE, "#2c2c2c", "TWIST Trim"))
-    svg_parts.append(render_qs_text(qs_font, "ROT X", cols[1], 74.000, L_SCALE, "#2c2c2c", "ROT X Trim"))
-    svg_parts.append(render_qs_text(qs_font, "ROT Y", cols[2], 74.000, L_SCALE, "#2c2c2c", "ROT Y Trim"))
-    svg_parts.append(render_qs_text(qs_font, "ROT Z", cols[3], 74.000, L_SCALE, "#2c2c2c", "ROT Z Trim"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", cols[4], 74.000, L_SCALE, "#2c2c2c", "STRETCH Trim"))
-
-    # Zone 4: Jacks
-    # Row 1 Jacks (Center Y = 89.50 mm, label Y = 85.000 mm):
-    # IN, FREQ, FINE, SHAPE, MORPH
-    svg_parts.append(render_qs_text(qs_font, "IN", cols[0], 85.000, L_SCALE, "#1c1c1c", "IN Jack"))
-    svg_parts.append(render_qs_text(qs_font, "FREQ", cols[1], 85.000, L_SCALE, "#2c2c2c", "FREQ Jack"))
-    svg_parts.append(render_qs_text(qs_font, "FINE", cols[2], 85.000, L_SCALE, "#2c2c2c", "FINE Jack"))
-    svg_parts.append(render_qs_text(qs_font, "SHAPE", cols[3], 85.000, L_SCALE, "#2c2c2c", "SHAPE Jack"))
-    svg_parts.append(render_qs_text(qs_font, "MORPH", cols[4], 85.000, L_SCALE, "#2c2c2c", "MORPH Jack"))
-
-    # Row 2 Jacks (Center Y = 99.00 mm, label Y = 94.500 mm):
-    # DENSITY, DEPTH, WINDOW, SPREAD, AMP
-    svg_parts.append(render_qs_text(qs_font, "DENSITY", cols[0], 94.500, L_SCALE, "#2c2c2c", "DENSITY Jack"))
-    svg_parts.append(render_qs_text(qs_font, "DEPTH", cols[1], 94.500, L_SCALE, "#2c2c2c", "DEPTH Jack"))
-    svg_parts.append(render_qs_text(qs_font, "WINDOW", cols[2], 94.500, L_SCALE, "#2c2c2c", "WINDOW Jack"))
-    svg_parts.append(render_qs_text(qs_font, "SPREAD", cols[3], 94.500, L_SCALE, "#2c2c2c", "SPREAD Jack"))
-    svg_parts.append(render_qs_text(qs_font, "AMP", cols[4], 94.500, L_SCALE, "#2c2c2c", "AMP Jack"))
-
-    # Row 3 Jacks (Center Y = 108.50 mm, label Y = 104.000 mm):
-    # TWIST, ROT X, ROT Y, ROT Z, STRETCH
-    svg_parts.append(render_qs_text(qs_font, "TWIST", cols[0], 104.000, L_SCALE, "#2c2c2c", "TWIST Jack"))
-    svg_parts.append(render_qs_text(qs_font, "ROT X", cols[1], 104.000, L_SCALE, "#2c2c2c", "ROT X Jack"))
-    svg_parts.append(render_qs_text(qs_font, "ROT Y", cols[2], 104.000, L_SCALE, "#2c2c2c", "ROT Y Jack"))
-    svg_parts.append(render_qs_text(qs_font, "ROT Z", cols[3], 104.000, L_SCALE, "#2c2c2c", "ROT Z Jack"))
-    svg_parts.append(render_qs_text(qs_font, "STRETCH", cols[4], 104.000, L_SCALE, "#2c2c2c", "STRETCH Jack"))
-
-    # Row 4 Jacks (Fixed Y = 118.00 mm, label Y = 113.500 mm):
-    # SYNC IN, X, Y, SYNC OUT (Symmetrically spaced in 4 positions)
     bottom_jacks = [17.50, 36.31, 55.13, 73.94]
-    svg_parts.append(render_qs_text(qs_font, "SYNC IN", bottom_jacks[0], 113.500, L_SCALE, "#2c2c2c", "SYNC IN Jack"))
-    svg_parts.append(render_qs_text(qs_font, "X", bottom_jacks[1], 113.500, L_SCALE, "#1c1c1c", "X Jack"))
-    svg_parts.append(render_qs_text(qs_font, "Y", bottom_jacks[2], 113.500, L_SCALE, "#1c1c1c", "Y Jack"))
-    svg_parts.append(render_qs_text(qs_font, "SYNC OUT", bottom_jacks[3], 113.500, L_SCALE, "#2c2c2c", "SYNC OUT Jack"))
+    svg_parts.append(render_text(ddin_cond, "SYNC IN", bottom_jacks[0], 114.100, trim_scale, "#222222", "SYNC IN Jack"))
+    svg_parts.append(render_text(ddin_cond, "X", bottom_jacks[1], 114.100, trim_scale, "#222222", "X Jack"))
+    svg_parts.append(render_text(ddin_cond, "Y", bottom_jacks[2], 114.100, trim_scale, "#222222", "Y Jack"))
+    svg_parts.append(render_text(ddin_cond, "SYNC OUT", bottom_jacks[3], 114.100, trim_scale, "#222222", "SYNC OUT Jack"))
 
     svg_parts.append('</svg>')
 

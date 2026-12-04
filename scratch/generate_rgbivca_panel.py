@@ -64,23 +64,10 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
-    if ('v' in str(text) and '.' in str(text)) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
-    elif font == ddin_bold:
-        use_font = ddin_bold
-        use_scale = scale
-    elif baseline_y < 52.0:
-        use_font = ddin_cond_bold
-        use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
-    else:
-        use_font = ddin_cond
-        use_scale = 8.0 * 25.4 / (72.0 * 1000.0)   # 8pt = 0.002822
-    
-    cmap = use_font.getBestCmap()
-    hmtx = use_font['hmtx']
-    widths = [hmtx[cmap[ord(c)]][0] * use_scale if ord(c) in cmap else 500 * use_scale for c in str(text)]
+def render_text(font, text, center_x, baseline_y, scale, fill="#222222", comment=""):
+    cmap = font.getBestCmap()
+    hmtx = font['hmtx']
+    widths = [hmtx[cmap[ord(c)]][0] * scale if ord(c) in cmap else 500 * scale for c in str(text)]
     total_w = sum(widths)
     start_x = center_x - total_w / 2.0
     res = []
@@ -89,18 +76,19 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
     curr = start_x
     for c, w in zip(str(text), widths):
         if c != ' ':
-            pd = get_simplified_glyph_path(use_font, c)
-            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({use_scale:.6f}, {-use_scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
+            pd = get_simplified_glyph_path(font, c)
+            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({scale:.6f}, {-scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
         curr += w
     return "\n".join(res)
 
 def main():
-    node_font = ddin_bold
-    qs_font = ddin_cond
     panel_w = 15.24
     panel_h = 128.50
 
-    # Title "RGBI" and "VCA" in D-DIN-Bold (11.5pt, scale 0.004057, baselines 4.80 and 8.40)
+    knob_scale = 10.0 * 25.4 / (72.0 * 1000.0)
+    trim_scale = 8.0 * 25.4 / (72.0 * 1000.0)
+
+    # Title "RGBI" and "VCA" in D-DIN-Bold (11.5pt)
     title_lines = ["RGBI", "VCA"]
     base_title_scale = 11.5 * 25.4 / (72.0 * 1000.0)
     cmap = ddin_bold.getBestCmap()
@@ -112,10 +100,8 @@ def main():
             title_scale = min(title_scale, base_title_scale * ((panel_w - 3.0) / raw_w))
 
     title_block = [
-        '  <!-- Label: "RGBI" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "RGBI", panel_w / 2.0, 4.800, title_scale, "#ffffff", "RGBI"),
-        '  <!-- Label: "VCA" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "VCA", panel_w / 2.0, 8.400, title_scale, "#ffffff", "VCA")
+        render_text(ddin_bold, "RGBI", panel_w / 2.0, 4.800, title_scale, "#ffffff", "RGBI"),
+        render_text(ddin_bold, "VCA", panel_w / 2.0, 8.400, title_scale, "#ffffff", "VCA")
     ]
 
     svg_parts = [
@@ -128,39 +114,28 @@ def main():
         '    <rect x="0.000" y="19.800" width="1.350" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Between I Modulation & RGB IN at Y = 41.50mm) -->',
-        render_section_divider(41.50, panel_w),
+        '  <!-- Delineator Line 1 (Between I Modulation & RGB IN at Y = 39.50mm) -->',
+        render_section_divider(39.50, panel_w),
         '',
-        '  <!-- Delineator Line 2 (Between RGB IN & RGB OUT at Y = 80.00mm) -->',
-        render_section_divider(80.00, panel_w),
+        '  <!-- Delineator Line 2 (Between RGB IN & RGB OUT at Y = 77.50mm) -->',
+        render_section_divider(77.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
     # Section 1: Intensity / I Modulation
-    # Knob: center Y = 21.59 mm (RoundBlackKnob r = 4.25mm)
-    # Label "DEPTH": baseline Y = 13.80 mm
-    svg_parts.append(render_qs_text(qs_font, "DEPTH", 7.62, 13.80, 0.002000, "#1c1c1c", "DEPTH"))
-    # Jack: center Y = 35.00 mm (PJ301M r = 4.15mm)
-    # Label "I": baseline Y = 29.00 mm (-6.00mm offset)
-    svg_parts.append(render_qs_text(qs_font, "I", 7.62, 29.00, 0.002000, "#2c2c2c", "I"))
+    svg_parts.append(render_text(ddin_cond_bold, "DEPTH", 7.62, 14.75, knob_scale, "#222222", "DEPTH"))
+    svg_parts.append(render_text(ddin_cond, "I", 7.62, 28.70, trim_scale, "#222222", "I"))
 
-    # Section 2: RGB Inputs (Jacks at Y = 49.00, 61.50, 74.00, pitch 12.50mm)
-    # R In (center 49.00, label at 43.00)
-    svg_parts.append(render_qs_text(qs_font, "R", 7.62, 43.00, 0.001900, "#2c2c2c", "R IN"))
-    # G In (center 61.50, label at 55.30)
-    svg_parts.append(render_qs_text(qs_font, "G", 7.62, 55.30, 0.001900, "#2c2c2c", "G IN"))
-    # B In (center 74.00, label at 67.80)
-    svg_parts.append(render_qs_text(qs_font, "B", 7.62, 67.80, 0.001900, "#2c2c2c", "B IN"))
+    # Section 2: RGB Inputs (Jacks at Y = 47.50, 59.50, 71.50)
+    svg_parts.append(render_text(ddin_cond, "R", 7.62, 42.70, trim_scale, "#222222", "R IN"))
+    svg_parts.append(render_text(ddin_cond, "G", 7.62, 54.70, trim_scale, "#222222", "G IN"))
+    svg_parts.append(render_text(ddin_cond, "B", 7.62, 66.70, trim_scale, "#222222", "B IN"))
 
-    # Section 3: RGB Outputs (Jacks at Y = 95.00, 106.50, 118.00, pitch 11.50mm)
-    # Section Header "OUT": baseline Y = 84.00 mm
-    svg_parts.append(render_qs_text(qs_font, "OUT", 7.62, 84.00, 0.002200, "#1c1c1c", "OUT HEADER"))
-    # R Out (center 95.00, label at 88.70)
-    svg_parts.append(render_qs_text(qs_font, "R", 7.62, 88.70, 0.001900, "#2c2c2c", "R OUT"))
-    # G Out (center 106.50, label at 100.50)
-    svg_parts.append(render_qs_text(qs_font, "G", 7.62, 100.50, 0.001900, "#2c2c2c", "G OUT"))
-    # B Out (center 118.00, label at 112.00)
-    svg_parts.append(render_qs_text(qs_font, "B", 7.62, 112.00, 0.001900, "#2c2c2c", "B OUT"))
+    # Section 3: RGB Outputs (Jacks at Y = 93.00, 105.50, 118.00)
+    svg_parts.append(render_text(ddin_cond, "OUT", 7.62, 82.00, trim_scale, "#222222", "OUT HEADER"))
+    svg_parts.append(render_text(ddin_cond, "R", 7.62, 88.20, trim_scale, "#222222", "R OUT"))
+    svg_parts.append(render_text(ddin_cond, "G", 7.62, 100.70, trim_scale, "#222222", "G OUT"))
+    svg_parts.append(render_text(ddin_cond, "B", 7.62, 113.20, trim_scale, "#222222", "B OUT"))
 
     svg_parts.append('</svg>')
 

@@ -43,15 +43,15 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
     text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif ('knob' in comment.lower() or 'button' in comment.lower() or 'header' in comment.lower()) and baseline_y < 50.0:
+    elif 'knob' in comment.lower() or 'button' in comment.lower() or 'header' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -105,7 +105,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "ERIS" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "ERIS", panel_w / 2.0, 7.620, title_scale, "#ffffff", "ERIS")
+        render_qs_text(ddin_bold, "ERIS", panel_w / 2.0, 8.000, title_scale, "#ffffff", "ERIS")
     ]
 
     svg_parts = [
@@ -139,48 +139,43 @@ def main():
 
     # Row 1 Knobs & Controls (Center Y = 20.00, label baseline Y = 14.500)
     # Col 0: FREQ, Col 1: RANGE, Col 2: FINE, Col 3: MODEL
-    svg_parts.append(render_qs_text(qs_font, "FREQ", col_x[0], 14.500, 0.002800, "#1c1c1c", "FREQ Knob Label"))
-    svg_parts.append(render_qs_text(qs_font, "RANGE", col_x[1], 14.500, 0.002400, "#1c1c1c", "RANGE Button Label"))
-    svg_parts.append(render_qs_text(qs_font, "FINE", col_x[2], 14.500, 0.002800, "#1c1c1c", "FINE Knob Label"))
-    svg_parts.append(render_qs_text(qs_font, "MODEL", col_x[3], 14.500, 0.002800, "#1c1c1c", "MODEL Knob Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "FREQ", col_x[0], 14.500, 0.003528, "#222222", "FREQ Knob Label", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "RANGE", col_x[1], 14.500, 0.003528, "#222222", "RANGE Button Label", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "FINE", col_x[2], 14.500, 0.003528, "#222222", "FINE Knob Label", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "MODEL", col_x[3], 14.500, 0.003528, "#222222", "MODEL Knob Label", pt_size=10.0))
 
     # Row 2 Knobs & Controls (Center Y = 37.00, label baseline Y = 31.500)
     # Col 0: COMPLEX, Col 1: ORBIT, Col 2: RESEED (button), Col 3: RATE
-    svg_parts.append(render_qs_text(qs_font, "COMPLEX", col_x[0], 31.500, 0.002300, "#1c1c1c", "COMPLEX Knob Label"))
-    svg_parts.append(render_qs_text(qs_font, "ORBIT", col_x[1], 31.500, 0.002500, "#1c1c1c", "ORBIT Knob Label"))
-    svg_parts.append(render_qs_text(qs_font, "RESEED", col_x[2], 31.500, 0.002300, "#1c1c1c", "RESEED Button Label"))
-    svg_parts.append(render_qs_text(qs_font, "RATE", col_x[3], 31.500, 0.002500, "#1c1c1c", "RATE Knob Label"))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "COMPLEX", col_x[0], 31.500, 0.003528, "#222222", "COMPLEX Knob Label", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "ORBIT", col_x[1], 31.500, 0.003528, "#222222", "ORBIT Knob Label", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "RESEED", col_x[2], 31.500, 0.003528, "#222222", "RESEED Button Label", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "RATE", col_x[3], 31.500, 0.003528, "#222222", "RATE Knob Label", pt_size=10.0))
 
-    # Zone 3: CV Attenuverter Trimpots
-    # Row 1 Trimpots (4 trimpots): FREQ, FM, MODEL, COMPLEX (Center Y = 66.00, label baseline Y = 62.000)
-    svg_parts.append(render_qs_text(qs_font, "FREQ", col_x[0], 62.000, 0.001900, "#2c2c2c", "FREQ CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "FM", col_x[1], 62.000, 0.001900, "#2c2c2c", "FM CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "MODEL", col_x[2], 62.000, 0.001900, "#2c2c2c", "MODEL CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "COMPLEX", col_x[3], 62.000, 0.001700, "#2c2c2c", "COMPLEX CV Trim Label"))
+    # Zone 3: CV Attenuverter Trimpots (8pt Regular)
+    svg_parts.append(render_qs_text(ddin_cond, "FREQ", col_x[0], 62.000, 0.002822, "#222222", "FREQ CV Trim Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "FM", col_x[1], 62.000, 0.002822, "#222222", "FM CV Trim Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "MODEL", col_x[2], 62.000, 0.002822, "#222222", "MODEL CV Trim Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "COMPLEX", col_x[3], 62.000, 0.002822, "#222222", "COMPLEX CV Trim Label", pt_size=8.0))
 
-    # Row 2 Trimpots (3 trimpots, right-aligned): ORBIT, RATE, Z OUT (Center Y = 77.00, label baseline Y = 73.000)
-    svg_parts.append(render_qs_text(qs_font, "ORBIT", col_x[1], 73.000, 0.001900, "#2c2c2c", "ORBIT CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "RATE", col_x[2], 73.000, 0.001900, "#2c2c2c", "RATE CV Trim Label"))
-    svg_parts.append(render_qs_text(qs_font, "Z OUT", col_x[3], 73.000, 0.001800, "#2c2c2c", "Z OUT Trim Label"))
+    svg_parts.append(render_qs_text(ddin_cond, "ORBIT", col_x[1], 73.000, 0.002822, "#222222", "ORBIT CV Trim Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "RATE", col_x[2], 73.000, 0.002822, "#222222", "RATE CV Trim Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Z OUT", col_x[3], 73.000, 0.002822, "#222222", "Z OUT Trim Label", pt_size=8.0))
 
-    # Zone 4: I/O Jacks
-    # Jack Row 1 (Inputs): FREQ, FM, MODEL, COMPLEX (Center Y = 93.00, label baseline Y = 87.000)
-    svg_parts.append(render_qs_text(qs_font, "FREQ", col_x[0], 87.000, 0.002300, "#2c2c2c", "FREQ Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "FM", col_x[1], 87.000, 0.002300, "#2c2c2c", "FM Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "MODEL", col_x[2], 87.000, 0.002300, "#2c2c2c", "MODEL Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "COMPLEX", col_x[3], 87.000, 0.002000, "#2c2c2c", "COMPLEX Jack Label"))
+    # Zone 4: I/O Jacks (8pt Regular)
+    svg_parts.append(render_qs_text(ddin_cond, "FREQ", col_x[0], 87.000, 0.002822, "#222222", "FREQ Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "FM", col_x[1], 87.000, 0.002822, "#222222", "FM Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "MODEL", col_x[2], 87.000, 0.002822, "#222222", "MODEL Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "COMPLEX", col_x[3], 87.000, 0.002822, "#222222", "COMPLEX Jack Label", pt_size=8.0))
 
-    # Jack Row 2 (Inputs): ORBIT, RESEED, RATE, SYNC (Center Y = 106.50, label baseline Y = 100.500)
-    svg_parts.append(render_qs_text(qs_font, "ORBIT", col_x[0], 100.500, 0.002300, "#2c2c2c", "ORBIT Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "RESEED", col_x[1], 100.500, 0.002000, "#2c2c2c", "RESEED Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "RATE", col_x[2], 100.500, 0.002300, "#2c2c2c", "RATE Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "SYNC", col_x[3], 100.500, 0.002300, "#2c2c2c", "SYNC In Jack Label"))
+    svg_parts.append(render_qs_text(ddin_cond, "ORBIT", col_x[0], 100.500, 0.002822, "#222222", "ORBIT Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "RESEED", col_x[1], 100.500, 0.002822, "#222222", "RESEED Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "RATE", col_x[2], 100.500, 0.002822, "#222222", "RATE Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "SYNC IN", col_x[3], 100.500, 0.002822, "#222222", "SYNC In Jack Label", pt_size=8.0))
 
-    # Jack Row 3 (Outputs): X, Y, Z, SYNC (Center Y = 120.00, label baseline Y = 114.000)
-    svg_parts.append(render_qs_text(qs_font, "X", col_x[0], 114.000, 0.002400, "#2c2c2c", "X Output Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "Y", col_x[1], 114.000, 0.002400, "#2c2c2c", "Y Output Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "Z", col_x[2], 114.000, 0.002400, "#2c2c2c", "Z Output Jack Label"))
-    svg_parts.append(render_qs_text(qs_font, "SYNC", col_x[3], 114.000, 0.002400, "#2c2c2c", "SYNC Output Jack Label"))
+    svg_parts.append(render_qs_text(ddin_cond, "X", col_x[0], 114.000, 0.002822, "#222222", "X Output Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Y", col_x[1], 114.000, 0.002822, "#222222", "Y Output Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Z", col_x[2], 114.000, 0.002822, "#222222", "Z Output Jack Label", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "SYNC OUT", col_x[3], 114.000, 0.002822, "#222222", "SYNC Output Jack Label", pt_size=8.0))
 
     svg_parts.append('</svg>\n')
     svg_content = "\n".join(svg_parts)

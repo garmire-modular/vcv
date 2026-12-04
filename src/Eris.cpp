@@ -813,7 +813,7 @@ struct ErisWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.06");
+		garmire::addModuleVersionMenuItem(menu, "1.07");
 	}
 };
 

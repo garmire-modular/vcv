@@ -342,41 +342,41 @@ struct CopycatWidget : ModuleWidget {
 		setPanel(panel);
 
 		// Main Controls
-		// Row 1: COPIES (X = 7.62 mm) & SCALE (X = 22.86 mm) Knobs (Center Y = 21.59 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Copycat::COPIES_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Copycat::SCALE_PARAM));
+		// Row 1: COPIES (X = 7.62 mm) & SCALE (X = 22.86 mm) Knobs (Center Y = 19.50 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 19.50)), module, Copycat::COPIES_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 19.50)), module, Copycat::SCALE_PARAM));
 
-		// Row 2: SHIFT (X = 7.62 mm) & ROTATE (X = 22.86 mm) Knobs (Center Y = 43.00 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Copycat::SHIFT_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Copycat::ROTATE_PARAM));
+		// Row 2: SHIFT (X = 7.62 mm) & ROTATE (X = 22.86 mm) Knobs (Center Y = 37.50 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 37.50)), module, Copycat::SHIFT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 37.50)), module, Copycat::ROTATE_PARAM));
 
 		// Attenuverter Trimpots & Tiny Toggle Switches
-		// Trimpot Row 1: COPIES CV (X = 7.62 mm), SCALE CV (X = 15.24 mm), FLIP X Toggle (X = 22.86 mm) (Center Y = 61.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Copycat::COPIES_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 61.00)), module, Copycat::SCALE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(22.86, 61.00)), module, Copycat::REFLECT_X_PARAM));
+		// Trimpot Row 1: COPIES CV (X = 7.62 mm), SCALE CV (X = 15.24 mm), FLIP X Toggle (X = 22.86 mm) (Center Y = 52.50 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 52.50)), module, Copycat::COPIES_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 52.50)), module, Copycat::SCALE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(22.86, 52.50)), module, Copycat::REFLECT_X_PARAM));
 
-		// Trimpot Row 2: SHIFT CV (X = 7.62 mm), ROTATE CV (X = 15.24 mm), FLIP Y Toggle (X = 22.86 mm) (Center Y = 73.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 73.00)), module, Copycat::SHIFT_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 73.00)), module, Copycat::ROTATE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(22.86, 73.00)), module, Copycat::REFLECT_Y_PARAM));
+		// Trimpot Row 2: SHIFT CV (X = 7.62 mm), ROTATE CV (X = 15.24 mm), FLIP Y Toggle (X = 22.86 mm) (Center Y = 63.00 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 63.00)), module, Copycat::SHIFT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 63.00)), module, Copycat::ROTATE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(22.86, 63.00)), module, Copycat::REFLECT_Y_PARAM));
 
 		// Bottom I/O Jacks
-		// Row 1: Signal Inputs (Center Y = 89.50 mm): X IN (7.62), Y IN (22.86)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 89.50)), module, Copycat::X_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 89.50)), module, Copycat::Y_INPUT));
+		// Row 1: Signal Inputs (Center Y = 78.50 mm): X IN (7.62), Y IN (22.86)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 78.50)), module, Copycat::X_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 78.50)), module, Copycat::Y_INPUT));
 
-		// Row 2: COPIES CV (X = 7.62 mm), SCALE CV (X = 22.86 mm) (Center Y = 99.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 99.00)), module, Copycat::COPIES_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 99.00)), module, Copycat::SCALE_CV_INPUT));
+		// Row 2: COPIES CV (X = 7.62 mm), SCALE CV (X = 22.86 mm) (Center Y = 91.50 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 91.50)), module, Copycat::COPIES_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 91.50)), module, Copycat::SCALE_CV_INPUT));
 
-		// Row 3: SHIFT CV (X = 7.62 mm), ROTATE CV (X = 22.86 mm) (Center Y = 108.50 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 108.50)), module, Copycat::SHIFT_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 108.50)), module, Copycat::ROTATE_CV_INPUT));
+		// Row 3: SHIFT CV (X = 7.62 mm), ROTATE CV (X = 22.86 mm) (Center Y = 104.50 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 104.50)), module, Copycat::SHIFT_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 104.50)), module, Copycat::ROTATE_CV_INPUT));
 
-		// Row 4: Signal Outputs (Center Y = 118.00 mm): X OUT (7.62), Y OUT (22.86)
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, Copycat::X_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 118.00)), module, Copycat::Y_OUTPUT));
+		// Row 4: Signal Outputs (Center Y = 117.50 mm): X OUT (7.62), Y OUT (22.86)
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 117.50)), module, Copycat::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 117.50)), module, Copycat::Y_OUTPUT));
 	}
 
 	void appendContextMenu(ui::Menu* menu) override {
@@ -403,7 +403,7 @@ struct CopycatWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.02");
+		garmire::addModuleVersionMenuItem(menu, "2.03");
 	}
 };
 

@@ -172,7 +172,7 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, screen_bg, f
 
     for i, lbl in enumerate(knob_labels):
         label_y = knob_y[i] - 6.20
-        svg_parts.append(render_text(d_din_cond, lbl, ctrl_x, label_y, knob_label_scale, label_color, f"Knob {i+1}: {lbl}"))
+        svg_parts.append(render_text(d_din_cond_bold, lbl, ctrl_x, label_y, 0.003528, label_color, f"Knob {i+1}: {lbl}"))
 
     # Bottom Input Jacks Row (Y = 117.00 mm -> Label Y = 112.00 mm)
     jack_labels = ["AUDIO", "X", "Y", "ROTATION", "FOCUS", "CENTER", "SMOOTH"]
@@ -181,7 +181,7 @@ def build_svg_panel(theme_name, bg_color, title_color, label_color, screen_bg, f
 
     # Right Output Columns Header ("OUT" centered across both columns at X = 129.740 mm) & Channel Labels 1-16
     out_header_x = (out_x1 + out_x2) / 2.0
-    svg_parts.append(render_text(d_din_cond_bold, "OUT", out_header_x, 15.500, knob_label_scale, label_color, "Header: OUT"))
+    svg_parts.append(render_text(d_din_cond_bold, "OUT", out_header_x, 15.500, 0.003528, label_color, "Header: OUT"))
     for i in range(8):
         lbl1 = str(i + 1)
         svg_parts.append(render_text(d_din_cond, lbl1, out_x1, out_y[i] - 5.00, jack_label_scale, label_color, f"Output: {lbl1}"))

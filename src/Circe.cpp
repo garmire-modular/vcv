@@ -573,7 +573,7 @@ struct CirceWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.04");
+		garmire::addModuleVersionMenuItem(menu, "2.05");
 	}
 };
 

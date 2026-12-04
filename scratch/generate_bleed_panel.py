@@ -55,15 +55,15 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
     text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['COPIES', 'SCALE', 'SHIFT', 'ROTATE', 'FEEDBACK']) and baseline_y < 50.0:
+    elif 'knob' in comment.lower() or 'header' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -89,10 +89,10 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
 def main():
     node_font = ddin_bold
     qs_font = ddin_cond
-    panel_w = 40.64
+    panel_w = 50.80
     panel_h = 128.50
 
-    # Title "BLEED" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
+    # Title "BLEED" in D-DIN-Bold (16pt, scale 0.005644, baseline 8.000)
     base_title_scale = 16.0 * 25.4 / (72.0 * 1000.0)
     cmap = ddin_bold.getBestCmap()
     hmtx = ddin_bold['hmtx']
@@ -103,13 +103,13 @@ def main():
 
     bleed_title_block = [
         '  <!-- Label: "BLEED" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "BLEED", panel_w / 2.0, 7.620, title_scale, "#ffffff", "BLEED")
+        render_qs_text(ddin_bold, "BLEED", panel_w / 2.0, 8.000, title_scale, "#ffffff", "BLEED")
     ]
 
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
-        f'  <!-- Panel Background: 8 HP ({panel_w:.2f} mm) -->',
+        f'  <!-- Panel Background: 10 HP ({panel_w:.2f} mm) -->',
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.2f}" fill="#6e6e6e"/>',
         '  <!-- Left Edge Color Badge (Centered 88.9mm x 1.35mm, Flush X=0) -->',
         '  <g id="palette-badge">',
@@ -118,55 +118,52 @@ def main():
         '    <rect x="0.000" y="82.030" width="1.350" height="26.670" fill="#D55E00" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 54.50mm) -->',
-        render_section_divider(54.50, panel_w),
+        '  <!-- Delineator Line 1 (Main Controls / Attenuverters at Y = 50.50mm) -->',
+        render_section_divider(50.50, panel_w),
         '',
-        '  <!-- Delineator Line 2 (Attenuverters / I/O Jacks at Y = 81.50mm) -->',
-        render_section_divider(81.50, panel_w),
+        '  <!-- Delineator Line 2 (Attenuverters / I/O Jacks at Y = 79.60mm) -->',
+        render_section_divider(79.60, panel_w),
         ''
     ]
     svg_parts.extend(bleed_title_block)
-    # Knob Columns: X at 10.82 mm, Y at 29.82 mm
-    kx_left = 10.82
-    kx_right = 29.82
-    cx_mid = 20.32
+    # Knob Columns: X at 13.40 mm, Y at 37.40 mm
+    kx_left = 13.40
+    kx_right = 37.40
+    cx_mid = 25.40
 
-    # Row 1 Knobs: X & Y BLEED labels (Knob center Y = 20.00, label Y = 12.800, scale = 0.003000)
-    svg_parts.append(render_qs_text(qs_font, "X", kx_left, 12.800, 0.003000, "#1c1c1c", "X Knob Header"))
-    svg_parts.append(render_qs_text(qs_font, "Y", kx_right, 12.800, 0.003000, "#1c1c1c", "Y Knob Header"))
-    svg_parts.append(render_qs_text(qs_font, "BLEED", cx_mid, 14.000, 0.002200, "#2c2c2c", "Row 1 Function Header"))
+    # Knobs at Y = 18.50, 31.50, 44.50
+    svg_parts.append(render_qs_text(ddin_cond_bold, "X", kx_left, 12.600, 0.003528, "#222222", "X Knob Header", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "Y", kx_right, 12.600, 0.003528, "#222222", "Y Knob Header", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "BLEED", cx_mid, 12.600, 0.003528, "#222222", "Row 1 Function Header", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "FEEDBACK", cx_mid, 25.800, 0.003528, "#222222", "Row 2 Feedback Header", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "PHASE", cx_mid, 38.800, 0.003528, "#222222", "Row 3 Phase Header", pt_size=10.0))
 
-    # Row 2 Knobs: FEEDBACK (Knob center Y = 34.50, label Y = 27.500, scale = 0.002400)
-    svg_parts.append(render_qs_text(qs_font, "FEEDBACK", cx_mid, 27.500, 0.002400, "#1c1c1c", "Row 2 Feedback Header"))
+    # Zone 3: Trimpots (3 rows at Y = 57.00, 66.50, 76.00)
+    svg_parts.append(render_qs_text(ddin_cond, "X BLEED", kx_left, 53.100, 0.002822, "#222222", "X Bleed CV Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Y BLEED", kx_right, 53.100, 0.002822, "#222222", "Y Bleed CV Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "X FDBK", kx_left, 62.500, 0.002822, "#222222", "X Fdbk CV Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Y FDBK", kx_right, 62.500, 0.002822, "#222222", "Y Fdbk CV Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "X PHASE", kx_left, 72.000, 0.002822, "#222222", "X Phase CV Trim", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Y PHASE", kx_right, 72.000, 0.002822, "#222222", "Y Phase CV Trim", pt_size=8.0))
 
-    # Row 3 Knobs: PHASE (Knob center Y = 49.00, label Y = 42.000, scale = 0.002400)
-    svg_parts.append(render_qs_text(qs_font, "PHASE", cx_mid, 42.000, 0.002400, "#1c1c1c", "Row 3 Phase Header"))
+    # Zone 4: I/O Jacks (10 HP, 4 cols: 7.90, 19.57, 31.23, 42.90)
+    col_x = [7.90, 19.57, 31.23, 42.90]
 
-    # Zone 3: Trimpots (3 rows at Y = 61.50, 69.50, 77.50)
-    # Trimpot Row 1: BLEED (Y = 61.50, label Y = 57.50)
-    svg_parts.append(render_qs_text(qs_font, "BLEED", cx_mid, 57.500, 0.002000, "#2c2c2c", "Bleed CV Depth Label"))
-    # Trimpot Row 2: FEEDBACK (Y = 69.50, label Y = 65.50)
-    svg_parts.append(render_qs_text(qs_font, "FDBK", cx_mid, 65.500, 0.002000, "#2c2c2c", "Feedback CV Depth Label"))
-    # Trimpot Row 3: PHASE (Y = 77.50, label Y = 73.50)
-    svg_parts.append(render_qs_text(qs_font, "PHASE", cx_mid, 73.500, 0.002000, "#2c2c2c", "Phase CV Depth Label"))
+    # Jack Row 1 (Signal Inputs at Y = 86.60 mm)
+    for lbl, cx in zip(["X1", "Y1", "X2", "Y2"], col_x):
+        svg_parts.append(render_qs_text(ddin_cond, lbl, cx, 82.400, 0.002822, "#222222", f"{lbl} Input", pt_size=8.0))
 
-    # Zone 4: I/O Jacks
-    # 4 standard columns: col_x = [6.07, 15.57, 25.07, 34.57]
-    col_x = [6.07, 15.57, 25.07, 34.57]
+    # Jack Row 2 (Bleed & Feedback CV at Y = 97.30 mm)
+    for lbl, cx in zip(["X BLD", "Y BLD", "X FDBK", "Y FDBK"], col_x):
+        svg_parts.append(render_qs_text(ddin_cond, lbl, cx, 92.800, 0.002822, "#222222", f"{lbl} CV", pt_size=8.0))
 
-    # Jack Row 1 (Signal Inputs at Y = 89.50 mm)
-    # Column headers above jacks at Y = 84.50 mm
-    svg_parts.append(render_qs_text(qs_font, "X1", col_x[0], 84.500, 0.002200, "#1c1c1c", "X1 Input Header"))
-    svg_parts.append(render_qs_text(qs_font, "Y1", col_x[1], 84.500, 0.002200, "#1c1c1c", "Y1 Input Header"))
-    svg_parts.append(render_qs_text(qs_font, "X2", col_x[2], 84.500, 0.002200, "#1c1c1c", "X2 Input Header"))
-    svg_parts.append(render_qs_text(qs_font, "Y2", col_x[3], 84.500, 0.002200, "#1c1c1c", "Y2 Input Header"))
+    # Jack Row 3 (Phase CV at Y = 108.00 mm, at kx_left and kx_right)
+    svg_parts.append(render_qs_text(ddin_cond, "X PHASE", kx_left, 103.500, 0.002822, "#222222", "X Phase CV", pt_size=8.0))
+    svg_parts.append(render_qs_text(ddin_cond, "Y PHASE", kx_right, 103.500, 0.002822, "#222222", "Y Phase CV", pt_size=8.0))
 
-    # Jack Row 3 (Phase CV at Y = 108.50 mm, at kx_left and kx_right)
-    svg_parts.append(render_qs_text(qs_font, "PHASE", cx_mid, 108.500, 0.002000, "#2c2c2c", "Phase CV Row Label"))
-
-    # Jack Row 4 (Signal Outputs at Y = 118.00 mm)
-    # OUT label centered below jacks at Y = 125.00 mm
-    svg_parts.append(render_qs_text(qs_font, "OUT", cx_mid, 125.000, 0.002200, "#2c2c2c", "OUT Row Label"))
+    # Jack Row 4 (Signal Outputs at Y = 118.70 mm)
+    for lbl, cx in zip(["X1 OUT", "Y1 OUT", "X2 OUT", "Y2 OUT"], col_x):
+        svg_parts.append(render_qs_text(ddin_cond, lbl, cx, 114.200, 0.002822, "#222222", f"{lbl}", pt_size=8.0))
 
     svg_parts.append('</svg>')
 
@@ -176,43 +173,36 @@ def main():
     sys.path.insert(0, 'scratch')
     from skin_generator_helper import write_triple_skins
     write_triple_skins('Bleed', "\n".join(svg_parts) + "\n")
-    print(f"Generated {svg_path} successfully (8 HP).")
+    print(f"Generated {svg_path} successfully (10 HP).")
 
-    # Render verification bitmap
+    # Render verification bitmap (10 HP = 95 x 240 at 4x = 380 x 960)
     verify_png = 'scratch/bleed_verify.png'
-    # 8 HP: 40.64 mm -> width 76 px at 1x, 76*4 = 304 px wide, 240*4 = 960 px high
-    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=76 * 4, output_height=240 * 4)
+    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=95 * 4, output_height=240 * 4)
 
     im = Image.open(verify_png)
     draw = ImageDraw.Draw(im)
-    r_px = (76 * 4) / panel_w
+    r_px = (95 * 4) / panel_w
 
-    # Knobs at Y = [20.00, 34.50, 49.00]
+    # Knobs at Y = [18.50, 31.50, 44.50]
     kr = 4.2 * r_px
-    for ky in [20.00, 34.50, 49.00]:
+    for ky in [18.50, 31.50, 44.50]:
         draw.ellipse([kx_left * r_px - kr, ky * r_px - kr, kx_left * r_px + kr, ky * r_px + kr], outline='#ffaa00', width=2)
         draw.ellipse([kx_right * r_px - kr, ky * r_px - kr, kx_right * r_px + kr, ky * r_px + kr], outline='#ffaa00', width=2)
 
-    # Trimpots at Y = [61.50, 69.50, 77.50]
+    # Trimpots at Y = [57.00, 66.50, 76.00]
     tr = 2.4 * r_px
-    for ty in [61.50, 69.50, 77.50]:
+    for ty in [57.00, 66.50, 76.00]:
         draw.ellipse([kx_left * r_px - tr, ty * r_px - tr, kx_left * r_px + tr, ty * r_px + tr], outline='#00ff88', width=2)
         draw.ellipse([kx_right * r_px - tr, ty * r_px - tr, kx_right * r_px + tr, ty * r_px + tr], outline='#00ff88', width=2)
 
     # Jacks
     jr = 4.15 * r_px
-    # Row 1 (Inputs)
     for cx in col_x:
-        draw.ellipse([cx * r_px - jr, 89.50 * r_px - jr, cx * r_px + jr, 89.50 * r_px + jr], outline='#00e5ff', width=2)
-    # Row 2 (Bleed & Fdbk CV)
-    for cx in col_x:
-        draw.ellipse([cx * r_px - jr, 99.00 * r_px - jr, cx * r_px + jr, 99.00 * r_px + jr], outline='#00e5ff', width=2)
-    # Row 3 (Phase CV)
+        draw.ellipse([cx * r_px - jr, 86.60 * r_px - jr, cx * r_px + jr, 86.60 * r_px + jr], outline='#00e5ff', width=2)
+        draw.ellipse([cx * r_px - jr, 97.30 * r_px - jr, cx * r_px + jr, 97.30 * r_px + jr], outline='#00e5ff', width=2)
+        draw.ellipse([cx * r_px - jr, 118.70 * r_px - jr, cx * r_px + jr, 118.70 * r_px + jr], outline='#00e5ff', width=2)
     for cx in [kx_left, kx_right]:
-        draw.ellipse([cx * r_px - jr, 108.50 * r_px - jr, cx * r_px + jr, 108.50 * r_px + jr], outline='#00e5ff', width=2)
-    # Row 4 (Outputs)
-    for cx in col_x:
-        draw.ellipse([cx * r_px - jr, 118.00 * r_px - jr, cx * r_px + jr, 118.00 * r_px + jr], outline='#00e5ff', width=2)
+        draw.ellipse([cx * r_px - jr, 108.00 * r_px - jr, cx * r_px + jr, 108.00 * r_px + jr], outline='#00e5ff', width=2)
 
     im.save(verify_png)
     print(f"Rendered verification bitmap: {verify_png}")

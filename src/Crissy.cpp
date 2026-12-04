@@ -586,7 +586,7 @@ struct CrissyWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.03");
+		garmire::addModuleVersionMenuItem(menu, "1.04");
 	}
 };
 

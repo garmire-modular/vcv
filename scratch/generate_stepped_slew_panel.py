@@ -42,52 +42,38 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
-    text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
-    elif font == ddin_bold:
-        use_font = ddin_bold
-        use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['FREQ', 'PHASE', 'AMP', 'TIME', 'WIDTH', 'SLEW', 'SHAPE']) and baseline_y < 50.0:
-        use_font = ddin_cond_bold
-        use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
-    else:
-        use_font = ddin_cond
-        use_scale = 8.0 * 25.4 / (72.0 * 1000.0)   # 8pt = 0.002822
-    
-    cmap = use_font.getBestCmap()
-    hmtx = use_font['hmtx']
-    widths = [hmtx[cmap[ord(c)]][0] * use_scale if ord(c) in cmap else 500 * use_scale for c in text_str]
+def render_font_text(font, text, center_x, baseline_y, scale, fill="#222222", comment=""):
+    cmap = font.getBestCmap()
+    hmtx = font['hmtx']
+    widths = [hmtx[cmap[ord(c)]][0] * scale if ord(c) in cmap else 500 * scale for c in str(text)]
     total_w = sum(widths)
     start_x = center_x - total_w / 2.0
     res = []
     if comment:
         res.append(f'  <!-- Label: "{comment}" -->')
     curr = start_x
-    for c, w in zip(text_str, widths):
+    for c, w in zip(str(text), widths):
         if c != ' ':
-            pd = get_simplified_glyph_path(use_font, c)
-            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({use_scale:.6f}, {-use_scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
+            pd = get_simplified_glyph_path(font, c)
+            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({scale:.6f}, {-scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
         curr += w
     return "\n".join(res)
 
 def main():
-    node_font = ddin_bold
-    qs_font = ddin_cond
-    panel_w = 50.8
+    panel_w = 60.96
     panel_h = 128.50
-    col_1 = 9.400
-    col_2 = 25.400
-    col_3 = 41.400
-    p_col_1 = 7.900
-    p_col_2 = 19.567
-    p_col_3 = 31.233
-    p_col_4 = 42.900
+    col_1 = 11.480
+    col_2 = 30.480
+    col_3 = 49.480
+    p_col_1 = 9.980
+    p_col_2 = 23.647
+    p_col_3 = 37.313
+    p_col_4 = 50.980
 
-    # Title "STEPPED SLEW" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
     base_title_scale = 16.0 * 25.4 / (72.0 * 1000.0)
+    knob_scale = 10.0 * 25.4 / (72.0 * 1000.0)
+    trim_scale = 8.0 * 25.4 / (72.0 * 1000.0)
+
     cmap = ddin_bold.getBestCmap()
     hmtx = ddin_bold['hmtx']
     raw_w = sum(hmtx[cmap[ord(c)]][0] * base_title_scale if ord(c) in cmap else 500 * base_title_scale for c in "STEPPED SLEW")
@@ -96,63 +82,63 @@ def main():
         title_scale = base_title_scale * ((panel_w - 3.0) / raw_w)
 
     title_block = [
-        '  <!-- Label: "STEPPED SLEW" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "STEPPED SLEW", panel_w / 2.0, 7.620, title_scale, "#ffffff", "STEPPED SLEW")
+        render_font_text(ddin_bold, "STEPPED SLEW", panel_w / 2.0, 8.000, title_scale, "#ffffff", "STEPPED SLEW")
     ]
 
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.2f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.2f}">',
-        '  <!-- Panel Background: 10 HP -->',
+        '  <!-- Panel Background: 12 HP -->',
         f'  <rect width="{panel_w:.2f}" height="{panel_h:.2f}" fill="#6e6e6e"/>',
-        '  <!-- Left Edge Color Badge: Default Placeholder #5d5d5d (Centered 88.9mm, Flush X=0) -->',
+        '  <!-- Left Edge Color Badge (Centered 88.9mm, Flush X=0) -->',
         '  <g id="palette-badge">',
         '    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>',
         '  </g>',
         '',
-        '  <!-- Delineator Line 1 (Above Attenuverters at Y = 51.50mm) -->',
-        render_section_divider(51.50, panel_w),
+        '  <!-- Delineator Line 1 (Above Attenuverters at Y = 44.50mm) -->',
+        render_section_divider(44.50, panel_w),
         '',
-        '  <!-- Delineator Line 2 (Above I/O Jacks at Y = 80.50mm) -->',
-        render_section_divider(80.50, panel_w),
+        '  <!-- Delineator Line 2 (Above I/O Jacks at Y = 69.50mm) -->',
+        render_section_divider(69.50, panel_w),
         ''
     ]
     svg_parts.extend(title_block)
-    # ---------------- Zone 2: Primary Knobs ----------------
-    # Top Column Headers (Baseline Y = 13.070, scale 0.0024)
-    svg_parts.append(render_qs_text(qs_font, "TIME", col_1, 13.070, 0.002400, "#1c1c1c", "TIME"))
-    svg_parts.append(render_qs_text(qs_font, "SHAPE", col_2, 13.070, 0.002400, "#1c1c1c", "SHAPE"))
-    svg_parts.append(render_qs_text(qs_font, "STEPS", col_3, 13.070, 0.002400, "#1c1c1c", "STEPS"))
+    # Zone 2: Primary Knobs (Center Y = 19.50, 36.50 -> Labels 13.75, 30.75 in 10pt Bold)
+    svg_parts.append(render_font_text(ddin_cond_bold, "UP TIME", col_1, 13.750, knob_scale, "#222222", "UP TIME Knob"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "UP SHAPE", col_2, 13.750, knob_scale, "#222222", "UP SHAPE Knob"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "UP STEPS", col_3, 13.750, knob_scale, "#222222", "UP STEPS Knob"))
 
-    # Section Headers for Rows 1 & 2
-    svg_parts.append(render_qs_text(qs_font, "UP", 4.80, 22.500, 0.002000, "#2c2c2c", "UP"))
-    svg_parts.append(render_qs_text(qs_font, "DOWN", 4.80, 43.900, 0.002000, "#2c2c2c", "DOWN"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "DOWN TIME", col_1, 30.750, knob_scale, "#222222", "DOWN TIME Knob"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "DOWN SHAPE", col_2, 30.750, knob_scale, "#222222", "DOWN SHAPE Knob"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "DOWN STEPS", col_3, 30.750, knob_scale, "#222222", "DOWN STEPS Knob"))
 
-    # ---------------- Zone 3: CV Attenuverters ----------------
-    # Row 1 Attenuverters (Center Y = 58.00, Baseline Y = 53.50)
-    svg_parts.append(render_qs_text(qs_font, "UP CV", col_2, 53.500, 0.002000, "#2c2c2c", "UP CV"))
+    # Zone 3: CV Attenuverters (Center Y = 52.00, 63.00 -> Labels 48.00, 59.00 in 8pt Regular)
+    svg_parts.append(render_font_text(ddin_cond, "UP TIME", col_1, 48.000, trim_scale, "#222222", "UP TIME Atten"))
+    svg_parts.append(render_font_text(ddin_cond, "UP SHAPE", col_2, 48.000, trim_scale, "#222222", "UP SHAPE Atten"))
+    svg_parts.append(render_font_text(ddin_cond, "UP STEPS", col_3, 48.000, trim_scale, "#222222", "UP STEPS Atten"))
 
-    # Row 2 Attenuverters (Center Y = 70.00, Baseline Y = 65.50)
-    svg_parts.append(render_qs_text(qs_font, "DOWN CV", col_2, 65.500, 0.002000, "#2c2c2c", "DOWN CV"))
+    svg_parts.append(render_font_text(ddin_cond, "DOWN TIME", col_1, 59.000, trim_scale, "#222222", "DOWN TIME Atten"))
+    svg_parts.append(render_font_text(ddin_cond, "DOWN SHAPE", col_2, 59.000, trim_scale, "#222222", "DOWN SHAPE Atten"))
+    svg_parts.append(render_font_text(ddin_cond, "DOWN STEPS", col_3, 59.000, trim_scale, "#222222", "DOWN STEPS Atten"))
 
-    # ---------------- Zone 4: I/O Jacks ----------------
-    # Jack Row 1 (UP CV Inputs, Center Y = 89.50, Baseline Y = 82.50)
-    svg_parts.append(render_qs_text(qs_font, "UP CV IN", col_2, 82.500, 0.002000, "#2c2c2c", "UP CV IN"))
+    # Zone 4: I/O Jacks (13.00mm pitch: 78.50, 91.50, 104.50, 117.50 -> Labels -5.00mm)
+    svg_parts.append(render_font_text(ddin_cond, "UP TIME", col_1, 73.500, trim_scale, "#222222", "UP TIME Jack"))
+    svg_parts.append(render_font_text(ddin_cond, "UP SHAPE", col_2, 73.500, trim_scale, "#222222", "UP SHAPE Jack"))
+    svg_parts.append(render_font_text(ddin_cond, "UP STEPS", col_3, 73.500, trim_scale, "#222222", "UP STEPS Jack"))
 
-    # Jack Row 2 (DOWN CV Inputs, Center Y = 99.00, Baseline Y = 93.80)
-    svg_parts.append(render_qs_text(qs_font, "DOWN CV IN", col_2, 93.800, 0.002000, "#2c2c2c", "DOWN CV IN"))
+    svg_parts.append(render_font_text(ddin_cond, "DOWN TIME", col_1, 86.500, trim_scale, "#222222", "DOWN TIME Jack"))
+    svg_parts.append(render_font_text(ddin_cond, "DOWN SHAPE", col_2, 86.500, trim_scale, "#222222", "DOWN SHAPE Jack"))
+    svg_parts.append(render_font_text(ddin_cond, "DOWN STEPS", col_3, 86.500, trim_scale, "#222222", "DOWN STEPS Jack"))
 
-    # Jack Row 3 (Gates / Trigs, Center Y = 108.50, Baseline Y = 103.80)
-    svg_parts.append(render_qs_text(qs_font, "UP", p_col_1, 103.800, 0.002000, "#2c2c2c", "UP GATE"))
-    svg_parts.append(render_qs_text(qs_font, "EOU", p_col_2, 103.800, 0.002000, "#2c2c2c", "EOU TRIG"))
-    svg_parts.append(render_qs_text(qs_font, "DOWN", p_col_3, 103.800, 0.002000, "#2c2c2c", "DOWN GATE"))
-    svg_parts.append(render_qs_text(qs_font, "EOD", p_col_4, 103.800, 0.002000, "#2c2c2c", "EOD TRIG"))
+    svg_parts.append(render_font_text(ddin_cond, "UP", p_col_1, 99.500, trim_scale, "#222222", "UP GATE"))
+    svg_parts.append(render_font_text(ddin_cond, "EOU", p_col_2, 99.500, trim_scale, "#222222", "EOU TRIG"))
+    svg_parts.append(render_font_text(ddin_cond, "DOWN", p_col_3, 99.500, trim_scale, "#222222", "DOWN GATE"))
+    svg_parts.append(render_font_text(ddin_cond, "EOD", p_col_4, 99.500, trim_scale, "#222222", "EOD TRIG"))
 
-    # Jack Row 4 (Fixed Bottom Center Y = 118.00, Baseline Y = 113.30)
-    svg_parts.append(render_qs_text(qs_font, "IN", p_col_1, 113.300, 0.002200, "#1c1c1c", "IN JACK"))
-    svg_parts.append(render_qs_text(qs_font, "SLEW", p_col_2, 113.300, 0.002200, "#1c1c1c", "SLEW JACK"))
-    svg_parts.append(render_qs_text(qs_font, "STEP", p_col_3, 113.300, 0.002200, "#1c1c1c", "STEP JACK"))
-    svg_parts.append(render_qs_text(qs_font, "TRIG", p_col_4, 113.300, 0.002200, "#1c1c1c", "STEP TRIG"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", p_col_1, 112.500, trim_scale, "#222222", "IN JACK"))
+    svg_parts.append(render_font_text(ddin_cond, "SLEW", p_col_2, 112.500, trim_scale, "#222222", "SLEW JACK"))
+    svg_parts.append(render_font_text(ddin_cond, "STEP", p_col_3, 112.500, trim_scale, "#222222", "STEP JACK"))
+    svg_parts.append(render_font_text(ddin_cond, "TRIG", p_col_4, 112.500, trim_scale, "#222222", "STEP TRIG"))
 
     svg_parts.append('</svg>\n')
     svg_content = "\n".join(svg_parts)

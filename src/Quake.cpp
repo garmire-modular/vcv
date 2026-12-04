@@ -295,7 +295,7 @@ struct QuakeWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

@@ -376,7 +376,7 @@ struct OctaviaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.02");
+		garmire::addModuleVersionMenuItem(menu, "1.12");
 	}
 
 	OctaviaWidget(Octavia* module) {
@@ -400,20 +400,20 @@ struct OctaviaWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// Columns: col0 = 8.40mm, col1 = 25.40mm, col2 = 42.40mm
-		float col0 = 8.40f;
-		float col1 = 25.40f;
-		float col2 = 42.40f;
+		// Columns on 12 HP (60.96mm): col0 = 10.48mm, col1 = 30.48mm, col2 = 50.48mm
+		float col0 = 10.48f;
+		float col1 = 30.48f;
+		float col2 = 50.48f;
 
-		// Row 1 Controls at Y = 17.50mm
-		float ctrlY = 17.50f;
+		// Row 1 Controls at Y = 18.50mm
+		float ctrlY = 18.50f;
 		addParam(createParamCentered<OctaviaKnob>(mm2px(Vec(col0, ctrlY)), module, Octavia::FREQ_PARAM));
 		addChild(createLightCentered<OctaviaRangeLightRing>(mm2px(Vec(col1, ctrlY)), module, Octavia::RANGE_LIGHT_YELLOW));
 		addParam(createParamCentered<OctaviaButton>(mm2px(Vec(col1, ctrlY)), module, Octavia::RANGE_PARAM));
 		addParam(createParamCentered<OctaviaTrimpot>(mm2px(Vec(col2, ctrlY)), module, Octavia::FINE_PARAM));
 
-		// 8 Jack Rows (Y = 26.00mm down to 117.00mm, pitch 13.00mm)
-		float pitch = 13.00f;
+		// 8 Jack Rows (Y = 36.50mm down to 117.00mm, pitch 11.50mm)
+		float pitch = 11.50f;
 		float bottomY = 117.00f;
 		float jackRows[8];
 		for (int i = 0; i < 8; ++i) {

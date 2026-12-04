@@ -76,15 +76,15 @@ ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
 ddin_cond = TTFont('res/D-DINCondensed.otf')
 qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment=""):
+def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", pt_size=None):
     text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
+    if pt_size is not None:
+        use_font = font if font else ddin_cond
+        use_scale = pt_size * 25.4 / (72.0 * 1000.0)
     elif font == ddin_bold:
         use_font = ddin_bold
         use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['COPIES', 'SCALE', 'SHIFT', 'ROTATE', 'FEEDBACK']) and baseline_y < 50.0:
+    elif 'knob' in comment.lower() or 'header' in comment.lower():
         use_font = ddin_cond_bold
         use_scale = 10.0 * 25.4 / (72.0 * 1000.0)  # 10pt = 0.003528
     else:
@@ -124,7 +124,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "RESCALE" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "RESCALE", panel_w / 2.0, 7.620, title_scale, "#ffffff", "RESCALE")
+        render_qs_text(ddin_bold, "RESCALE", panel_w / 2.0, 8.000, title_scale, "#ffffff", "RESCALE")
     ]
 
     svg_parts = [
@@ -147,19 +147,11 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    # Section Headers
-    # IN Header (Centered at 15.24, Y = 19.50)
-    svg_parts.append(render_qs_text(qs_font, "IN", 15.24, 19.50, 0.002800, "#1c1c1c", "IN"))
-    # OUT Header (Centered at 15.24, Y = 77.00)
-    svg_parts.append(render_qs_text(qs_font, "OUT", 15.24, 77.00, 0.002800, "#1c1c1c", "OUT"))
+    # Section Headers (10pt Bold)
+    svg_parts.append(render_qs_text(ddin_cond_bold, "IN", 15.24, 19.50, 0.003528, "#222222", "Header: IN", pt_size=10.0))
+    svg_parts.append(render_qs_text(ddin_cond_bold, "OUT", 15.24, 77.00, 0.003528, "#222222", "Header: OUT", pt_size=10.0))
 
     # Jacks and Labels
-    # Row 1 (Inputs 1V): Y = 32.00
-    # Row 2 (Inputs 5V): Y = 47.00
-    # Row 3 (Inputs 10V): Y = 62.00
-    # Row 4 (Outputs 1V): Y = 88.00
-    # Row 5 (Outputs 5V): Y = 103.00
-    # Row 6 (Outputs 10V): Y = 118.00
     jack_rows = [
         # (row_index, y_center, left_label, right_label)
         (1, 32.00, "0-1V", "±1V"),
@@ -173,9 +165,9 @@ def main():
     for row_idx, y, left_lbl, right_lbl in jack_rows:
         label_y = y - 5.50
         # Left column (x = 7.62)
-        svg_parts.append(render_qs_text(qs_font, left_lbl, 7.62, label_y, 0.002100, "#1c1c1c", f"Row {row_idx} Left {left_lbl}"))
+        svg_parts.append(render_qs_text(ddin_cond, left_lbl, 7.62, label_y, 0.002822, "#222222", f"Row {row_idx} Left {left_lbl}", pt_size=8.0))
         # Right column (x = 22.86)
-        svg_parts.append(render_qs_text(qs_font, right_lbl, 22.86, label_y, 0.002100, "#1c1c1c", f"Row {row_idx} Right {right_lbl}"))
+        svg_parts.append(render_qs_text(ddin_cond, right_lbl, 22.86, label_y, 0.002822, "#222222", f"Row {row_idx} Right {right_lbl}", pt_size=8.0))
 
     svg_parts.append('</svg>')
 

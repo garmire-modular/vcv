@@ -78,7 +78,7 @@ def main():
 
     title_block = [
         '  <!-- Label: "VORTEX" (D-DIN-Bold) -->',
-        render_font_text(ddin_bold, "VORTEX", panel_w / 2.0, 7.620, title_scale, "#ffffff", "VORTEX")
+        render_font_text(ddin_bold, "VORTEX", panel_w / 2.0, 8.000, title_scale, "#ffffff", "VORTEX")
     ]
 
     svg_parts = [
@@ -100,24 +100,24 @@ def main():
         ''
     ]
     svg_parts.extend(title_block)
-    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "COUNT", 15.24, 34.500, knob_scale, "#1c1c1c", "COUNT"))
+    # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528)
+    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "COUNT", 15.24, 34.500, knob_scale, "#222222", "COUNT"))
 
-    # Attenuverters (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "DEPTH CV", 7.62, 56.500, trim_scale, "#2c2c2c", "DEPTH CV"))
-    svg_parts.append(render_font_text(ddin_cond, "DEPTH CV", 22.86, 56.500, trim_scale, "#2c2c2c", "DEPTH CV"))
-    svg_parts.append(render_font_text(ddin_cond, "COUNT CV", 7.62, 68.500, trim_scale, "#2c2c2c", "COUNT CV"))
-    svg_parts.append(render_font_text(ddin_cond, "COUNT CV", 22.86, 68.500, trim_scale, "#2c2c2c", "COUNT CV"))
+    # Attenuverters (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "DEPTH", 7.62, 56.500, trim_scale, "#222222", "DEPTH"))
+    svg_parts.append(render_font_text(ddin_cond, "DEPTH", 22.86, 56.500, trim_scale, "#222222", "DEPTH"))
+    svg_parts.append(render_font_text(ddin_cond, "COUNT", 7.62, 68.500, trim_scale, "#222222", "COUNT"))
+    svg_parts.append(render_font_text(ddin_cond, "COUNT", 22.86, 68.500, trim_scale, "#222222", "COUNT"))
 
-    # I/O Jacks (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#1c1c1c", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "DEPTH", 15.24, 97.500, trim_scale, "#2c2c2c", "DEPTH"))
-    svg_parts.append(render_font_text(ddin_cond, "COUNT", 15.24, 107.000, trim_scale, "#2c2c2c", "COUNT"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#1c1c1c", "OUT"))
+    # I/O Jacks (D-DINCondensed, 8pt = 0.002822)
+    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#222222", "IN"))
+    svg_parts.append(render_font_text(ddin_cond, "DEPTH", 15.24, 97.500, trim_scale, "#222222", "DEPTH"))
+    svg_parts.append(render_font_text(ddin_cond, "COUNT", 15.24, 107.000, trim_scale, "#222222", "COUNT"))
+    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#222222", "OUT"))
 
     svg_parts.append('</svg>\n')
 

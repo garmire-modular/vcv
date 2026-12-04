@@ -581,86 +581,84 @@ struct GeorgiaWidget : ModuleWidget {
 		// 5 Columns across 91.44 mm: cols = [13.52, 29.62, 45.72, 61.82, 77.92] mm
 		const float cols[5] = {13.52f, 29.62f, 45.72f, 61.82f, 77.92f};
 
-		// Row 1 Knobs (Center Y = 21.59 mm):
+		// Row 1 Knobs (Center Y = 18.00 mm):
 		// FREQ, RANGE, FINE, SHAPE, MORPH
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 21.59f)), module, Georgia::FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 18.00f)), module, Georgia::FREQ_PARAM));
 		
-		// Concentric Illuminated Ring and Range Button at cols[1] (21.59 mm)
-		// 1. Light ring added FIRST via addChild (renders in background under button cap)
-		addChild(createLightCentered<GeorgiaRangeLightRing>(mm2px(Vec(cols[1], 21.59f)), module, Georgia::RANGE_LIGHT_YELLOW));
-		// 2. Button added SECOND via addParam (renders on top, captures mouse events directly)
-		addParam(createParamCentered<GeorgiaCustomButton>(mm2px(Vec(cols[1], 21.59f)), module, Georgia::RANGE_PARAM));
+		// Concentric Illuminated Ring and Range Button at cols[1] (18.00 mm)
+		addChild(createLightCentered<GeorgiaRangeLightRing>(mm2px(Vec(cols[1], 18.00f)), module, Georgia::RANGE_LIGHT_YELLOW));
+		addParam(createParamCentered<GeorgiaCustomButton>(mm2px(Vec(cols[1], 18.00f)), module, Georgia::RANGE_PARAM));
 
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 21.59f)), module, Georgia::FINE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 21.59f)), module, Georgia::SHAPE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 21.59f)), module, Georgia::MORPH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 18.00f)), module, Georgia::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 18.00f)), module, Georgia::SHAPE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 18.00f)), module, Georgia::MORPH_PARAM));
 
-		// Row 2 Knobs (Center Y = 34.50 mm):
+		// Row 2 Knobs (Center Y = 31.20 mm):
 		// DENSITY, DEPTH, WINDOW, SPREAD, AMP
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 34.50f)), module, Georgia::DENSITY_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[1], 34.50f)), module, Georgia::DEPTH_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 34.50f)), module, Georgia::WINDOW_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 34.50f)), module, Georgia::SPREAD_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 34.50f)), module, Georgia::AMP_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 31.20f)), module, Georgia::DENSITY_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[1], 31.20f)), module, Georgia::DEPTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 31.20f)), module, Georgia::WINDOW_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 31.20f)), module, Georgia::SPREAD_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 31.20f)), module, Georgia::AMP_PARAM));
 
-		// Row 3 Knobs (Center Y = 47.50 mm):
+		// Row 3 Knobs (Center Y = 44.40 mm):
 		// TWIST, ROT X, ROT Y, ROT Z, STRETCH
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 47.50f)), module, Georgia::TWIST_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[1], 47.50f)), module, Georgia::ROT_X_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 47.50f)), module, Georgia::ROT_Y_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 47.50f)), module, Georgia::ROT_Z_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 47.50f)), module, Georgia::STRETCH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[0], 44.40f)), module, Georgia::TWIST_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[1], 44.40f)), module, Georgia::ROT_X_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[2], 44.40f)), module, Georgia::ROT_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[3], 44.40f)), module, Georgia::ROT_Z_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(cols[4], 44.40f)), module, Georgia::STRETCH_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots (3 rows of 5 columns)
-		// Row 1 (Center Y = 59.50 mm): IN, FREQ, FINE, SHAPE, MORPH
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 59.50f)), module, Georgia::IN_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 59.50f)), module, Georgia::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 59.50f)), module, Georgia::FINE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 59.50f)), module, Georgia::SHAPE_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 59.50f)), module, Georgia::MORPH_TRIM_PARAM));
+		// Row 1 (Center Y = 56.50 mm): IN, FREQ, FINE, SHAPE, MORPH
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 56.50f)), module, Georgia::IN_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 56.50f)), module, Georgia::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 56.50f)), module, Georgia::FINE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 56.50f)), module, Georgia::SHAPE_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 56.50f)), module, Georgia::MORPH_TRIM_PARAM));
 
-		// Row 2 (Center Y = 68.50 mm): DENSITY, DEPTH, WINDOW, SPREAD, AMP
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 68.50f)), module, Georgia::DENSITY_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 68.50f)), module, Georgia::DEPTH_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 68.50f)), module, Georgia::WINDOW_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 68.50f)), module, Georgia::SPREAD_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 68.50f)), module, Georgia::AMP_TRIM_PARAM));
+		// Row 2 (Center Y = 65.20 mm): DENSITY, DEPTH, WINDOW, SPREAD, AMP
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 65.20f)), module, Georgia::DENSITY_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 65.20f)), module, Georgia::DEPTH_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 65.20f)), module, Georgia::WINDOW_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 65.20f)), module, Georgia::SPREAD_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 65.20f)), module, Georgia::AMP_TRIM_PARAM));
 
-		// Row 3 (Center Y = 77.50 mm): TWIST, ROT X, ROT Y, ROT Z, STRETCH
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 77.50f)), module, Georgia::TWIST_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 77.50f)), module, Georgia::ROT_X_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 77.50f)), module, Georgia::ROT_Y_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 77.50f)), module, Georgia::ROT_Z_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 77.50f)), module, Georgia::STRETCH_TRIM_PARAM));
+		// Row 3 (Center Y = 73.90 mm): TWIST, ROT X, ROT Y, ROT Z, STRETCH
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[0], 73.90f)), module, Georgia::TWIST_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[1], 73.90f)), module, Georgia::ROT_X_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[2], 73.90f)), module, Georgia::ROT_Y_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[3], 73.90f)), module, Georgia::ROT_Z_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(cols[4], 73.90f)), module, Georgia::STRETCH_TRIM_PARAM));
 
 		// Zone 4: Jacks
-		// Row 1 (Center Y = 89.50 mm): IN, FREQ, FINE, SHAPE, MORPH
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 89.50f)), module, Georgia::IN_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 89.50f)), module, Georgia::FREQ_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 89.50f)), module, Georgia::FINE_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 89.50f)), module, Georgia::SHAPE_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 89.50f)), module, Georgia::MORPH_CV_INPUT));
+		// Row 1 (Center Y = 85.50 mm): IN, FREQ, FINE, SHAPE, MORPH
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 85.50f)), module, Georgia::IN_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 85.50f)), module, Georgia::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 85.50f)), module, Georgia::FINE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 85.50f)), module, Georgia::SHAPE_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 85.50f)), module, Georgia::MORPH_CV_INPUT));
 
-		// Row 2 (Center Y = 99.00 mm): DENSITY, DEPTH, WINDOW, SPREAD, AMP
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 99.00f)), module, Georgia::DENSITY_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 99.00f)), module, Georgia::DEPTH_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 99.00f)), module, Georgia::WINDOW_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 99.00f)), module, Georgia::SPREAD_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 99.00f)), module, Georgia::AMP_CV_INPUT));
+		// Row 2 (Center Y = 96.50 mm): DENSITY, DEPTH, WINDOW, SPREAD, AMP
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 96.50f)), module, Georgia::DENSITY_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 96.50f)), module, Georgia::DEPTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 96.50f)), module, Georgia::WINDOW_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 96.50f)), module, Georgia::SPREAD_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 96.50f)), module, Georgia::AMP_CV_INPUT));
 
-		// Row 3 (Center Y = 108.50 mm): TWIST, ROT X, ROT Y, ROT Z, STRETCH
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 108.50f)), module, Georgia::TWIST_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 108.50f)), module, Georgia::ROT_X_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 108.50f)), module, Georgia::ROT_Y_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 108.50f)), module, Georgia::ROT_Z_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 108.50f)), module, Georgia::STRETCH_CV_INPUT));
+		// Row 3 (Center Y = 107.50 mm): TWIST, ROT X, ROT Y, ROT Z, STRETCH
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[0], 107.50f)), module, Georgia::TWIST_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[1], 107.50f)), module, Georgia::ROT_X_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[2], 107.50f)), module, Georgia::ROT_Y_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[3], 107.50f)), module, Georgia::ROT_Z_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(cols[4], 107.50f)), module, Georgia::STRETCH_CV_INPUT));
 
-		// Row 4 (Fixed Center Y = 118.00 mm): SYNC IN, X, Y, SYNC OUT
+		// Row 4 (Fixed Center Y = 118.50 mm): SYNC IN, X, Y, SYNC OUT
 		const float bottom_jacks[4] = {17.50f, 36.31f, 55.13f, 73.94f};
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[0], 118.00f)), module, Georgia::SYNC_INPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[1], 118.00f)), module, Georgia::X_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[2], 118.00f)), module, Georgia::Y_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[3], 118.00f)), module, Georgia::SYNC_OUTPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[0], 118.50f)), module, Georgia::SYNC_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[1], 118.50f)), module, Georgia::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[2], 118.50f)), module, Georgia::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(bottom_jacks[3], 118.50f)), module, Georgia::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -704,7 +702,7 @@ struct GeorgiaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

@@ -194,20 +194,20 @@ struct InstabilityWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(15.24, 43.00)), module, Instability::AMP_DRIFT_PARAM));
 
 		// Attenuverter Trimpots
-		// Trimpot Row 1: FREQ (7.62 mm) & PHASE (22.86 mm) (Center Y = 69.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 69.00)), module, Instability::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 69.00)), module, Instability::PHASE_TRIM_PARAM));
+		// Trimpot Row 1: FREQ (7.62 mm) & PHASE (22.86 mm) (Center Y = 65.00 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 65.00)), module, Instability::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(22.86, 65.00)), module, Instability::PHASE_TRIM_PARAM));
 
-		// Trimpot Row 2: AMP (15.24 mm) (Center Y = 81.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 81.00)), module, Instability::AMP_TRIM_PARAM));
+		// Trimpot Row 2: AMP (15.24 mm) (Center Y = 77.00 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 77.00)), module, Instability::AMP_TRIM_PARAM));
 
-		// Bottom I/O Jacks
-		// Row 1: FREQ CV (7.62 mm) & PHASE CV (22.86 mm) (Center Y = 99.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 99.00)), module, Instability::FREQ_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 99.00)), module, Instability::PHASE_INPUT));
+		// Bottom I/O Jacks (12.50 mm pitch)
+		// Row 1: FREQ CV (7.62 mm) & PHASE CV (22.86 mm) (Center Y = 93.00 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 93.00)), module, Instability::FREQ_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(22.86, 93.00)), module, Instability::PHASE_INPUT));
 
-		// Row 2: AMP CV (15.24 mm) (Center Y = 108.50 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(15.24, 108.50)), module, Instability::AMP_INPUT));
+		// Row 2: AMP CV (15.24 mm) (Center Y = 105.50 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(15.24, 105.50)), module, Instability::AMP_INPUT));
 
 		// Row 3: Signal I/O (Center Y = 118.00 mm): Signal IN (7.62), Signal OUT (22.86)
 		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(7.62, 118.00)), module, Instability::SIGNAL_INPUT));
@@ -238,7 +238,7 @@ struct InstabilityWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

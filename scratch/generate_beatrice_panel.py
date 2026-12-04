@@ -78,16 +78,16 @@ def render_note_label(cp, x_center, y_baseline, scale=0.0028, dotted=False, trip
     elements = []
     
     if triplet:
-        # Prepend a '3' in front of the note glyph
-        t_scale = (7.5 * 25.4) / (72.0 * ddin_cond_bold['head'].unitsPerEm)
-        t_cmap = ddin_cond_bold.getBestCmap()
-        t_w = ddin_cond_bold['hmtx'][t_cmap[ord('3')]][0] * t_scale
+        # Prepend a '3' in front of the note glyph (8pt Regular matching jack labels)
+        t_scale = (8.0 * 25.4) / (72.0 * ddin_cond['head'].unitsPerEm)
+        t_cmap = ddin_cond.getBestCmap()
+        t_w = ddin_cond['hmtx'][t_cmap[ord('3')]][0] * t_scale
         gap = 0.5
         total_w = t_w + gap + glyph_w
         
         start_x = x_center - total_w / 2.0
         # Direct render '3'
-        t_svg = render_text(ddin_cond_bold, '3', start_x + t_w / 2.0, y_baseline, 7.5, color)
+        t_svg = render_text(ddin_cond, '3', start_x + t_w / 2.0, y_baseline, 8.0, color)
         elements.append(t_svg)
         
         note_x = start_x + t_w + gap
@@ -115,9 +115,9 @@ def generate_panel(skin_dict):
     col1 = 20.32
     col2 = 33.64
     
-    # 7 rows of jacks with 13.0mm universal Garmire pitch, bottom anchor Y = 117.00mm
-    bottom_y = 117.00
-    pitch = 13.00
+    # 7 rows of jacks with 13.10mm pitch, bottom anchor Y = 117.10mm (clears LCD & divider cleanly)
+    bottom_y = 117.10
+    pitch = 13.10
     jack_rows = [bottom_y - (6 - i) * pitch for i in range(7)]
     
     bg_color = skin_dict['bg_color']
@@ -137,38 +137,36 @@ def generate_panel(skin_dict):
     svg.append('    <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none" />')
     svg.append('  </g>')
     
-    # Title & Version (v1.0.3)
-    svg.append(render_text(ddin_bold, 'BEATRICE', W / 2.0, 6.8, 14.0, title_color))
-    # LCD Display Frame placeholder (34.00 x 8.50 mm, centered at X = 20.32mm, Y = 10.75 - 19.25mm)
-    lcd_y = 10.75
+    # Title (D-DIN Bold 16pt at Y = 8.00mm)
+    svg.append(render_text(ddin_bold, 'BEATRICE', W / 2.0, 8.00, 16.0, title_color))
+    # LCD Display Frame placeholder (34.00 x 7.75 mm, centered at X = 20.32mm, Y = 10.25 - 18.00mm)
+    lcd_y = 10.25
     lcd_w = 34.00
-    lcd_h = 8.50
+    lcd_h = 7.75
     lcd_x = (W - lcd_w) / 2.0
     svg.append(f'  <rect x="{lcd_x:.3f}" y="{lcd_y:.3f}" width="{lcd_w:.3f}" height="{lcd_h:.3f}" rx="1.2" fill="#101412" stroke="#2c3530" stroke-width="0.3" />')
     
-    # Controls row: BPM Trimpot, Start button, Reset button at Y = 26.50mm
-    ctrl_y = 26.50
+    # Controls row: BPM Trimpot, Start button, Reset button at Y = 25.50mm
+    ctrl_y = 25.50
     
-    # BPM Trimpot label
-    svg.append(render_text(ddin_cond_bold, 'BPM', col0, ctrl_y - 4.50, 7.5, label_color))
-    # Start button label
-    svg.append(render_text(ddin_cond_bold, 'START', col1, ctrl_y - 4.50, 7.5, label_color))
-    # Reset button label
-    svg.append(render_text(ddin_cond_bold, 'RESET', col2, ctrl_y - 4.50, 7.5, label_color))
+    # Primary controls row labels (10pt Bold across all 3 row-1 controls)
+    svg.append(render_text(ddin_cond_bold, 'BPM', col0, ctrl_y - 4.70, 10.0, label_color))
+    svg.append(render_text(ddin_cond_bold, 'START', col1, ctrl_y - 4.70, 10.0, label_color))
+    svg.append(render_text(ddin_cond_bold, 'RESET', col2, ctrl_y - 4.70, 10.0, label_color))
     
-    # Delineator line above Row 1 jacks (32.00mm)
+    # Delineator line above Row 1 jacks (30.50mm)
     # Span 80% of width: x_start = 0.20 * W = 8.128mm, x_end = W
-    delineator_y = 32.00
+    delineator_y = 30.50
     delin_x_start = 0.20 * W
     delin_w = W - delin_x_start
     svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delineator_y - 0.150:.3f}" width="{delin_w:.3f}" height="0.150" fill="{hi_color}" />')
     svg.append(f'  <rect x="{delin_x_start:.3f}" y="{delineator_y:.3f}" width="{delin_w:.3f}" height="0.150" fill="{sh_color}" />')
     
-    # Row 1 Jack labels (BPM CV, START, RESET) at Y = jack_rows[0] - 5.0mm = 34.00mm
+    # Row 1 Jack labels (BPM, START, RESET) in 8pt Regular at Y = jack_rows[0] - 4.70mm = 33.80mm
     r1_y = jack_rows[0]
-    svg.append(render_text(ddin_cond_bold, 'BPM', col0, r1_y - 5.0, 7.5, label_color))
-    svg.append(render_text(ddin_cond_bold, 'START', col1, r1_y - 5.0, 7.5, label_color))
-    svg.append(render_text(ddin_cond_bold, 'RESET', col2, r1_y - 5.0, 7.5, label_color))
+    svg.append(render_text(ddin_cond, 'BPM', col0, r1_y - 4.70, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'START', col1, r1_y - 4.70, 8.0, label_color))
+    svg.append(render_text(ddin_cond, 'RESET', col2, r1_y - 4.70, 8.0, label_color))
     
     # Division Rows (Rows 2 to 7)
     notes_cp = [0x1D15D, 0x1D15E, 0x1D15F, 0x1D160, 0x1D161, 0x1D162]
@@ -178,11 +176,11 @@ def generate_panel(skin_dict):
         cp = notes_cp[row_idx]
         
         # Col 0: Straight note
-        svg.append(render_note_label(cp, col0, jy - 5.0, scale=0.0028, dotted=False, triplet=False, color=label_color))
+        svg.append(render_note_label(cp, col0, jy - 4.80, scale=0.002822, dotted=False, triplet=False, color=label_color))
         # Col 1: Dotted note
-        svg.append(render_note_label(cp, col1, jy - 5.0, scale=0.0028, dotted=True, triplet=False, color=label_color))
+        svg.append(render_note_label(cp, col1, jy - 4.80, scale=0.002822, dotted=True, triplet=False, color=label_color))
         # Col 2: Triplet note with '3' in front of symbol
-        svg.append(render_note_label(cp, col2, jy - 5.0, scale=0.0028, dotted=False, triplet=True, color=label_color))
+        svg.append(render_note_label(cp, col2, jy - 4.80, scale=0.002822, dotted=False, triplet=True, color=label_color))
         
     svg.append('</svg>')
     

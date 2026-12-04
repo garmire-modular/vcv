@@ -907,8 +907,8 @@ struct IldacordDisplayWidget : widget::TransparentWidget {
 	float playbackTimer = 0.f;
 
 	IldacordDisplayWidget(Ildacord* m) : module(m) {
-		// Box: X = 7.400..43.400 mm (36.000 mm), Y = 11.000..38.000 mm (27.000 mm)
-		box.size = mm2px(Vec(36.000f, 27.000f));
+		// Box: X = 9.480..51.480 mm (42.000 mm), Y = 11.000..38.000 mm (27.000 mm)
+		box.size = mm2px(Vec(42.000f, 27.000f));
 	}
 
 	void step() override {
@@ -1164,13 +1164,13 @@ struct IldacordWidget : ModuleWidget {
 		panel->setBackground(Svg::load(initPath));
 		setPanel(panel);
 
-		// 3-Column Knobs & 4-Column Buttons/Jacks on 10 HP (50.80 mm)
-		const float col3_x[3] = {7.000f, 25.400f, 43.800f};
-		const float col4_x[4] = {7.000f, 19.267f, 31.533f, 43.800f};
+		// 3-Column Knobs & 4-Column Buttons/Jacks on 12 HP (60.96 mm)
+		const float col3_x[3] = {10.480f, 30.480f, 50.480f};
+		const float col4_x[4] = {9.480f, 23.480f, 37.480f, 51.480f};
 
 		// ── Top Capture Preview & Buffer Monitor Display ──
 		auto* display = new IldacordDisplayWidget(module);
-		display->box.pos = mm2px(Vec(7.400f, 11.000f));
+		display->box.pos = mm2px(Vec(9.480f, 11.000f));
 		addChild(display);
 
 		// ── Zone 2: Primary Knobs (Center Y = 49.500 mm) ──
@@ -1374,7 +1374,7 @@ struct IldacordWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.01");
+		garmire::addModuleVersionMenuItem(menu, "1.11");
 	}
 };
 
