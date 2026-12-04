@@ -733,61 +733,61 @@ struct JoyWidget : ModuleWidget {
 		const float col_jack_x[5] = {8.56f, 22.06f, 35.56f, 49.06f, 62.56f};
 
 		// ── Zone 1 & 2: Primary Parameter Knobs (3 Rows of 4 Knobs) ──
-		// Row 1: FREQ, RANGE (Button + Ring), FINE, HEIGHT (Center Y = 18.50 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 18.50f)), module, Joy::FREQ_PARAM));
+		// Row 1: FREQ, RANGE (Button + Ring), FINE, HEIGHT (Center Y = 18.00 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 18.00f)), module, Joy::FREQ_PARAM));
 		// Concentric illuminated ring added first (in background under button cap)
-		addChild(createLightCentered<JoyRangeLightRing>(mm2px(Vec(col_knob_x[1], 18.50f)), module, Joy::RANGE_LIGHT_YELLOW));
+		addChild(createLightCentered<JoyRangeLightRing>(mm2px(Vec(col_knob_x[1], 18.00f)), module, Joy::RANGE_LIGHT_YELLOW));
 		// Button added second (captures mouse events directly)
-		addParam(createParamCentered<JoyCustomButton>(mm2px(Vec(col_knob_x[1], 18.50f)), module, Joy::RANGE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 18.50f)), module, Joy::FINE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 18.50f)), module, Joy::HEIGHT_PARAM));
+		addParam(createParamCentered<JoyCustomButton>(mm2px(Vec(col_knob_x[1], 18.00f)), module, Joy::RANGE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 18.00f)), module, Joy::FINE_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 18.00f)), module, Joy::HEIGHT_PARAM));
 
-		// Row 2: SMOOTH, REFRESH, LINES, DECAY (Center Y = 32.00 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 32.00f)), module, Joy::SMOOTH_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[1], 32.00f)), module, Joy::REFRESH_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 32.00f)), module, Joy::LINES_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 32.00f)), module, Joy::DECAY_PARAM));
+		// Row 2: SMOOTH, REFRESH, LINES, DECAY (Center Y = 33.50 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 33.50f)), module, Joy::SMOOTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[1], 33.50f)), module, Joy::REFRESH_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 33.50f)), module, Joy::LINES_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 33.50f)), module, Joy::DECAY_PARAM));
 
-		// Row 3: WINDOW, TILT, OCCLUSION, ZFADE (Center Y = 45.50 mm)
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 45.50f)), module, Joy::WINDOW_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[1], 45.50f)), module, Joy::TILT_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 45.50f)), module, Joy::OCCLUSION_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 45.50f)), module, Joy::ZFADE_PARAM));
+		// Row 3: WINDOW, TILT, OCCLUSION, ZFADE (Center Y = 49.00 mm)
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[0], 49.00f)), module, Joy::WINDOW_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[1], 49.00f)), module, Joy::TILT_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[2], 49.00f)), module, Joy::OCCLUSION_PARAM));
+		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_knob_x[3], 49.00f)), module, Joy::ZFADE_PARAM));
 
 		// ── Zone 3: CV Attenuverter Trimpots (2 Rows of 4 Trimpots) ──
-		// Row 1: FREQ, AUDIO, HEIGHT, SMOOTH (Center Y = 58.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[0], 58.00f)), module, Joy::FREQ_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[1], 58.00f)), module, Joy::AUDIO_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[2], 58.00f)), module, Joy::HEIGHT_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[3], 58.00f)), module, Joy::SMOOTH_TRIM_PARAM));
+		// Row 1: FREQ, AUDIO, HEIGHT, SMOOTH (Center Y = 64.00 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[0], 64.00f)), module, Joy::FREQ_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[1], 64.00f)), module, Joy::AUDIO_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[2], 64.00f)), module, Joy::HEIGHT_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[3], 64.00f)), module, Joy::SMOOTH_TRIM_PARAM));
 
-		// Row 2: LINES, DECAY, WINDOW, TILT (Center Y = 68.00 mm)
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[0], 68.00f)), module, Joy::LINES_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[1], 68.00f)), module, Joy::DECAY_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[2], 68.00f)), module, Joy::WINDOW_TRIM_PARAM));
-		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[3], 68.00f)), module, Joy::TILT_TRIM_PARAM));
+		// Row 2: LINES, DECAY, WINDOW, TILT (Center Y = 74.50 mm)
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[0], 74.50f)), module, Joy::LINES_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[1], 74.50f)), module, Joy::DECAY_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[2], 74.50f)), module, Joy::WINDOW_TRIM_PARAM));
+		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(col_knob_x[3], 74.50f)), module, Joy::TILT_TRIM_PARAM));
 
 		// ── Zone 4: I/O Jacks (3 Rows of 5 Jacks) ──
-		// Row 1: SYNC IN, FREQ, AUDIO/FM, LOCK, HEIGHT (Center Y = 85.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 85.00f)), module, Joy::SYNC_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 85.00f)), module, Joy::FREQ_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 85.00f)), module, Joy::AUDIO_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 85.00f)), module, Joy::LOCK_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 85.00f)), module, Joy::HEIGHT_CV_INPUT));
+		// Row 1: SYNC IN, FREQ, AUDIO/FM, LOCK, HEIGHT (Center Y = 91.00 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 91.00f)), module, Joy::SYNC_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 91.00f)), module, Joy::FREQ_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 91.00f)), module, Joy::AUDIO_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 91.00f)), module, Joy::LOCK_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 91.00f)), module, Joy::HEIGHT_CV_INPUT));
 
-		// Row 2: SMOOTH, LINES, DECAY, WINDOW, TILT (Center Y = 98.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 98.00f)), module, Joy::SMOOTH_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 98.00f)), module, Joy::LINES_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 98.00f)), module, Joy::DECAY_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 98.00f)), module, Joy::WINDOW_CV_INPUT));
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 98.00f)), module, Joy::TILT_CV_INPUT));
+		// Row 2: SMOOTH, LINES, DECAY, WINDOW, TILT (Center Y = 104.00 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 104.00f)), module, Joy::SMOOTH_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 104.00f)), module, Joy::LINES_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 104.00f)), module, Joy::DECAY_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 104.00f)), module, Joy::WINDOW_CV_INPUT));
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 104.00f)), module, Joy::TILT_CV_INPUT));
 
-		// Row 3: ZFADE, X, Y, Z, SYNC (Center Y = 112.00 mm)
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 112.00f)), module, Joy::ZFADE_CV_INPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 112.00f)), module, Joy::X_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 112.00f)), module, Joy::Y_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 112.00f)), module, Joy::Z_OUTPUT));
-		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 112.00f)), module, Joy::SYNC_OUTPUT));
+		// Row 3: ZFADE, X, Y, Z, SYNC (Center Y = 117.00 mm)
+		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[0], 117.00f)), module, Joy::ZFADE_CV_INPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[1], 117.00f)), module, Joy::X_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[2], 117.00f)), module, Joy::Y_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[3], 117.00f)), module, Joy::Z_OUTPUT));
+		addOutput(createOutputCentered<garmire::GarmirePort>(mm2px(Vec(col_jack_x[4], 117.00f)), module, Joy::SYNC_OUTPUT));
 	}
 
 	void appendContextMenu(Menu* menu) override {
@@ -889,7 +889,7 @@ struct JoyWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.52");
+		garmire::addModuleVersionMenuItem(menu, "1.53");
 	}
 };
 

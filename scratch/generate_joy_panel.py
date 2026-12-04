@@ -2,7 +2,6 @@ import json
 import os
 from pathlib import Path
 import re
-import sys
 
 # Ensure MSYS2 DLLs are found for cairosvg / libcairo
 msys_bin = r'C:\msys64\mingw64\bin'
@@ -20,48 +19,39 @@ import pathops
 import cairosvg
 from PIL import Image, ImageDraw
 
+
+def clean_svg_path_numbers(d_str):
+    d_str = re.sub(r'([MLCQZHVmlcqzhv])', r' \1 ', d_str)
+    tokens = d_str.split()
+    out = []
+    for t in tokens:
+        if re.match(r'^-?\d+(\.\d+)?$', t):
+            out.append(f'{float(t):.1f}')
+        else:
+            out.append(t)
+    return ' '.join(out)
+
+
 def get_simplified_glyph_path(font, char):
     cmap = font.getBestCmap()
     gname = cmap[ord(char)] if cmap and ord(char) in cmap else char
     gset = font.getGlyphSet()
-    
+
     path = pathops.Path()
     pen = pathops.PathPen(path)
     gset[gname].draw(pen)
-    
+
     simplified = pathops.simplify(path)
     svg_pen = SVGPathPen(None)
     simplified.draw(svg_pen)
-    
-    path_d = svg_pen.getCommands()
-    path_d = re.sub(r'(\d+\.\d+)', lambda m: f'{float(m.group(1)):.1f}', path_d)
-    path_d = re.sub(r'([MLCQZHVmlcqzhv])', r' \1 ', path_d)
-    path_d = re.sub(r'\s+', ' ', path_d).strip()
-    return path_d
 
-ddin_bold = TTFont('res/D-DIN-Bold.otf')
-ddin_cond_bold = TTFont('res/D-DINCondensed-Bold.otf')
-ddin_cond = TTFont('res/D-DINCondensed.otf')
-qs_reg_font = TTFont('res/Quicksand-Regular.ttf')
+    return clean_svg_path_numbers(svg_pen.getCommands())
 
-def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", align="center"):
-    text_str = str(text)
-    if ('v' in text_str and '.' in text_str) or 'version' in comment.lower():
-        use_font = qs_reg_font
-        use_scale = 0.001600
-    elif font == ddin_bold:
-        use_font = ddin_bold
-        use_scale = scale
-    elif ('knob' in comment.lower() or 'header' in comment.lower() or text_str in ['FREQ', 'PHASE', 'AMP', 'TIME', 'WIDTH', 'SLEW', 'SHAPE']) and baseline_y < 50.0:
-        use_font = ddin_cond_bold
-        use_scale = scale
-    else:
-        use_font = ddin_cond
-        use_scale = scale
-    
-    cmap = use_font.getBestCmap()
-    hmtx = use_font['hmtx']
-    widths = [hmtx[cmap[ord(c)]][0] * use_scale if ord(c) in cmap else 500 * use_scale for c in text_str]
+
+def render_text(font, text, center_x, baseline_y, scale, fill, comment="", align="center"):
+    cmap = font.getBestCmap()
+    hmtx = font['hmtx']
+    widths = [hmtx[cmap[ord(c)]][0] * scale if ord(c) in cmap else hmtx[c][0] * scale for c in text]
     total_w = sum(widths)
     if align == "right":
         start_x = center_x - total_w
@@ -73,12 +63,16 @@ def render_qs_text(font, text, center_x, baseline_y, scale, fill, comment="", al
     if comment:
         res.append(f'  <!-- Label: "{comment}" -->')
     curr = start_x
-    for c, w in zip(text_str, widths):
+    for c, w in zip(text, widths):
         if c != ' ':
-            pd = get_simplified_glyph_path(use_font, c)
-            res.append(f'    <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({use_scale:.6f}, {-use_scale:.6f})"><path d="{pd}" fill="{fill}"/></g>')
+            pd = get_simplified_glyph_path(font, c)
+            res.append(
+                f'  <g transform="translate({curr:.3f}, {baseline_y:.3f}) scale({scale:.6f}, {-scale:.6f})">'
+                f'<path d="{pd}" fill="{fill}"/></g>'
+            )
         curr += w
     return "\n".join(res)
+
 
 def get_palette_badge_svg(module_name="Joy"):
     palette_path = Path("scratch/palette/palette.json")
@@ -94,13 +88,17 @@ def get_palette_badge_svg(module_name="Joy"):
                 start_x = geom.get("x", 0.0)
                 bands = entry.get("bands", [])
                 if bands:
-                    lines = ['  <!-- Left Edge Color Badge (from scratch/palette/palette.json) -->',
-                             '  <g id="palette-badge">']
+                    lines = [
+                        '  <!-- Left Edge Color Badge (from scratch/palette/palette.json) -->',
+                        '  <g id="palette-badge">'
+                    ]
                     curr_y = start_y
                     for b in bands:
                         bh = b.get("heightMm", 0.0)
                         hex_col = b.get("hex", "#5d5d5d")
-                        lines.append(f'    <rect x="{start_x:.3f}" y="{curr_y:.3f}" width="{bw:.3f}" height="{bh:.3f}" fill="{hex_col}" stroke="none"/>')
+                        lines.append(
+                            f'    <rect x="{start_x:.3f}" y="{curr_y:.3f}" width="{bw:.3f}" height="{bh:.3f}" fill="{hex_col}" stroke="none"/>'
+                        )
                         curr_y += bh
                     lines.append('  </g>')
                     return "\n".join(lines)
@@ -110,6 +108,7 @@ def get_palette_badge_svg(module_name="Joy"):
   <g id="palette-badge">
     <rect x="0.000" y="19.800" width="2.540" height="88.900" fill="#5d5d5d" stroke="none"/>
   </g>'''
+
 
 def render_section_divider(center_y, panel_w, hi_color, sh_color):
     divider_w = panel_w * 0.80
@@ -123,115 +122,158 @@ def render_section_divider(center_y, panel_w, hi_color, sh_color):
     <rect x="{x_start:.3f}" y="{bot_y:.3f}" width="{divider_w:.3f}" height="0.150" fill="{sh_color}"/>
   </g>'''
 
-def main():
-    panel_w = 71.12  # 14 HP = 14 * 5.08 mm
-    panel_h = 128.50 # Standard Eurorack 3U height
-    col_knob_x = [8.56, 26.56, 44.56, 62.56]  # 4 columns for Knobs & Trims (18.00 mm pitch)
-    col_jack_x = [8.56, 22.06, 35.56, 49.06, 62.56]  # 5 columns for Jacks (13.50 mm pitch)
 
-    # Title "JOY" in D-DIN-Bold (16pt, scale 0.005644, baseline 7.620)
-    title_scale = 16.0 * 25.4 / (72.0 * 1000.0)
-    joy_title_block = [
-        '  <!-- Label: "JOY" (D-DIN-Bold) -->',
-        render_qs_text(ddin_bold, "JOY", panel_w / 2.0, 7.620, title_scale, "#ffffff", "JOY")
-    ]
+def build_svg_panel(skin, fonts):
+    ddin_bold = fonts['ddin_bold']
+    ddin_cond_bold = fonts['ddin_cond_bold']
+    ddin_cond = fonts['ddin_cond']
+
+    panel_w = 71.12   # 14 HP = 14 * 5.08 mm
+    panel_h = 128.50  # Standard Eurorack 3U height
+    col_knob_x = [8.56, 26.56, 44.56, 62.56]            # 4 columns (18.00 mm pitch)
+    col_jack_x = [8.56, 22.06, 35.56, 49.06, 62.56]     # 5 columns (13.50 mm pitch)
 
     badge_svg = get_palette_badge_svg("Joy")
 
     svg_parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{panel_w:.2f}mm" height="{panel_h:.1f}mm" viewBox="0 0 {panel_w:.2f} {panel_h:.1f}">',
-        f'  <!-- Panel Background: 14 HP (Medium Skin) -->',
-        f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="#6e6e6e"/>',
+        f'  <!-- Panel Background: 14 HP ({skin["name"]} Skin) -->',
+        f'  <rect width="{panel_w:.2f}" height="{panel_h:.1f}" fill="{skin["bg_color"]}"/>',
         badge_svg,
         '',
-        render_section_divider(51.50, panel_w, "#999999", "#5e5e5e"),
+        render_section_divider(56.00, panel_w, skin['hi_color'], skin['sh_color']),
         '',
-        render_section_divider(74.50, panel_w, "#999999", "#5e5e5e"),
+        render_section_divider(81.00, panel_w, skin['hi_color'], skin['sh_color']),
         '',
         '  <!-- Range Button Indicator Ring Track (R = 4.12mm, Stroke = 1.40mm) -->',
-        f'  <circle cx="{col_knob_x[1]:.3f}" cy="18.500" r="4.120" fill="none" stroke="#3a3a3a" stroke-width="1.400"/>',
+        f'  <circle cx="{col_knob_x[1]:.3f}" cy="18.000" r="4.120" fill="none" stroke="{skin["ring_color"]}" stroke-width="1.400"/>',
         ''
     ]
-    svg_parts.extend(joy_title_block)
-    # ── Zone 1 & 2: Main Parameter Knobs (3 Rows of 4 Knobs) ──
-    # Row 1 Labels (Knob center Y = 18.50 mm, Label Y = 12.20 mm, Scale 0.0024, Color #1c1c1c)
+
+    # Title "JOY" in D-DIN-Bold, 16 pt (scale 0.005644), Y baseline 8.000 mm
+    title_scale = 16.0 * 25.4 / 72.0 / 1000.0
+    svg_parts.append(render_text(ddin_bold, "JOY", panel_w / 2.0, 8.000, title_scale, skin['title_color'], "JOY"))
+
+    # Zone 1 & 2: Main Parameter Knobs (3 rows x 4 cols, D-DINCondensed-Bold 10 pt, baseline -5.75 mm)
+    knob_scale = 10.0 * 25.4 / 72.0 / 1000.0  # 0.003528
+
     row1_labels = ["FREQ", "RANGE", "FINE", "HEIGHT"]
     for i, lbl in enumerate(row1_labels):
-        svg_parts.append(render_qs_text(ddin_cond_bold, lbl, col_knob_x[i], 12.200, 0.002400, "#1c1c1c", f"Row 1: {lbl}"))
+        svg_parts.append(render_text(ddin_cond_bold, lbl, col_knob_x[i], 12.250, knob_scale, skin['label_color'], f"Row 1: {lbl}"))
 
-    # Row 2 Labels: Dynamics & Engine (Knob center Y = 32.00 mm, Label Y = 25.70 mm)
     row2_labels = ["SMOOTH", "REFRESH", "LINES", "DECAY"]
     for i, lbl in enumerate(row2_labels):
-        svg_parts.append(render_qs_text(ddin_cond_bold, lbl, col_knob_x[i], 25.700, 0.002400, "#1c1c1c", f"Row 2: {lbl}"))
+        svg_parts.append(render_text(ddin_cond_bold, lbl, col_knob_x[i], 27.750, knob_scale, skin['label_color'], f"Row 2: {lbl}"))
 
-    # Row 3 Labels: Transformations & Shading (Knob center Y = 45.50 mm, Label Y = 39.20 mm)
     row3_labels = ["WINDOW", "TILT", "OCCLUSION", "ZFADE"]
     for i, lbl in enumerate(row3_labels):
-        svg_parts.append(render_qs_text(ddin_cond_bold, lbl, col_knob_x[i], 39.200, 0.002200, "#1c1c1c", f"Row 3: {lbl}"))
+        svg_parts.append(render_text(ddin_cond_bold, lbl, col_knob_x[i], 43.250, knob_scale, skin['label_color'], f"Row 3: {lbl}"))
 
-    # ── Zone 3: CV Attenuverter Trimpots (2 Rows of 4 Trimpots) ──
-    # Trim Row 1: FREQ, AUDIO, HEIGHT, SMOOTH (Center Y = 58.00 mm, Label Y = 54.00 mm, Scale 0.0014)
+    # Zone 3: CV Attenuverter Trimpots (2 rows x 4 cols, D-DINCondensed 8 pt, baseline -4.00 mm)
+    small_scale = 8.0 * 25.4 / 72.0 / 1000.0  # 0.002822
+
     trim1_labels = ["FREQ", "AUDIO", "HEIGHT", "SMOOTH"]
     for i, lbl in enumerate(trim1_labels):
-        svg_parts.append(render_qs_text(ddin_cond, lbl, col_knob_x[i], 54.000, 0.001400, "#2c2c2c", f"Trim 1: {lbl}"))
+        svg_parts.append(render_text(ddin_cond, lbl, col_knob_x[i], 60.000, small_scale, skin['label_color'], f"Trim 1: {lbl}"))
 
-    # Trim Row 2: LINES, DECAY, WINDOW, TILT (Center Y = 68.00 mm, Label Y = 64.00 mm, Scale 0.0014)
     trim2_labels = ["LINES", "DECAY", "WINDOW", "TILT"]
     for i, lbl in enumerate(trim2_labels):
-        svg_parts.append(render_qs_text(ddin_cond, lbl, col_knob_x[i], 64.000, 0.001400, "#2c2c2c", f"Trim 2: {lbl}"))
+        svg_parts.append(render_text(ddin_cond, lbl, col_knob_x[i], 70.500, small_scale, skin['label_color'], f"Trim 2: {lbl}"))
 
-    # ── Zone 4: I/O Jacks (3 Rows of 5 Jacks) ──
-    # Jack Row 1: SYNC, FREQ, AUDIO, LOCK, HEIGHT (Center Y = 85.00 mm, Label Y = 80.00 mm, Scale 0.0013)
-    jack1_labels = ["SYNC", "FREQ", "AUDIO", "LOCK", "HEIGHT"]
+    # Zone 4: I/O Jacks (3 rows x 5 cols, D-DINCondensed 8 pt, baseline -5.00 mm)
+    jack1_labels = ["SYNC IN", "FREQ", "AUDIO", "LOCK", "HEIGHT"]
     for i, lbl in enumerate(jack1_labels):
-        svg_parts.append(render_qs_text(ddin_cond, lbl, col_jack_x[i], 80.000, 0.001300, "#2c2c2c", f"Jack 1: {lbl}"))
+        svg_parts.append(render_text(ddin_cond, lbl, col_jack_x[i], 86.000, small_scale, skin['label_color'], f"Jack 1: {lbl}"))
 
-    # Jack Row 2: SMOOTH, LINES, DECAY, WINDOW, TILT (Center Y = 98.00 mm, Label Y = 93.00 mm, Scale 0.0013)
     jack2_labels = ["SMOOTH", "LINES", "DECAY", "WINDOW", "TILT"]
     for i, lbl in enumerate(jack2_labels):
-        svg_parts.append(render_qs_text(ddin_cond, lbl, col_jack_x[i], 93.000, 0.001300, "#2c2c2c", f"Jack 2: {lbl}"))
+        svg_parts.append(render_text(ddin_cond, lbl, col_jack_x[i], 99.000, small_scale, skin['label_color'], f"Jack 2: {lbl}"))
 
-    # Jack Row 3: ZFADE, X, Y, Z, SYNC (Center Y = 112.00 mm, Label Y = 107.00 mm, Scale 0.0014)
-    jack3_labels = ["ZFADE", "X", "Y", "Z", "SYNC"]
+    jack3_labels = ["ZFADE", "X", "Y", "Z", "SYNC OUT"]
     for i, lbl in enumerate(jack3_labels):
-        scale = 0.001600 if lbl in ["X", "Y", "Z"] else 0.001300
-        svg_parts.append(render_qs_text(ddin_cond, lbl, col_jack_x[i], 107.000, scale, "#2c2c2c", f"Jack 3: {lbl}"))
+        svg_parts.append(render_text(ddin_cond, lbl, col_jack_x[i], 112.000, small_scale, skin['label_color'], f"Jack 3: {lbl}"))
 
-    # Centered IN / OUT port subheaders (below jacks at Y = 119.50 mm)
-    svg_parts.append(render_qs_text(ddin_cond, "IN", col_jack_x[0], 119.500, 0.001400, "#2c2c2c", "SYNC IN Sub"))
-    svg_parts.append(render_qs_text(ddin_cond, "OUT", (col_jack_x[1] + col_jack_x[3]) / 2.0, 119.500, 0.001600, "#2c2c2c", "OUT Sub"))
-    svg_parts.append(render_qs_text(ddin_cond, "OUT", col_jack_x[4], 119.500, 0.001400, "#2c2c2c", "SYNC OUT Sub"))
+    # Centered OUT sublabel beneath X / Y / Z outputs at Y = 124.50 mm
+    svg_parts.append(render_text(ddin_cond, "OUT", col_jack_x[2], 124.500, small_scale, skin['label_color'], "OUT Sub"))
 
     svg_parts.append('</svg>')
+    return "\n".join(svg_parts) + "\n"
+
+
+def main():
+    fonts = {
+        'ddin_bold': TTFont('res/D-DIN-Bold.otf'),
+        'ddin_cond_bold': TTFont('res/D-DINCondensed-Bold.otf'),
+        'ddin_cond': TTFont('res/D-DINCondensed.otf'),
+    }
+
+    skins = [
+        {
+            'name': 'Medium',
+            'filename': 'res/Joy.svg',
+            'bg_color': '#6e6e6e',
+            'title_color': '#ffffff',
+            'label_color': '#222222',
+            'hi_color': '#999999',
+            'sh_color': '#5e5e5e',
+            'ring_color': '#484848'
+        },
+        {
+            'name': 'Light',
+            'filename': 'res/Joy_Light.svg',
+            'bg_color': '#c6c6c6',
+            'title_color': '#333333',
+            'label_color': '#222222',
+            'hi_color': '#e4e4e4',
+            'sh_color': '#a8a8a8',
+            'ring_color': '#9e9e9e'
+        },
+        {
+            'name': 'Dark',
+            'filename': 'res/Joy_Dark.svg',
+            'bg_color': '#333333',
+            'title_color': '#c6c6c6',
+            'label_color': '#ffffff',
+            'hi_color': '#585858',
+            'sh_color': '#202020',
+            'ring_color': '#222222'
+        }
+    ]
 
     os.makedirs('res', exist_ok=True)
-    svg_path = 'res/Joy.svg'
-    sys.path.insert(0, 'scratch')
-    from skin_generator_helper import write_triple_skins
-    write_triple_skins('Joy', "\n".join(svg_parts) + "\n")
-    print(f"Generated {svg_path} successfully (14 HP).")
+    for skin in skins:
+        svg_content = build_svg_panel(skin, fonts)
+        with open(skin['filename'], 'w', encoding='utf-8') as f:
+            f.write(svg_content)
+        print(f"Generated {skin['filename']} ({skin['name']} skin) successfully.")
 
-    # Render verification bitmap (133 x 240 at 4x resolution = 532 x 960)
-    verify_png = 'scratch/joy_verify.png'
-    cairosvg.svg2png(url=svg_path, write_to=verify_png, output_width=133 * 4, output_height=240 * 4)
+    panel_w = 71.12
+    col_knob_x = [8.56, 26.56, 44.56, 62.56]
+    col_jack_x = [8.56, 22.06, 35.56, 49.06, 62.56]
 
     # Render MetaModule asset (133 x 240)
     os.makedirs('metamodule/assets', exist_ok=True)
-    cairosvg.svg2png(url=svg_path, write_to='metamodule/assets/Joy.png', output_width=133, output_height=240)
+    cairosvg.svg2png(url='res/Joy.svg', write_to='metamodule/assets/Joy.png', output_width=133, output_height=240)
     print("Rendered metamodule/assets/Joy.png successfully.")
 
-    # Draw hardware component overlay for clearance verification
+    # Render verification bitmaps (133 x 240 at 4x resolution = 532 x 960)
+    verify_png = 'scratch/joy_verify.png'
+    cairosvg.svg2png(url='res/Joy.svg', write_to=verify_png, output_width=133 * 4, output_height=240 * 4)
+
+    dark_verify_png = 'scratch/joy_dark_verify.png'
+    cairosvg.svg2png(url='res/Joy_Dark.svg', write_to=dark_verify_png, output_width=133 * 4, output_height=240 * 4)
+    print("Rendered scratch/joy_dark_verify.png successfully.")
+
+    # Draw hardware component overlay for clearance verification on Medium render
     im = Image.open(verify_png)
     draw = ImageDraw.Draw(im)
     r_px = (133 * 4) / panel_w
 
-    # Knobs at Y = [18.50, 32.00, 45.50]
     kr = 4.75 * r_px
-    for i, ky in enumerate([18.50, 32.00, 45.50]):
+    for i, ky in enumerate([18.00, 33.50, 49.00]):
         for j, kx in enumerate(col_knob_x):
             if i == 0 and j == 1:
-                # Range Button with illuminated ring (R = 4.12 mm, W = 1.40 mm)
                 btn_r = 2.60 * r_px
                 draw.ellipse([kx * r_px - btn_r, ky * r_px - btn_r,
                               kx * r_px + btn_r, ky * r_px + btn_r],
@@ -243,20 +285,19 @@ def main():
             else:
                 draw.ellipse([kx * r_px - kr, ky * r_px - kr, kx * r_px + kr, ky * r_px + kr], outline='#ffaa00', width=2)
 
-    # Trimpots at Y = [58.00, 68.00]
     tr = 2.4 * r_px
-    for ty in [58.00, 68.00]:
+    for ty in [64.00, 74.50]:
         for tx in col_knob_x:
             draw.ellipse([tx * r_px - tr, ty * r_px - tr, tx * r_px + tr, ty * r_px + tr], outline='#00ff88', width=2)
 
-    # Jacks at Y = [85.00, 98.00, 112.00]
     jr = 4.0 * r_px
-    for jy in [85.00, 98.00, 112.00]:
+    for jy in [91.00, 104.00, 117.00]:
         for jx in col_jack_x:
             draw.ellipse([jx * r_px - jr, jy * r_px - jr, jx * r_px + jr, jy * r_px + jr], outline='#00aaff', width=2)
 
     im.save(verify_png)
     print("Saved verification image to scratch/joy_verify.png.")
+
 
 if __name__ == '__main__':
     main()
