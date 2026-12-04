@@ -6,21 +6,6 @@
 static constexpr int MAX_BUF = 2048;
 static constexpr int DEFAULT_BUF = 512;
 
-// ── 1/2 Size 2-Position Toggle Switch (Tiny like Chromance) ────────
-struct SmallCKSS : app::SvgSwitch {
-	SmallCKSS() {
-		addFrame(Svg::load(asset::system("res/ComponentLibrary/CKSS_0.svg")));
-		addFrame(Svg::load(asset::system("res/ComponentLibrary/CKSS_1.svg")));
-	}
-	void draw(const DrawArgs& args) override {
-		nvgSave(args.vg);
-		nvgTranslate(args.vg, box.size.x * 0.25f, box.size.y * 0.25f);
-		nvgScale(args.vg, 0.5f, 0.5f);
-		app::SvgSwitch::draw(args);
-		nvgRestore(args.vg);
-	}
-};
-
 struct CopycatChannel {
 	float bufferX[MAX_BUF] = {};
 	float bufferY[MAX_BUF] = {};
@@ -369,12 +354,12 @@ struct CopycatWidget : ModuleWidget {
 		// Trimpot Row 1: COPIES CV (X = 7.62 mm), SCALE CV (X = 15.24 mm), FLIP X Toggle (X = 22.86 mm) (Center Y = 61.00 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Copycat::COPIES_TRIM_PARAM));
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 61.00)), module, Copycat::SCALE_TRIM_PARAM));
-		addParam(createParamCentered<SmallCKSS>(mm2px(Vec(22.86, 61.00)), module, Copycat::REFLECT_X_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(22.86, 61.00)), module, Copycat::REFLECT_X_PARAM));
 
 		// Trimpot Row 2: SHIFT CV (X = 7.62 mm), ROTATE CV (X = 15.24 mm), FLIP Y Toggle (X = 22.86 mm) (Center Y = 73.00 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 73.00)), module, Copycat::SHIFT_TRIM_PARAM));
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(15.24, 73.00)), module, Copycat::ROTATE_TRIM_PARAM));
-		addParam(createParamCentered<SmallCKSS>(mm2px(Vec(22.86, 73.00)), module, Copycat::REFLECT_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(22.86, 73.00)), module, Copycat::REFLECT_Y_PARAM));
 
 		// Bottom I/O Jacks
 		// Row 1: Signal Inputs (Center Y = 89.50 mm): X IN (7.62), Y IN (22.86)
@@ -418,7 +403,7 @@ struct CopycatWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

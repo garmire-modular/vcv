@@ -209,7 +209,7 @@ struct HsvRgbWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(20.32, 58.41)), module, HsvRgb::VAL_PARAM));
 
 		// Small & Offset Mode Switch (X = 32.82mm, Y = 58.41mm, next to VAL knob)
-		addParam(createParamCentered<CKSS>(mm2px(Vec(32.82, 58.41)), module, HsvRgb::MODE_PARAM));
+		addParam(createParamCentered<garmire::GarmireSwitch2>(mm2px(Vec(32.82, 58.41)), module, HsvRgb::MODE_PARAM));
 
 		// Live Color Preview Rounded Rectangle (25.00mm x 3.81mm [0.15in] at center Y = 71.58mm)
 		HsvRgbColorPreviewWidget* preview = createWidget<HsvRgbColorPreviewWidget>(mm2px(Vec(7.82, 69.675)));
@@ -257,7 +257,7 @@ struct HsvRgbWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.02");
+		garmire::addModuleVersionMenuItem(menu, "2.03");
 	}
 };
 

@@ -102,6 +102,8 @@ All modules must instantiate Garmire's custom hardware SVG components instead of
 | **Attenuverter Trimpot** | `RoundKnob` | `res/tinyknob.svg` | `res/tinyknob_bg.svg` |
 | **3.5mm Eurorack Jack** | `app::SvgPort` | `res/3_5mm_jacks.svg` | N/A |
 | **Tactile Momentary Button**| `app::SvgSwitch` | Frame 0: `res/button_gray_0.svg`<br>Frame 1: `res/button_gray_1.svg` | N/A |
+| **2-Position Slide Switch** | `app::SvgSwitch` | Frame 0: `res/switch_2_0.svg` (Bottom)<br>Frame 1: `res/switch_2_1.svg` (Top) | N/A |
+| **3-Position Slide Switch** | `app::SvgSwitch` | Frame 0: `res/switch_3_0.svg` (Bottom)<br>Frame 1: `res/switch_3_1.svg` (Middle)<br>Frame 2: `res/switch_3_2.svg` (Top) | N/A |
 
 ### C++ Widget Implementation Example:
 ```cpp

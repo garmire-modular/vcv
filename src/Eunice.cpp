@@ -391,18 +391,6 @@ struct Eunice : Module {
 	}
 };
 
-// ── 3-Position Switch for Slew Destination (Top = S&H, Mid = Both, Bot = T&H) ───
-struct EuniceCKSSThree : app::SvgSwitch {
-	EuniceCKSSThree() {
-		// Frame 0 (value 0.0) = TOP position (S&H only)
-		addFrame(Svg::load(asset::system("res/ComponentLibrary/CKSSThree_2.svg")));
-		// Frame 1 (value 1.0) = MIDDLE position (Both S&H and T&H)
-		addFrame(Svg::load(asset::system("res/ComponentLibrary/CKSSThree_1.svg")));
-		// Frame 2 (value 2.0) = BOTTOM position (T&H only)
-		addFrame(Svg::load(asset::system("res/ComponentLibrary/CKSSThree_0.svg")));
-	}
-};
-
 struct EuniceWidget : ModuleWidget {
 	SvgPanel* panel = nullptr;
 	Eunice::SkinTheme currentTheme = Eunice::THEME_MEDIUM;
@@ -466,7 +454,7 @@ struct EuniceWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_c, 21.59)), module, Eunice::CORR_PARAM));
 
 		// ---------------- Row 2: Slew Destination Switch & Knobs (Center Y = 40.00 mm) ----------------
-		addParam(createParamCentered<EuniceCKSSThree>(mm2px(Vec(col_a, 40.00)), module, Eunice::SLEW_DEST_PARAM));
+		addParam(createParamCentered<garmire::GarmireSwitch3TopDown>(mm2px(Vec(col_a, 40.00)), module, Eunice::SLEW_DEST_PARAM));
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_b, 40.00)), module, Eunice::SLEW_RISE_PARAM));
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(col_c, 40.00)), module, Eunice::SLEW_FALL_PARAM));
 
@@ -585,7 +573,7 @@ struct EuniceWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

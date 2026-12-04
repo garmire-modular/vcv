@@ -37,27 +37,6 @@ struct FineTuneParamQuantity : ParamQuantity {
 	std::string getUnit() override { return ""; }
 };
 
-// ── 1/2 Size 3-Position Switch (TOP = Off, MID = S&H, BOT = T&H) ───
-struct SmallCKSSThree : app::SvgSwitch {
-	SmallCKSSThree() {
-		// Frame 0 (value 0.0) = TOP position (Off, default)
-		addFrame(Svg::load(asset::system("res/ComponentLibrary/CKSSThree_2.svg")));
-		// Frame 1 (value 1.0) = MIDDLE position (S&H)
-		addFrame(Svg::load(asset::system("res/ComponentLibrary/CKSSThree_1.svg")));
-		// Frame 2 (value 2.0) = BOTTOM position (T&H)
-		addFrame(Svg::load(asset::system("res/ComponentLibrary/CKSSThree_0.svg")));
-	}
-
-	void draw(const DrawArgs& args) override {
-		nvgSave(args.vg);
-		// Translate by 25% of box size and scale down to 50% size centered
-		nvgTranslate(args.vg, box.size.x * 0.25f, box.size.y * 0.25f);
-		nvgScale(args.vg, 0.5f, 0.5f);
-		app::SvgSwitch::draw(args);
-		nvgRestore(args.vg);
-	}
-};
-
 struct Chromance : Module {
 	enum VoltageRange {
 		RANGE_BI_5V = 0,    // -5V to +5V
@@ -404,7 +383,7 @@ struct ChromanceWidget : ModuleWidget {
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(6.35, 61.50)), module, Chromance::FREQ_TRIM_PARAM));
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(19.05, 61.50)), module, Chromance::FINE_TRIM_PARAM));
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(31.75, 61.50)), module, Chromance::MULTDIV_TRIM_PARAM));
-		addParam(createParamCentered<SmallCKSSThree>(mm2px(Vec(42.70, 61.50)), module, Chromance::SH_MODE_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch3TopDown>(mm2px(Vec(42.70, 61.50)), module, Chromance::SH_MODE_PARAM));
 		addChild(createLightCentered<SmallLight<RedLight>>(mm2px(Vec(46.20, 61.50)), module, Chromance::SH_CLK_LIGHT));
 
 		// Row 2 (Waveform & Output Group): WAVE ATTV (6.35), PHASE ATTV (19.05), AMP ATTV (31.75), S/T&H RATE TRIMPOT (44.45) (Center Y = 72.50mm)
@@ -485,7 +464,7 @@ struct ChromanceWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 
