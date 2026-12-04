@@ -500,12 +500,14 @@ def draw_display_overlay(canvas: Image.Image, dtype: str, x_mm: float, y_mm: flo
     elif "hecate" in dl:
         draw.rounded_rectangle([x0, y0, x1, y1], radius=rad, fill=(18, 18, 24, 245), outline=(60, 62, 72, 255), width=max(1, int(0.3 * px_per_mm)))
         mid_y = (y0 + y1) * 0.5
-        # Subtle 3-band tint preview
+        # Full-height 3-band tint preview aligned with default 1/3 divisions
         w_tot = x1 - x0
-        for b, col in enumerate([(165, 80, 240, 95), (26, 195, 165, 95), (255, 170, 25, 95)]):
-            bx0 = x0 + b * (w_tot / 3.0) + 2
-            bx1 = x0 + (b + 1) * (w_tot / 3.0) - 2
-            draw.rectangle([bx0, mid_y - (y1 - y0) * 0.25, bx1, mid_y + (y1 - y0) * 0.25], fill=col)
+        for b, col in enumerate([(165, 80, 240, 80), (26, 195, 165, 80), (255, 170, 25, 80)]):
+            bx0 = x0 + b * (w_tot / 3.0) + (1 if b > 0 else 2)
+            bx1 = x0 + (b + 1) * (w_tot / 3.0) - (1 if b < 2 else 2)
+            draw.rectangle([bx0, y0 + 2, bx1, y1 - 2], fill=col)
+        for div_x in (x0 + w_tot / 3.0, x0 + 2.0 * w_tot / 3.0):
+            draw.line([div_x, y0 + 2, div_x, y1 - 2], fill=(236, 240, 241, 200), width=1)
         draw.line([x0 + 3, mid_y, x1 - 3, mid_y], fill=(120, 125, 140, 160), width=1)
     elif "ildacord" in dl or "ilda" in dl:
         draw.rounded_rectangle([x0, y0, x1, y1], radius=rad, fill=(16, 16, 20, 245), outline=(58, 58, 66, 255), width=max(1, int(0.3 * px_per_mm)))

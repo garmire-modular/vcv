@@ -372,11 +372,12 @@ struct HecateDisplayWidget : widget::TransparentWidget {
 		}
 
 		// Normalized logarithmic mapping for the two vertical divider lines
+		// Calibrated so default crossovers (300 Hz / 3000 Hz) align with 1/3 and 2/3 of display width
 		float p1 = clampf((std::log(f1 / 40.0f) / std::log(2000.0f / 40.0f)), 0.05f, 0.95f);
 		float p2 = clampf((std::log(f2 / 300.0f) / std::log(12000.0f / 300.0f)), 0.05f, 0.95f);
 
-		float xDiv1 = (0.12f + 0.36f * p1) * w;
-		float xDiv2 = (0.52f + 0.36f * p2) * w;
+		float xDiv1 = (0.148f + 0.36f * p1) * w;
+		float xDiv2 = (0.442f + 0.36f * p2) * w;
 		if (xDiv1 > xDiv2 - 8.0f) xDiv1 = xDiv2 - 8.0f;
 
 		// 3. Retrieve Ring Buffer Snapshot for Display Rendering
@@ -401,20 +402,21 @@ struct HecateDisplayWidget : widget::TransparentWidget {
 		NVGcolor colHighEnv = nvgRGBA(255, 210, 65, 245);
 		NVGcolor colHighGlow = nvgRGBA(255, 185, 40, 60);
 
-		// Render the 3 Bands
+		// Render the 3 Bands (including full-height region background tint)
 		struct BandInfo {
 			float xStart;
 			float xEnd;
 			int bandIdx;
+			NVGcolor bgTint;
 			NVGcolor fillCol;
 			NVGcolor envCol;
 			NVGcolor glowCol;
 		};
 
 		BandInfo bands[3] = {
-			{0.0f, xDiv1, 0, colLowFill, colLowEnv, colLowGlow},
-			{xDiv1, xDiv2, 1, colMidFill, colMidEnv, colMidGlow},
-			{xDiv2, w, 2, colHighFill, colHighEnv, colHighGlow}
+			{0.0f, xDiv1, 0, nvgRGBA(165, 80, 240, 28), colLowFill, colLowEnv, colLowGlow},
+			{xDiv1, xDiv2, 1, nvgRGBA(26, 195, 165, 28), colMidFill, colMidEnv, colMidGlow},
+			{xDiv2, w, 2, nvgRGBA(255, 170, 25, 28), colHighFill, colHighEnv, colHighGlow}
 		};
 
 		float maxAudioAmp = 10.0f;
@@ -426,6 +428,12 @@ struct HecateDisplayWidget : widget::TransparentWidget {
 			int bIdx = bands[b].bandIdx;
 
 			if (xe <= xs + 1.0f) continue;
+
+			// Full-height subtle band tint extending top to bottom of display
+			nvgBeginPath(args.vg);
+			nvgRect(args.vg, xs, 0.0f, xe - xs, h);
+			nvgFillColor(args.vg, bands[b].bgTint);
+			nvgFill(args.vg);
 
 			// A. Translucent Filled Band-Passed Audio Waveform
 			nvgBeginPath(args.vg);
@@ -572,7 +580,7 @@ struct HecateWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.04");
+		garmire::addModuleVersionMenuItem(menu, "1.05");
 	}
 
 	HecateWidget(Hecate* module) {
@@ -583,12 +591,12 @@ struct HecateWidget : ModuleWidget {
 		setTheme(Hecate::THEME_MEDIUM);
 		setPanel(panel);
 
-		// Exact 4 Column Centers (Margins 9.720 mm, Pitch 24.000 mm)
-		const float col_x[4] = {9.720f, 33.720f, 57.720f, 81.720f};
+		// Global region (Col 0: 9.720 mm) and LMH region (Cols 1-3: 33.000, 55.000, 77.000 mm, aligned with display 1/3 divisions)
+		const float col_x[4] = {9.720f, 33.000f, 55.000f, 77.000f};
 
-		// ── 3-Band Display Widget (X = 20.500 mm, Y = 12.500 mm) ──
+		// ── 3-Band Display Widget (X = 22.000 mm, Y = 12.500 mm, W = 66.000 mm, H = 22.000 mm) ──
 		auto* display = new HecateDisplayWidget(module);
-		display->box.pos = mm2px(Vec(20.500f, 12.500f));
+		display->box.pos = mm2px(Vec(22.000f, 12.500f));
 		addChild(display);
 
 		// ── Column 0 Knobs beside display ──

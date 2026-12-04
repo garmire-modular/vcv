@@ -86,11 +86,11 @@ def generate_hecate_svg(skin):
     panel_h = 128.500  # 3U
     mid_x = panel_w / 2.0 # 45.720 mm
     
-    # 4 Columns: margins 9.720 mm, pitch 24.000 mm
+    # Global region (Col 0: 9.720 mm) and LMH region (Cols 1-3: 33.000, 55.000, 77.000 mm)
     x0 = 9.720
-    x1 = 33.720
-    x2 = 57.720
-    x3 = 81.720
+    x1 = 33.000
+    x2 = 55.000
+    x3 = 77.000
     
     # Colors for current skin
     bg_color = skin['bg_color']
@@ -123,8 +123,8 @@ def generate_hecate_svg(skin):
     svg.append(f'')
     
     # ZONE 2: 3-BAND DISPLAY FRAME (spanning Columns 1, 2, 3)
-    # Display box: X = 20.500 to 86.500 (w = 66.000), Y = 12.500 to 34.500 (h = 22.000)
-    disp_x = 20.500
+    # Display box: X = 22.000 to 88.000 (w = 66.000), Y = 12.500 to 34.500 (h = 22.000)
+    disp_x = 22.000
     disp_y = 12.500
     disp_w = 66.000
     disp_h = 22.000
@@ -140,30 +140,31 @@ def generate_hecate_svg(skin):
     svg.append(render_text(ddin_cond_bold, "LOW/MID", x0, 24.800, s_knob, label_color, "LOW/MID knob"))
     svg.append(f'')
 
-    # Non-duplication standard (docs/module_design.md A1/A3): LOW / MID / HIGH band column headers once
-    # beneath the display, then single centered AMP / SMOOTH row labels spanning Cols 1-3 with bracket lines.
-    br_l, br_r = x1 - 6.0, x3 + 6.0
-
-    def row_label(text, baseline, font, scale, cap_h, comment):
-        tw = text_width_mm(font, text, scale)
-        return "\n".join([
-            render_text(font, text, x2, baseline, scale, label_color, comment),
-            render_bracket_lines(x2, tw, baseline, br_l, br_r, cap_h=cap_h, color=label_color),
-        ])
-
+    # Right LMH region: LOW - MID - HIGH once beneath the center of the 3 default display divisions,
+    # connected by horizontal lines between LOW-MID and MID-HIGH; single centered AMP / SMOOTH / OUT labels (no lines).
     svg.append(render_text(ddin_cond_bold, "LOW", x1, 37.300, s_trim, label_color, "LOW band column header"))
     svg.append(render_text(ddin_cond_bold, "MID", x2, 37.300, s_trim, label_color, "MID band column header"))
     svg.append(render_text(ddin_cond_bold, "HIGH", x3, 37.300, s_trim, label_color, "HIGH band column header"))
+
+    w_low = text_width_mm(ddin_cond_bold, "LOW", s_trim)
+    w_mid = text_width_mm(ddin_cond_bold, "MID", s_trim)
+    w_high = text_width_mm(ddin_cond_bold, "HIGH", s_trim)
+    lmh_line_y = 37.300 - 1.0 - 0.125
+    l1_x0, l1_x1 = x1 + w_low / 2.0 + 1.5, x2 - w_mid / 2.0 - 1.5
+    l2_x0, l2_x1 = x2 + w_mid / 2.0 + 1.5, x3 - w_high / 2.0 - 1.5
+    svg.append(f'  <!-- Connecting lines: LOW - MID - HIGH -->')
+    svg.append(f'  <rect x="{l1_x0:.3f}" y="{lmh_line_y:.3f}" width="{l1_x1 - l1_x0:.3f}" height="0.250" fill="{label_color}" />')
+    svg.append(f'  <rect x="{l2_x0:.3f}" y="{lmh_line_y:.3f}" width="{l2_x1 - l2_x0:.3f}" height="0.250" fill="{label_color}" />')
     svg.append(f'')
 
     # ZONE 2: PRIMARY KNOB ROW 1 (Y = 46.200 mm -> label 40.600, 10pt Bold)
     svg.append(render_text(ddin_cond_bold, "MID/HIGH", x0, 40.600, s_knob, label_color, "MID/HIGH knob"))
-    svg.append(row_label("AMP", 40.600, ddin_cond_bold, s_knob, 2.5, "AMP knob row"))
+    svg.append(render_text(ddin_cond_bold, "AMP", x2, 40.600, s_knob, label_color, "AMP knob row"))
     svg.append(f'')
 
     # PRIMARY KNOB ROW 2 (Y = 59.900 mm -> label 54.300, 10pt Bold; TRIM trimpot label 8pt)
     svg.append(render_text(ddin_cond, "TRIM", x0, 55.900, s_trim, label_color, "AUDIO TRIM trimpot"))
-    svg.append(row_label("SMOOTH", 54.300, ddin_cond_bold, s_knob, 2.5, "SMOOTH knob row"))
+    svg.append(render_text(ddin_cond_bold, "SMOOTH", x2, 54.300, s_knob, label_color, "SMOOTH knob row"))
     svg.append(f'')
 
     # DELINEATOR LINE 1 (Y = 66.800 mm)
@@ -177,11 +178,11 @@ def generate_hecate_svg(skin):
     # ZONE 3: CV ATTENUVERTERS (8pt Regular for every label, incl. AMP and SMOOTH)
     # Row 1 at Y = 74.200 mm -> label 70.300
     svg.append(render_text(ddin_cond, "L/M", x0, 70.300, s_trim, label_color, "LOW/MID trimpot"))
-    svg.append(row_label("AMP", 70.300, ddin_cond, s_trim, 2.0, "AMP trimpot row"))
+    svg.append(render_text(ddin_cond, "AMP", x2, 70.300, s_trim, label_color, "AMP trimpot row"))
     svg.append(f'')
     # Row 2 at Y = 84.000 mm -> label 80.400
     svg.append(render_text(ddin_cond, "M/H", x0, 80.400, s_trim, label_color, "MID/HIGH trimpot"))
-    svg.append(row_label("SMOOTH", 80.400, ddin_cond, s_trim, 2.0, "SMOOTH trimpot row"))
+    svg.append(render_text(ddin_cond, "SMOOTH", x2, 80.400, s_trim, label_color, "SMOOTH trimpot row"))
     svg.append(f'')
 
     # DELINEATOR LINE 2 (Y = 89.000 mm)
@@ -193,16 +194,14 @@ def generate_hecate_svg(skin):
 
     # ZONE 4: JACKS (rows at 96.60, 107.30, 118.00 mm, 8pt Regular)
     svg.append(render_text(ddin_cond, "AUDIO", x0, 92.200, s_jack, label_color, "AUDIO in jack"))
-    svg.append(row_label("AMP", 92.200, ddin_cond, s_jack, 2.0, "AMP CV jack row"))
+    svg.append(render_text(ddin_cond, "AMP", x2, 92.200, s_jack, label_color, "AMP CV jack row"))
     svg.append(f'')
     svg.append(render_text(ddin_cond, "L/M", x0, 103.000, s_jack, label_color, "LOW/MID CV jack"))
-    svg.append(row_label("SMOOTH", 103.000, ddin_cond, s_jack, 2.0, "SMOOTH CV jack row"))
+    svg.append(render_text(ddin_cond, "SMOOTH", x2, 103.000, s_jack, label_color, "SMOOTH CV jack row"))
     svg.append(f'')
     # Jack Row 3 at Y = 118.000 mm (Bottom Outputs & M/H CV)
     svg.append(render_text(ddin_cond, "M/H", x0, 113.600, s_jack, label_color, "MID/HIGH CV jack"))
-    svg.append(render_text(ddin_cond, "LOW", x1, 113.600, s_jack, label_color, "LOW OUT jack"))
-    svg.append(render_text(ddin_cond, "MID", x2, 113.600, s_jack, label_color, "MID OUT jack"))
-    svg.append(render_text(ddin_cond, "HIGH", x3, 113.600, s_jack, label_color, "HIGH OUT jack"))
+    svg.append(render_text(ddin_cond, "OUT", x2, 113.600, s_jack, label_color, "LMH OUT jacks"))
     svg.append(f'')
     
     svg.append('</svg>')

@@ -102,8 +102,8 @@ MODULES = [
         "name": "HECATE",
         "category": "Obscured / Overlap",
         "old_ver": "1.02",
-        "new_ver": "1.04",
-        "summary": "Synced palette badge, fixed bold AMP bug (all Zone 3/4 labels 8 pt Regular), and added LOW/MID/HIGH headers + centered bracketed AMP/SMOOTH rows."
+        "new_ver": "1.05",
+        "summary": "Aligned 3 LMH columns (33/55/77 mm) with display 1/3 divisions, extended visualizer band regions full-height, added connected LOW - MID - HIGH headers, and used clean centered AMP / SMOOTH / OUT labels without bracket lines."
     },
     {
         "slug": "Maude",
