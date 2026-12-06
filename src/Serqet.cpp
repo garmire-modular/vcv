@@ -1,4 +1,5 @@
 #include "plugin.hpp"
+#include "SerqetShared.hpp"
 #include <vector>
 #include <cmath>
 #include <algorithm>
@@ -19,65 +20,6 @@
 //   Mid: Cue buttons, status labels, and full-width Horizontal Xfade Slider
 //   Bottom: 11 columns with Ch 1 / Ch 2 inputs, Xfade CV, Attenuverters, Outputs
 // ─────────────────────────────────────────────────────────────────────
-
-namespace SerqetConstants {
-#ifndef METAMODULE
-	static constexpr size_t BUFFER_SIZE = 16384;
-#else
-	static constexpr size_t BUFFER_SIZE = 64;
-	static constexpr size_t MM_RING_SIZE = 128;
-#endif
-}
-
-#ifdef METAMODULE
-struct SerqetScopeRingBuffer {
-	float bufX[SerqetConstants::MM_RING_SIZE] = {};
-	float bufY[SerqetConstants::MM_RING_SIZE] = {};
-	uint32_t writeHead = 0;
-
-	inline void write(float x, float y) {
-		uint32_t idx = writeHead & (SerqetConstants::MM_RING_SIZE - 1);
-		bufX[idx] = x;
-		bufY[idx] = y;
-		writeHead++;
-	}
-};
-#endif
-
-struct SerqetSample {
-	float x = 0.0f;
-	float y = 0.0f;
-	float z = 1.0f;
-	float r = 0.0f;
-	float g = 1.0f;
-	float b = 0.0f;
-};
-
-// Circular ring buffer for audio/video trajectory streams
-struct SerqetRingBuffer {
-	SerqetSample buffer[SerqetConstants::BUFFER_SIZE];
-	uint32_t writeHead = 0;
-
-	inline void write(float x, float y, float z, float r, float g, float b) {
-		uint32_t idx = writeHead & (SerqetConstants::BUFFER_SIZE - 1);
-		buffer[idx].x = x;
-		buffer[idx].y = y;
-		buffer[idx].z = z;
-		buffer[idx].r = r;
-		buffer[idx].g = g;
-		buffer[idx].b = b;
-		writeHead++;
-	}
-
-	inline uint32_t getHead() const {
-		return writeHead;
-	}
-
-	inline SerqetSample readOffset(uint32_t head, size_t offsetBack) const {
-		uint32_t idx = (head - 1 - offsetBack) & (SerqetConstants::BUFFER_SIZE - 1);
-		return buffer[idx];
-	}
-};
 
 struct Serqet : Module {
 	enum ParamIds {
@@ -165,11 +107,10 @@ struct Serqet : Module {
 	dsp::BooleanTrigger bumperCh2Trigger;
 	std::atomic<float> effectiveAlpha{0.0f};
 
-	// Dual ring buffers for CRT displays
-	SerqetRingBuffer mainBuffer;
-	SerqetRingBuffer cueBuffer;
-
-#ifdef METAMODULE
+	// Decoupled CRT simulation & frame hub for scopes and expanders
+#ifndef METAMODULE
+	std::shared_ptr<SerqetFrameHub> frameHub;
+#else
 	SerqetScopeRingBuffer mmMainRing;
 	SerqetScopeRingBuffer mmCueRing;
 	int mmDecimateCounter = 0;
@@ -181,6 +122,14 @@ struct Serqet : Module {
 	Serqet() {
 		printf("[Serqet] Module constructor start\n");
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
+
+#ifndef METAMODULE
+		frameHub = std::make_shared<SerqetFrameHub>();
+#endif
+		leftExpander.producerMessage = new SerqetExpanderMessage;
+		leftExpander.consumerMessage = new SerqetExpanderMessage;
+		rightExpander.producerMessage = new SerqetExpanderMessage;
+		rightExpander.consumerMessage = new SerqetExpanderMessage;
 
 		// CRT Emulation Attenuverter Knobs
 		configParam(GRATICULE_CUE_PARAM, 0.0f, 1.0f, 0.25f, "Cue graticule opacity", "%", 0.0f, 100.0f);
@@ -222,6 +171,41 @@ struct Serqet : Module {
 		configOutput(R_OUTPUT, "Red");
 		configOutput(G_OUTPUT, "Green");
 		configOutput(B_OUTPUT, "Blue");
+	}
+
+	~Serqet() override {
+#ifndef METAMODULE
+		if (frameHub) {
+			SerqetHubRegistry::instance().unregisterHub(id, frameHub.get());
+			frameHub->shutdown();
+		}
+#endif
+		delete static_cast<SerqetExpanderMessage*>(leftExpander.producerMessage);
+		delete static_cast<SerqetExpanderMessage*>(leftExpander.consumerMessage);
+		delete static_cast<SerqetExpanderMessage*>(rightExpander.producerMessage);
+		delete static_cast<SerqetExpanderMessage*>(rightExpander.consumerMessage);
+		leftExpander.producerMessage = nullptr;
+		leftExpander.consumerMessage = nullptr;
+		rightExpander.producerMessage = nullptr;
+		rightExpander.consumerMessage = nullptr;
+	}
+
+	void onAdd(const AddEvent& e) override {
+		Module::onAdd(e);
+#ifndef METAMODULE
+		if (frameHub && id >= 0) {
+			SerqetHubRegistry::instance().registerHub(id, frameHub);
+		}
+#endif
+	}
+
+	void onRemove(const RemoveEvent& e) override {
+#ifndef METAMODULE
+		if (frameHub && id >= 0) {
+			SerqetHubRegistry::instance().unregisterHub(id, frameHub.get());
+		}
+#endif
+		Module::onRemove(e);
 	}
 
 	void onReset() override {
@@ -389,15 +373,15 @@ struct Serqet : Module {
 			outputs[B_OUTPUT].setVoltage(mb, c);
 
 #ifndef METAMODULE
-			// Write poly channel 0 to visual oscilloscopes
-			if (c == 0) {
+			// Write poly channel 0 to visual oscilloscopes & frame hub
+			if (c == 0 && frameHub) {
 				// Normalize +/-5V to +/-1.0 coordinate space for oscilloscope display
-				mainBuffer.write(mx * 0.2f, my * 0.2f, 1.0f, mr * 0.1f, mg * 0.1f, mb * 0.1f);
+				frameHub->mainBuffer.write(mx * 0.2f, my * 0.2f, 1.0f, mr * 0.1f, mg * 0.1f, mb * 0.1f);
 
 				if (cueSource == 0) {
-					cueBuffer.write(x1 * 0.2f, y1 * 0.2f, 1.0f, r1 * 0.1f, g1 * 0.1f, b1 * 0.1f);
+					frameHub->cueBuffer.write(x1 * 0.2f, y1 * 0.2f, 1.0f, r1 * 0.1f, g1 * 0.1f, b1 * 0.1f);
 				} else {
-					cueBuffer.write(x2 * 0.2f, y2 * 0.2f, 1.0f, r2 * 0.1f, g2 * 0.1f, b2 * 0.1f);
+					frameHub->cueBuffer.write(x2 * 0.2f, y2 * 0.2f, 1.0f, r2 * 0.1f, g2 * 0.1f, b2 * 0.1f);
 				}
 			}
 #else
@@ -419,6 +403,43 @@ struct Serqet : Module {
 			}
 #endif
 		}
+
+#ifndef METAMODULE
+		// 3. Publish atomic CRT parameter snapshot to decoupled frame hub (zero locks)
+		if (frameHub) {
+			frameHub->params.focusNorm.store(params[FOCUS_PARAM].getValue(), std::memory_order_relaxed);
+			frameHub->params.beamNorm.store(params[BEAM_PARAM].getValue(), std::memory_order_relaxed);
+			frameHub->params.decayNorm.store(params[DECAY_PARAM].getValue(), std::memory_order_relaxed);
+			frameHub->params.bloomNorm.store(params[BLOOM_PARAM].getValue(), std::memory_order_relaxed);
+			frameHub->params.sampleRate.store(args.sampleRate > 0.0f ? args.sampleRate : 44100.0f, std::memory_order_relaxed);
+			frameHub->params.effectiveAlpha.store(alpha, std::memory_order_relaxed);
+			frameHub->params.xfadeCurve.store((int)xfadeCurve, std::memory_order_relaxed);
+			frameHub->params.cueSource.store(cueSource, std::memory_order_relaxed);
+			frameHub->params.ch1XConn.store(inputs[CH1_X_INPUT].isConnected(), std::memory_order_relaxed);
+			frameHub->params.ch1YConn.store(inputs[CH1_Y_INPUT].isConnected(), std::memory_order_relaxed);
+			frameHub->params.ch2XConn.store(inputs[CH2_X_INPUT].isConnected(), std::memory_order_relaxed);
+			frameHub->params.ch2YConn.store(inputs[CH2_Y_INPUT].isConnected(), std::memory_order_relaxed);
+			frameHub->params.gratCueAlpha.store(params[GRATICULE_CUE_PARAM].getValue(), std::memory_order_relaxed);
+			frameHub->params.gratMainAlpha.store(params[GRATICULE_MAIN_PARAM].getValue(), std::memory_order_relaxed);
+			frameHub->params.cueGratColor.store((int)cueGraticuleColor, std::memory_order_relaxed);
+			frameHub->params.mainGratColor.store((int)mainGraticuleColor, std::memory_order_relaxed);
+		}
+#endif
+
+		// 4. Push pure-POD expander presence message to docked adjacent expanders
+		auto pushToExpander = [this](Module* target, bool targetIsOnRight) {
+			if (!target || target->model != modelSerqetOut) return;
+			Expander& remoteExp = targetIsOnRight ? target->leftExpander : target->rightExpander;
+			if (!remoteExp.producerMessage) return;
+			auto* msg = static_cast<SerqetExpanderMessage*>(remoteExp.producerMessage);
+			msg->magic = SerqetConstants::EXPANDER_MAGIC;
+			msg->hostPresent = true;
+			msg->hostModuleId = this->id;
+			msg->hopCount = 0;
+			remoteExp.requestMessageFlip();
+		};
+		pushToExpander(rightExpander.module, true);
+		pushToExpander(leftExpander.module, false);
 	}
 };
 
@@ -427,73 +448,17 @@ struct Serqet : Module {
 //  SerqetCrtWidget — Authentic Real-Time CRT Oscilloscope Display
 // ─────────────────────────────────────────────────────────────────────
 
-// Fast tone mapping and tanh lookup tables
-struct SerqetLut {
-	static constexpr int TONE_LUT_SIZE = 2048;
-	static constexpr int TANH_LUT_SIZE = 1024;
-	float toneLut[TONE_LUT_SIZE];
-	float tanhLut[TANH_LUT_SIZE];
-
-	SerqetLut() {
-		for (int i = 0; i < TONE_LUT_SIZE; i++) {
-			float x = (float)i * (16.0f / (float)(TONE_LUT_SIZE - 1));
-			toneLut[i] = 1.0f - std::exp(-0.18f * x);
-		}
-		for (int i = 0; i < TANH_LUT_SIZE; i++) {
-			float x = (float)i * (10.0f / (float)(TANH_LUT_SIZE - 1));
-			tanhLut[i] = std::tanh(x);
-		}
-	}
-
-	inline float fastTone(float x) const {
-		if (x <= 0.0f) return 0.0f;
-		float idxF = x * ((float)(TONE_LUT_SIZE - 1) / 16.0f);
-		int idx = (int)idxF;
-		if (idx >= TONE_LUT_SIZE - 1) return 1.0f - std::exp(-0.18f * x);
-		float t = idxF - (float)idx;
-		return (1.0f - t) * toneLut[idx] + t * toneLut[idx + 1];
-	}
-
-	inline float fastTanh(float x) const {
-		if (x <= 0.0f) return 0.0f;
-		if (x >= 10.0f) return 1.0f;
-		float idxF = x * ((float)(TANH_LUT_SIZE - 1) / 10.0f);
-		int idx = (int)idxF;
-		float t = idxF - (float)idx;
-		return (1.0f - t) * tanhLut[idx] + t * tanhLut[idx + 1];
-	}
-};
-
-static const SerqetLut g_serqetLut;
-
 struct SerqetCrtWidget : widget::TransparentWidget {
 	Serqet* module = nullptr;
 	bool isMainOut = true; // true = Main Out, false = Cue
 
-	static constexpr int CRT_RES = 512;
-	static constexpr int BLUR_RES_1 = 256;
-	static constexpr int BLUR_RES_2 = 128;
+	std::vector<uint32_t> localRgba;
+	int localRes = 512;
+	int texRes = 0;
+	int nvgTexRes = 0;
+	uint64_t lastFrameSeq = 0;
 
-	// Multi-frame phosphor persistence accumulation buffer
-	std::vector<float> accumR;
-	std::vector<float> accumG;
-	std::vector<float> accumB;
-
-	// Dual-kernel bloom buffers
-	std::vector<float> tightR, tightG, tightB, tightTmp;
-	std::vector<float> scatterR, scatterG, scatterB, scatterTmp;
-
-	// 32-bit RGBA output image buffer
-	std::vector<uint32_t> outputRgba;
-
-	// Precomputed vignette factor per coordinate
-	std::vector<float> vignetteTable;
-
-#ifndef METAMODULE
 	GLuint glTexId = 0;
-#else
-	uint32_t glTexId = 0;
-#endif
 	int nvgImageId = -1;
 	NVGcontext* boundVg = nullptr;
 
@@ -502,424 +467,34 @@ struct SerqetCrtWidget : widget::TransparentWidget {
 
 	SerqetCrtWidget(Serqet* m, bool mainOut) : module(m), isMainOut(mainOut) {
 		box.size = mm2px(Vec(66.0f, 66.0f));
-
-		accumR.assign(CRT_RES * CRT_RES, 0.0f);
-		accumG.assign(CRT_RES * CRT_RES, 0.0f);
-		accumB.assign(CRT_RES * CRT_RES, 0.0f);
-
-		tightR.assign(BLUR_RES_1 * BLUR_RES_1, 0.0f);
-		tightG.assign(BLUR_RES_1 * BLUR_RES_1, 0.0f);
-		tightB.assign(BLUR_RES_1 * BLUR_RES_1, 0.0f);
-		tightTmp.assign(BLUR_RES_1 * BLUR_RES_1, 0.0f);
-
-		scatterR.assign(BLUR_RES_2 * BLUR_RES_2, 0.0f);
-		scatterG.assign(BLUR_RES_2 * BLUR_RES_2, 0.0f);
-		scatterB.assign(BLUR_RES_2 * BLUR_RES_2, 0.0f);
-		scatterTmp.assign(BLUR_RES_2 * BLUR_RES_2, 0.0f);
-
-		outputRgba.assign(CRT_RES * CRT_RES, 0xff0a1208); // Dark obsidian green glass
-
-		vignetteTable.resize(CRT_RES * CRT_RES);
-		for (int y = 0; y < CRT_RES; y++) {
-			float dy_v = ((float)y - 256.0f) / 256.0f;
-			for (int x = 0; x < CRT_RES; x++) {
-				float dx_v = ((float)x - 256.0f) / 256.0f;
-				float r2 = dx_v * dx_v + dy_v * dy_v;
-				vignetteTable[y * CRT_RES + x] = std::max(0.0f, std::min(1.0f, 1.0f - 0.22f * r2));
-			}
-		}
-
 		// Interleave initial timestamps so Cue Monitor and Main Out rasterize on alternating frames
 		lastRenderTime = std::chrono::steady_clock::now() - (mainOut ? std::chrono::milliseconds(16) : std::chrono::milliseconds(0));
 	}
 
 	~SerqetCrtWidget() {
-#ifndef METAMODULE
 		if (glTexId != 0) {
 			if (glfwGetCurrentContext()) {
 				glDeleteTextures(1, &glTexId);
 			}
 			glTexId = 0;
 		}
-#endif
 		nvgImageId = -1;
 		boundVg = nullptr;
 	}
 
-	static inline float sampleBilinear(const float* buf, int w, int h, float fx, float fy) {
-		fx = clamp(fx, 0.0f, (float)(w - 1));
-		fy = clamp(fy, 0.0f, (float)(h - 1));
-		int x0 = (int)fx;
-		int y0 = (int)fy;
-		int x1 = std::min(w - 1, x0 + 1);
-		int y1 = std::min(h - 1, y0 + 1);
-		float tx = fx - (float)x0;
-		float ty = fy - (float)y0;
-		float top = (1.0f - tx) * buf[y0 * w + x0] + tx * buf[y0 * w + x1];
-		float bot = (1.0f - tx) * buf[y1 * w + x0] + tx * buf[y1 * w + x1];
-		return (1.0f - ty) * top + ty * bot;
-	}
-
-	static void boxBlurH(const float* src, float* dst, int w, int h, int r) {
-		float scale = 1.0f / (float)(2 * r + 1);
-		for (int y = 0; y < h; y++) {
-			int row = y * w;
-			float val = src[row] * (float)r;
-			for (int i = 0; i <= r; i++) {
-				val += src[row + std::min(w - 1, i)];
-			}
-			for (int x = 0; x < w; x++) {
-				dst[row + x] = val * scale;
-				val += src[row + std::min(w - 1, x + r + 1)] - src[row + std::max(0, x - r)];
-			}
+	void onContextDestroy(const ContextDestroyEvent& e) override {
+		if (glTexId != 0) {
+			glDeleteTextures(1, &glTexId);
+			glTexId = 0;
 		}
-	}
-
-	static void boxBlurV(const float* src, float* dst, int w, int h, int r) {
-		float scale = 1.0f / (float)(2 * r + 1);
-		for (int x = 0; x < w; x++) {
-			float val = src[x] * (float)r;
-			for (int i = 0; i <= r; i++) {
-				val += src[std::min(h - 1, i) * w + x];
-			}
-			for (int y = 0; y < h; y++) {
-				dst[y * w + x] = val * scale;
-				val += src[std::min(h - 1, y + r + 1) * w + x] - src[std::max(0, y - r) * w + x];
-			}
+		if (nvgImageId >= 0 && boundVg == e.vg && e.vg) {
+			nvgDeleteImage(e.vg, nvgImageId);
 		}
-	}
-
-	static void gaussianBlur(float* buf, float* tmp, int w, int h, int r) {
-		// 3 passes of 1D sliding-window box blur mathematically converges to exact Gaussian (Central Limit Theorem)
-		for (int p = 0; p < 3; p++) {
-			boxBlurH(buf, tmp, w, h, r);
-			boxBlurV(tmp, buf, w, h, r);
-		}
-	}
-
-	static void downsample2x(float* dst, const float* src, int w, int h) {
-		int dstW = w / 2;
-		int dstH = h / 2;
-		for (int y = 0; y < dstH; y++) {
-			int sy0 = (y * 2) * w;
-			int sy1 = (y * 2 + 1) * w;
-			int dy = y * dstW;
-			for (int x = 0; x < dstW; x++) {
-				int sx0 = x * 2;
-				dst[dy + x] = 0.25f * (src[sy0 + sx0] + src[sy0 + sx0 + 1] +
-				                       src[sy1 + sx0] + src[sy1 + sx0 + 1]);
-			}
-		}
-	}
-
-	static inline float erfApprox(float x) {
-		float s = (x >= 0.0f) ? 1.0f : -1.0f;
-		float a = std::abs(x);
-		float t = 1.0f + (0.278393f + (0.230389f + 0.078108f * (a * a)) * a) * a;
-		t *= t;
-		return s * (1.0f - 1.0f / (t * t));
-	}
-
-	void renderCrtSimulation(float focusNorm, float beamNorm, float decayNorm, float bloomNorm) {
-		// 1. Phosphor Afterglow Decay (tanh persistence law from sosci afterglow_decay.frag)
-		float effectiveDecay = decayNorm * 0.75f;
-		// Smooth persistence: at decay 5%, fadeAmount ~ 0.45 per frame for smooth frame blending
-		float fadeAmount = 0.50f * std::pow(1.0f - effectiveDecay, 2.2f) + 0.015f;
-		float adjustedAfterglow = (0.25f + effectiveDecay * 3.0f) * 1.5f;
-		float minFade = 0.08f * (1.0f - clamp(adjustedAfterglow / 10.0f, 0.0f, 1.0f));
-		float invAfterglow = 1.0f / adjustedAfterglow;
-
-		// If in 49-51% Fade Out/In threshold, screen is completely dark with zero lingering excitation
-		bool isFadeDark = isMainOut && module && (module->xfadeCurve == Serqet::XFADE_FADE_OUT_IN) &&
-		                  (module->effectiveAlpha.load(std::memory_order_relaxed) >= 0.49f) &&
-		                  (module->effectiveAlpha.load(std::memory_order_relaxed) <= 0.51f);
-		if (isFadeDark) {
-			std::fill(accumR.begin(), accumR.end(), 0.0f);
-			std::fill(accumG.begin(), accumG.end(), 0.0f);
-			std::fill(accumB.begin(), accumB.end(), 0.0f);
-		} else {
-			for (int i = 0; i < CRT_RES * CRT_RES; i++) {
-				float r = accumR[i];
-				float g = accumG[i];
-				float b = accumB[i];
-				float lum = std::max({r, g, b});
-				if (lum <= 1e-4f) {
-					accumR[i] = 0.0f;
-					accumG[i] = 0.0f;
-					accumB[i] = 0.0f;
-					continue;
-				}
-				float x = std::min(lum * invAfterglow, 10.0f);
-				float fade = fadeAmount * ((1.0f - minFade) * g_serqetLut.fastTanh(x) + minFade);
-				fade = clamp(fade, 0.0f, fadeAmount);
-				float keep = std::max(0.0f, 1.0f - fade);
-				accumR[i] = r * keep;
-				accumG[i] = g * keep;
-				accumB[i] = b * keep;
-			}
-		}
-
-		// 2. Electron Beam Spot & Intensity Setup (Analytical erf Gaussian Integration)
-		// Calibrated Focus Range:
-		// knob 0% (min) -> current 40% (sigma = 0.58 px)
-		// knob 50% (default) -> current 50% (sigma = 0.625 px)
-		// knob 100% (max) -> current 200% (sigma = 1.30 px)
-		float currentPercent = (focusNorm <= 0.5f)
-			? (0.40f + focusNorm * 0.20f)
-			: (0.50f + (focusNorm - 0.50f) * 3.0f);
-		float sigma = 0.40f + currentPercent * 0.45f;
-		float inv2Sigma2 = 1.0f / (2.0f * sigma * sigma);
-		float sqrt2Sigma = 1.41421356f * sigma;
-
-		// Calibrated Beam Intensity: 25% (at 0% knob) to 150% (at 100% knob)
-		// At beamNorm = 0 (25% default), baseIntensity = 0.25 * 65.0 = 16.25 (delicate, pristine color preservation)
-		float beamIntensity = 0.25f + beamNorm * 1.25f;
-		float baseIntensity = beamIntensity * 65.0f;
-
-		// 3. Trajectory Fetch & Analytical Rasterization
-		if (module) {
-			const SerqetRingBuffer& rb = isMainOut ? module->mainBuffer : module->cueBuffer;
-			uint32_t head = rb.getHead();
-
-			bool ch1XConn = module->inputs[Serqet::CH1_X_INPUT].isConnected();
-			bool ch1YConn = module->inputs[Serqet::CH1_Y_INPUT].isConnected();
-			bool ch2XConn = module->inputs[Serqet::CH2_X_INPUT].isConnected();
-			bool ch2YConn = module->inputs[Serqet::CH2_Y_INPUT].isConnected();
-
-			bool isXConnected = isMainOut ? (ch1XConn || ch2XConn) : (module->cueSource == 0 ? ch1XConn : ch2XConn);
-			bool isYConnected = isMainOut ? (ch1YConn || ch2YConn) : (module->cueSource == 0 ? ch1YConn : ch2YConn);
-
-			float sampleRate = (APP && APP->engine) ? APP->engine->getSampleRate() : 44100.0f;
-			if (sampleRate <= 0.0f) sampleRate = 44100.0f;
-			// Reverse-engineered sosci window duration: 0.042666666666666665s (~42.67ms)
-			size_t windowSamples = (size_t)std::round(sampleRate * 0.042666666666666665f);
-			windowSamples = std::max((size_t)128, std::min(windowSamples, (size_t)SerqetConstants::BUFFER_SIZE));
-
-			// Trigger stabilization in 1D time-domain mode (only Y connected)
-			size_t triggerOffset = 0;
-			if (!isXConnected && isYConnected) {
-				size_t searchLimit = windowSamples / 2;
-				for (size_t k = windowSamples - 1; k > searchLimit; k--) {
-					float yPrev = rb.readOffset(head, k).y;
-					float yCurr = rb.readOffset(head, k - 1).y;
-					if (yPrev <= 0.0f && yCurr > 0.0f) {
-						triggerOffset = windowSamples - 1 - k;
-						break;
-					}
-				}
-			}
-
-			size_t effectiveWindow = windowSamples - triggerOffset;
-			if (effectiveWindow < 128) effectiveWindow = 128;
-
-			static constexpr size_t NUM_POINTS = 512;
-			Vec pts[NUM_POINTS];
-			float sampleR[NUM_POINTS];
-			float sampleG[NUM_POINTS];
-			float sampleB[NUM_POINTS];
-
-			const float cx = CRT_RES * 0.5f;
-			const float cy = CRT_RES * 0.5f;
-			const float scaleFactor = cx * 0.88f;
-
-			for (size_t i = 0; i < NUM_POINTS; i++) {
-				size_t offsetBack = triggerOffset + effectiveWindow - 1 - (size_t)((i * (effectiveWindow - 1)) / (NUM_POINTS - 1));
-				SerqetSample s = rb.readOffset(head, offsetBack);
-				float px = cx;
-				float py = cy;
-
-				if (isXConnected && isYConnected) {
-					// True XY Lissajous Vector Mode
-					px = cx + clamp(s.x, -1.15f, 1.15f) * scaleFactor;
-					py = cy - clamp(s.y, -1.15f, 1.15f) * scaleFactor;
-				} else if (!isXConnected && isYConnected) {
-					// Auto Time-Domain Sweep along X
-					float sweepNorm = -1.0f + 2.0f * ((float)i / (NUM_POINTS - 1));
-					px = cx + sweepNorm * scaleFactor;
-					py = cy - clamp(s.y, -1.15f, 1.15f) * scaleFactor;
-				} else if (isXConnected && !isYConnected) {
-					px = cx + clamp(s.x, -1.15f, 1.15f) * scaleFactor;
-					py = cy;
-				} else {
-					// Idle: electron beam rests at center
-					px = cx;
-					py = cy;
-				}
-
-				pts[i] = Vec(px, py);
-
-				sampleR[i] = clamp(s.r, 0.0f, 1.0f);
-				sampleG[i] = clamp(s.g, 0.0f, 1.0f);
-				sampleB[i] = clamp(s.b, 0.0f, 1.0f);
-			}
-
-			// Analytical Gaussian Beam Segment Integration (Exact sosci formulation)
-			for (size_t i = 0; i < NUM_POINTS - 1; i++) {
-				Vec p0 = pts[i];
-				Vec p1 = pts[i + 1];
-				float dx = p1.x - p0.x;
-				float dy = p1.y - p0.y;
-				float L = std::sqrt(dx * dx + dy * dy);
-
-				// Temporal fade along the sweep
-				float intensityScale = (float)i / (float)(NUM_POINTS - 1);
-				float intensityFade = 0.70f + 0.30f * intensityScale;
-
-				// Energy conservation per unit segment length (sosci safeLen)
-				float safeLen = std::max(L, 2.0f * sigma);
-				float segEnergy = baseIntensity * intensityFade;
-
-				float r = sampleR[i];
-				float g = sampleG[i];
-				float b = sampleB[i];
-
-				// Blanked beam or dark threshold: do not excite phosphor
-				if (r + g + b <= 1e-5f) {
-					continue;
-				}
-
-				if (L < 1e-4f) {
-					// Point spot (stationary beam)
-					float invSqrt2PiSigma = 1.0f / (2.50662827f * sigma);
-					int spotR = std::max(1, (int)std::ceil(3.0f * sigma));
-					int minX = std::max(0, (int)std::floor(p0.x - spotR));
-					int maxX = std::min(CRT_RES - 1, (int)std::ceil(p0.x + spotR));
-					int minY = std::max(0, (int)std::floor(p0.y - spotR));
-					int maxY = std::min(CRT_RES - 1, (int)std::ceil(p0.y + spotR));
-					for (int iy = minY; iy <= maxY; iy++) {
-						float distY = (float)iy - p0.y;
-						float dy2 = distY * distY;
-						int row = iy * CRT_RES;
-						for (int ix = minX; ix <= maxX; ix++) {
-							float distX = (float)ix - p0.x;
-							float d2 = dy2 + distX * distX;
-							float w = std::exp(-d2 * inv2Sigma2) * invSqrt2PiSigma;
-							float e = segEnergy * w;
-							accumR[row + ix] += e * r;
-							accumG[row + ix] += e * g;
-							accumB[row + ix] += e * b;
-						}
-					}
-				} else {
-					// Exact analytical erf Gaussian segment integral from sosci
-					float tx = dx / L;
-					float ty = dy / L;
-					float nx = -ty;
-					float ny = tx;
-
-					float pad = 3.0f * sigma;
-					int minX = std::max(0, (int)std::floor(std::min(p0.x, p1.x) - pad));
-					int maxX = std::min(CRT_RES - 1, (int)std::ceil(std::max(p0.x, p1.x) + pad));
-					int minY = std::max(0, (int)std::floor(std::min(p0.y, p1.y) - pad));
-					int maxY = std::min(CRT_RES - 1, (int)std::ceil(std::max(p0.y, p1.y) + pad));
-
-					for (int iy = minY; iy <= maxY; iy++) {
-						float py = (float)iy - p0.y;
-						int row = iy * CRT_RES;
-						for (int ix = minX; ix <= maxX; ix++) {
-							float px = (float)ix - p0.x;
-							float u = px * tx + py * ty;
-							float v = px * nx + py * ny;
-
-							if (std::abs(v) > pad || u < -pad || u > L + pad) continue;
-
-							float erfTerm = erfApprox(u / sqrt2Sigma) - erfApprox((u - L) / sqrt2Sigma);
-							float wPerp = std::exp(-v * v * inv2Sigma2);
-							float brightness = 0.5f * erfTerm * wPerp / safeLen;
-							float e = segEnergy * brightness;
-
-							accumR[row + ix] += e * r;
-							accumG[row + ix] += e * g;
-							accumB[row + ix] += e * b;
-						}
-					}
-				}
-			}
-		}
-
-		// 4. Dual-Kernel Separable Bloom (Tight excited halo + wide glass scatter)
-		// Tight bloom at 256x256 (2x downsample from 512x512)
-		downsample2x(tightR.data(), accumR.data(), CRT_RES, CRT_RES);
-		downsample2x(tightG.data(), accumG.data(), CRT_RES, CRT_RES);
-		downsample2x(tightB.data(), accumB.data(), CRT_RES, CRT_RES);
-
-		gaussianBlur(tightR.data(), tightTmp.data(), BLUR_RES_1, BLUR_RES_1, 2);
-		gaussianBlur(tightG.data(), tightTmp.data(), BLUR_RES_1, BLUR_RES_1, 2);
-		gaussianBlur(tightB.data(), tightTmp.data(), BLUR_RES_1, BLUR_RES_1, 2);
-
-		// Wide scatter at 128x128 (2x downsample from 256x256)
-		downsample2x(scatterR.data(), tightR.data(), BLUR_RES_1, BLUR_RES_1);
-		downsample2x(scatterG.data(), tightG.data(), BLUR_RES_1, BLUR_RES_1);
-		downsample2x(scatterB.data(), tightB.data(), BLUR_RES_1, BLUR_RES_1);
-
-		gaussianBlur(scatterR.data(), scatterTmp.data(), BLUR_RES_2, BLUR_RES_2, 5);
-		gaussianBlur(scatterG.data(), scatterTmp.data(), BLUR_RES_2, BLUR_RES_2, 5);
-		gaussianBlur(scatterB.data(), scatterTmp.data(), BLUR_RES_2, BLUR_RES_2, 5);
-
-		// 5. Tone Mapping, Exponential Saturation & Overexposure Whitening (sosci composite)
-		float glow = 1.75f * std::pow(bloomNorm, 1.5f);
-		float scaleTight = (float)(BLUR_RES_1 - 1) / (float)(CRT_RES - 1);
-		float scaleScatter = (float)(BLUR_RES_2 - 1) / (float)(CRT_RES - 1);
-
-		float uOverexposure = 0.5f * beamNorm;
-
-		for (int y = 0; y < CRT_RES; y++) {
-			float fyTight = (float)y * scaleTight;
-			float fyScatter = (float)y * scaleScatter;
-			int row = y * CRT_RES;
-
-			for (int x = 0; x < CRT_RES; x++) {
-				float fxTight = (float)x * scaleTight;
-				float fxScatter = (float)x * scaleScatter;
-				int idx = row + x;
-
-				float rLine = accumR[idx];
-				float gLine = accumG[idx];
-				float bLine = accumB[idx];
-
-				float rTight = sampleBilinear(tightR.data(), BLUR_RES_1, BLUR_RES_1, fxTight, fyTight);
-				float gTight = sampleBilinear(tightG.data(), BLUR_RES_1, BLUR_RES_1, fxTight, fyTight);
-				float bTight = sampleBilinear(tightB.data(), BLUR_RES_1, BLUR_RES_1, fxTight, fyTight);
-
-				float rScatter = sampleBilinear(scatterR.data(), BLUR_RES_2, BLUR_RES_2, fxScatter, fyScatter);
-				float gScatter = sampleBilinear(scatterG.data(), BLUR_RES_2, BLUR_RES_2, fxScatter, fyScatter);
-				float bScatter = sampleBilinear(scatterB.data(), BLUR_RES_2, BLUR_RES_2, fxScatter, fyScatter);
-
-				float rBloom = glow * (0.75f * rTight + 0.60f * rScatter);
-				float gBloom = glow * (0.75f * gTight + 0.60f * gScatter);
-				float bBloom = glow * (0.75f * bTight + 0.60f * bScatter);
-
-				float rLight = rLine + rBloom;
-				float gLight = gLine + gBloom;
-				float bLight = bLine + bBloom;
-
-				// Exponential Tone Mapping from sosci: tlight = 1.0 - exp(-uExposure * light) via fast LUT
-				float rTone = g_serqetLut.fastTone(rLight);
-				float gTone = g_serqetLut.fastTone(gLight);
-				float bTone = g_serqetLut.fastTone(bLight);
-
-				float s = std::max({rTone, gTone, bTone});
-				float s2 = s * s;
-				float whiteMix = clamp(s2 * s2 * uOverexposure, 0.0f, 1.0f);
-
-				float outR = rTone * (1.0f - whiteMix) + s * whiteMix;
-				float outG = gTone * (1.0f - whiteMix) + s * whiteMix;
-				float outB = bTone * (1.0f - whiteMix) + s * whiteMix;
-
-				// CRT Dark Phosphorescent Obsidian Glass & Vignette (from precomputed table)
-				float vignette = vignetteTable[idx];
-
-				float crtBgR = 0.005f * vignette;
-				float crtBgG = 0.009f * vignette;
-				float crtBgB = 0.006f * vignette;
-
-				uint8_t pixR = (uint8_t)clamp((outR + crtBgR) * 255.0f, 0.0f, 255.0f);
-				uint8_t pixG = (uint8_t)clamp((outG + crtBgG) * 255.0f, 0.0f, 255.0f);
-				uint8_t pixB = (uint8_t)clamp((outB + crtBgB) * 255.0f, 0.0f, 255.0f);
-
-				outputRgba[idx] = ((uint32_t)pixR) | (((uint32_t)pixG) << 8) | (((uint32_t)pixB) << 16) | 0xff000000;
-			}
-		}
+		nvgImageId = -1;
+		boundVg = nullptr;
+		texRes = 0;
+		nvgTexRes = 0;
+		TransparentWidget::onContextDestroy(e);
 	}
 
 	void draw(const DrawArgs& args) override {
@@ -930,12 +505,6 @@ struct SerqetCrtWidget : widget::TransparentWidget {
 		float cx = w * 0.5f;
 		float cy = h * 0.5f;
 
-		// Read module parameter states
-		float focusVal = module ? module->params[Serqet::FOCUS_PARAM].getValue() : 0.10f;
-		float beamVal = module ? module->params[Serqet::BEAM_PARAM].getValue() : 0.00f;
-		float decayVal = module ? module->params[Serqet::DECAY_PARAM].getValue() : 0.05f;
-		float bloomVal = module ? module->params[Serqet::BLOOM_PARAM].getValue() : 0.30f;
-
 		// Dual Graticule opacities
 		float gratAlpha = 0.0f;
 		if (module) {
@@ -945,42 +514,61 @@ struct SerqetCrtWidget : widget::TransparentWidget {
 			gratAlpha = isMainOut ? 0.0f : 0.25f;
 		}
 
-		// 1. Scissor clip to the 66x66 mm CRT scope screen area with 1.5mm corner radius
+		// 1. Scissor clip & obsidian glass base (ensures clean browser preview when module == nullptr)
 		nvgIntersectScissor(args.vg, 0.0f, 0.0f, w, h);
+		nvgBeginPath(args.vg);
+		nvgRoundedRect(args.vg, 0.0f, 0.0f, w, h, mm2px(1.5f));
+		nvgFillColor(args.vg, nvgRGBA(0x08, 0x12, 0x0a, 0xff));
+		nvgFill(args.vg);
 
-#ifndef METAMODULE
-		// 2. Interleaved 30 Hz updates per scope (~32ms) to ensure rock-solid 60 FPS UI performance without CPU spikes
-		auto now = std::chrono::steady_clock::now();
-		float elapsedMs = std::chrono::duration<float, std::milli>(now - lastRenderTime).count();
-		bool shouldUpdate = !hasRenderedFirstFrame || (elapsedMs >= 32.0f);
+		// 2. Render locally at 512x512 (~30 Hz interleaved) only if no background expander thread is driving this scope
+		if (module && module->frameHub) {
+			SerqetCrtEngine& eng = isMainOut ? module->frameHub->mainEngine : module->frameHub->cueEngine;
+			if (!module->frameHub->isBackgroundActive(isMainOut)) {
+				auto now = std::chrono::steady_clock::now();
+				float elapsedMs = std::chrono::duration<float, std::milli>(now - lastRenderTime).count();
+				if (!hasRenderedFirstFrame || (elapsedMs >= 32.0f)) {
+					lastRenderTime = now;
+					hasRenderedFirstFrame = true;
+					const SerqetRingBuffer& rb = isMainOut ? module->frameHub->mainBuffer : module->frameHub->cueBuffer;
+					eng.renderFrame(rb, module->frameHub->params, isMainOut, 512);
+				}
+			}
 
-		if (shouldUpdate) {
-			lastRenderTime = now;
-			hasRenderedFirstFrame = true;
-			renderCrtSimulation(focusVal, beamVal, decayVal, bloomVal);
-
-			// 3. Upload pixels directly to dedicated OpenGL texture
-			if (glTexId == 0) {
-				glGenTextures(1, &glTexId);
-				glBindTexture(GL_TEXTURE_2D, glTexId);
-				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-				glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, CRT_RES, CRT_RES, 0, GL_RGBA, GL_UNSIGNED_BYTE, outputRgba.data());
-				glBindTexture(GL_TEXTURE_2D, 0);
-			} else {
-				glBindTexture(GL_TEXTURE_2D, glTexId);
-				glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, CRT_RES, CRT_RES, GL_RGBA, GL_UNSIGNED_BYTE, outputRgba.data());
-				glBindTexture(GL_TEXTURE_2D, 0);
+			// 3. Pull latest published frame & upload to OpenGL texture if sequence changed
+			if (eng.copyLatestFrame(localRgba, localRes, lastFrameSeq) && localRes > 0 && !localRgba.empty()) {
+				if (glTexId == 0) {
+					glGenTextures(1, &glTexId);
+					glBindTexture(GL_TEXTURE_2D, glTexId);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+					glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, localRes, localRes, 0, GL_RGBA, GL_UNSIGNED_BYTE, localRgba.data());
+					glBindTexture(GL_TEXTURE_2D, 0);
+					texRes = localRes;
+				} else if (texRes != localRes) {
+					glBindTexture(GL_TEXTURE_2D, glTexId);
+					glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, localRes, localRes, 0, GL_RGBA, GL_UNSIGNED_BYTE, localRgba.data());
+					glBindTexture(GL_TEXTURE_2D, 0);
+					texRes = localRes;
+				} else {
+					glBindTexture(GL_TEXTURE_2D, glTexId);
+					glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, localRes, localRes, GL_RGBA, GL_UNSIGNED_BYTE, localRgba.data());
+					glBindTexture(GL_TEXTURE_2D, 0);
+				}
 			}
 		}
 
-		// 4. Wrap dedicated OpenGL texture into NanoVG image handle (handles context changes across Rack views)
-		if (glTexId != 0) {
-			if (nvgImageId < 0 || boundVg != args.vg) {
+		// 4. Wrap dedicated OpenGL texture into NanoVG image handle (handles context & resolution changes)
+		if (glTexId != 0 && texRes > 0) {
+			if (nvgImageId < 0 || boundVg != args.vg || nvgTexRes != texRes) {
+				if (nvgImageId >= 0 && boundVg == args.vg) {
+					nvgDeleteImage(args.vg, nvgImageId);
+				}
 				boundVg = args.vg;
-				nvgImageId = nvglCreateImageFromHandleGL2(args.vg, glTexId, CRT_RES, CRT_RES, NVG_IMAGE_NODELETE);
+				nvgTexRes = texRes;
+				nvgImageId = nvglCreateImageFromHandleGL2(args.vg, glTexId, texRes, texRes, NVG_IMAGE_NODELETE);
 			}
 		}
 
@@ -991,7 +579,6 @@ struct SerqetCrtWidget : widget::TransparentWidget {
 			nvgFillPaint(args.vg, imgPaint);
 			nvgFill(args.vg);
 		}
-#endif
 
 		// 4. Draw Vector Graticule Grid (if opacity > 0)
 		if (gratAlpha > 0.005f) {
@@ -1362,7 +949,7 @@ struct SerqetWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.66");
+		garmire::addModuleVersionMenuItem(menu, "1.67");
 	}
 
 	SerqetWidget(Serqet* module) {

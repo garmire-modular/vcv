@@ -67,6 +67,7 @@ SOURCES += src/Grainne.cpp
 SOURCES += src/Lain.cpp
 SOURCES += src/Salus.cpp
 SOURCES += src/Serqet.cpp
+SOURCES += src/SerqetOut.cpp
 SOURCES += src/Joy.cpp
 SOURCES += src/Hecate.cpp
 SOURCES += src/Silvia.cpp
@@ -75,6 +76,17 @@ SOURCES += src/Ildacord.cpp
 SOURCES += src/Tripotica.cpp
 SOURCES += src/SwapXL.cpp
 SOURCES += src/PanopticonXL.cpp
+
+# Platform-specific desktop video transport sources (tab-indented so MetaModule CMake does not scrape them)
+include $(RACK_DIR)/arch.mk
+ifdef ARCH_WIN
+	SOURCES += src/SerqetSpoutTransport.cpp
+	SOURCES += dep/spout/SpoutCopy.cpp dep/spout/SpoutDirectX.cpp dep/spout/SpoutDX.cpp dep/spout/SpoutFrameCount.cpp dep/spout/SpoutSenderNames.cpp dep/spout/SpoutSharedMemory.cpp dep/spout/SpoutUtils.cpp
+	FLAGS += -Idep/spout
+endif
+ifdef ARCH_MAC
+	SOURCES += src/SerqetSyphonBridge.mm
+endif
 
 # Add distributable files
 DISTRIBUTABLES += res
@@ -86,15 +98,17 @@ RACK_PLUGINS_DIR ?= C:/Users/Pat/AppData/Local/Rack2/plugins-win-x64
 # Include the Rack SDK build system
 include $(RACK_DIR)/plugin.mk
 
-# Link OpenGL for real-time CRT oscilloscope rendering
+# Link OpenGL for real-time CRT oscilloscope rendering & platform video sharing
 ifdef ARCH_WIN
-	LDFLAGS += -lopengl32
+	LDFLAGS += -lopengl32 -ld3d11 -ldxgi -lshlwapi -ladvapi32 -lshell32 -lversion
+build/dep/spout/%.cpp.o: CXXFLAGS += -w
 endif
 ifdef ARCH_LIN
 	LDFLAGS += -lGL
 endif
 ifdef ARCH_MAC
-	LDFLAGS += -framework OpenGL
+	LDFLAGS += -framework OpenGL -framework Foundation -framework Metal -framework IOSurface -framework AppKit
+build/src/SerqetSyphonBridge.mm.o: CXXFLAGS += -fobjc-arc
 endif
 
 check-compliance:

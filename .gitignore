@@ -1,7 +1,8 @@
 # VCV Rack & MetaModule Build Artifacts
 build/
 **/build/
-dep/
+dep/*
+!dep/spout/
 dist/
 metamodule/output/
 *.dll

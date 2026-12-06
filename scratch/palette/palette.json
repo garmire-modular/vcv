@@ -5,6 +5,7 @@
     "hp": 10,
     "mode": "Generate",
     "anchor": "charcoal",
+    "anchorColor": "#1A1A1A",
     "anchorPos": "top",
     "bandCount": 3,
     "bands": [
@@ -15,7 +16,7 @@
         "heightMm": 44.45
       },
       {
-        "hex": "#F0E442",
+        "hex": "#FF8866",
         "tier": "HIGH",
         "weight": 32,
         "heightMm": 28.448
@@ -29,7 +30,7 @@
     ],
     "colors": [
       "#1A1A1A",
-      "#F0E442",
+      "#FF8866",
       "#CC79A7"
     ],
     "weights": [
@@ -44,7 +45,8 @@
       "x": 0,
       "y": 19.8
     },
-    "savedAt": "2026-09-27T18:53:35.511Z"
+    "panelColor": "#6E6E6E",
+    "savedAt": "2026-12-03T04:56:01.690Z"
   },
   "Ants": {
     "module": "Ants",
@@ -3460,40 +3462,40 @@
     "module": "Panopticon",
     "slug": "Panopticon",
     "hp": 24,
-    "mode": "Control",
-    "anchor": "titanium",
-    "anchorColor": "#BCC5CC",
+    "mode": "Utility",
+    "anchor": "bone",
+    "anchorColor": "#E4DAC2",
     "anchorPos": "top",
     "bandCount": 3,
     "bands": [
       {
-        "hex": "#BCC5CC",
+        "hex": "#E4DAC2",
         "tier": "HIGH",
-        "weight": 32,
-        "heightMm": 28.448
+        "weight": 48,
+        "heightMm": 42.672
       },
       {
         "hex": "#CC79A7",
         "tier": "LOW",
-        "weight": 18,
-        "heightMm": 16.002
+        "weight": 20,
+        "heightMm": 17.78
       },
       {
         "hex": "#38D996",
         "tier": "HIGH",
-        "weight": 50,
-        "heightMm": 44.45
+        "weight": 32,
+        "heightMm": 28.448
       }
     ],
     "colors": [
-      "#BCC5CC",
+      "#E4DAC2",
       "#CC79A7",
       "#38D996"
     ],
     "weights": [
-      32,
-      18,
-      50
+      48,
+      20,
+      32
     ],
     "badgeGeometry": {
       "widthMm": 2.54,
@@ -3503,7 +3505,7 @@
       "y": 19.8
     },
     "panelColor": "#6E6E6E",
-    "savedAt": "2026-12-03T04:33:34.150Z"
+    "savedAt": "2026-12-03T15:18:53.758Z"
   },
   "Randi": {
     "module": "Randi",
@@ -3855,5 +3857,209 @@
     },
     "panelColor": "#6E6E6E",
     "savedAt": "2026-12-03T04:39:13.708Z"
+  },
+  "PanopticonXL": {
+    "module": "Panopticon XL",
+    "slug": "PanopticonXL",
+    "hp": 28,
+    "mode": "Utility",
+    "anchor": "bone",
+    "anchorColor": "#E4DAC2",
+    "anchorPos": "top",
+    "bandCount": 3,
+    "bands": [
+      {
+        "hex": "#E4DAC2",
+        "tier": "HIGH",
+        "weight": 46,
+        "heightMm": 40.894
+      },
+      {
+        "hex": "#CC79A7",
+        "tier": "LOW",
+        "weight": 32,
+        "heightMm": 28.448
+      },
+      {
+        "hex": "#FF8866",
+        "tier": "HIGH",
+        "weight": 22,
+        "heightMm": 19.558
+      }
+    ],
+    "colors": [
+      "#E4DAC2",
+      "#CC79A7",
+      "#FF8866"
+    ],
+    "weights": [
+      46,
+      32,
+      22
+    ],
+    "badgeGeometry": {
+      "widthMm": 2.54,
+      "heightMm": 88.9,
+      "yOffsetMm": 0,
+      "x": 0,
+      "y": 19.8
+    },
+    "panelColor": "#6E6E6E",
+    "savedAt": "2026-12-03T15:19:40.709Z"
+  },
+  "Tripotica": {
+    "module": "Tripotica",
+    "slug": "Tripotica",
+    "hp": 3,
+    "mode": "Control",
+    "anchor": "titanium",
+    "anchorColor": "#BCC5CC",
+    "anchorPos": "top",
+    "bandCount": 3,
+    "bands": [
+      {
+        "hex": "#BCC5CC",
+        "tier": "HIGH",
+        "weight": 46,
+        "heightMm": 40.894
+      },
+      {
+        "hex": "#442288",
+        "tier": "LOW",
+        "weight": 32,
+        "heightMm": 28.448
+      },
+      {
+        "hex": "#B8A0E8",
+        "tier": "HIGH",
+        "weight": 22,
+        "heightMm": 19.558
+      }
+    ],
+    "colors": [
+      "#BCC5CC",
+      "#442288",
+      "#B8A0E8"
+    ],
+    "weights": [
+      46,
+      32,
+      22
+    ],
+    "badgeGeometry": {
+      "widthMm": 2.54,
+      "heightMm": 88.9,
+      "yOffsetMm": 0,
+      "x": 0,
+      "y": 19.8
+    },
+    "panelColor": "#6E6E6E",
+    "savedAt": "2026-12-03T15:20:29.106Z"
+  },
+  "SwapXL": {
+    "module": "Swap XL",
+    "slug": "SwapXL",
+    "hp": 10,
+    "mode": "Utility",
+    "anchor": "bone",
+    "anchorColor": "#E4DAC2",
+    "anchorPos": "top",
+    "bandCount": 4,
+    "bands": [
+      {
+        "hex": "#E4DAC2",
+        "tier": "HIGH",
+        "weight": 38,
+        "heightMm": 33.782
+      },
+      {
+        "hex": "#442288",
+        "tier": "LOW",
+        "weight": 24,
+        "heightMm": 21.336
+      },
+      {
+        "hex": "#FFA600",
+        "tier": "HIGH",
+        "weight": 14,
+        "heightMm": 12.446
+      },
+      {
+        "hex": "#005566",
+        "tier": "LOW",
+        "weight": 24,
+        "heightMm": 21.336
+      }
+    ],
+    "colors": [
+      "#E4DAC2",
+      "#442288",
+      "#FFA600",
+      "#005566"
+    ],
+    "weights": [
+      38,
+      24,
+      14,
+      24
+    ],
+    "badgeGeometry": {
+      "widthMm": 2.54,
+      "heightMm": 88.9,
+      "yOffsetMm": 0,
+      "x": 0,
+      "y": 19.8
+    },
+    "panelColor": "#6E6E6E",
+    "savedAt": "2026-12-03T15:20:52.738Z"
+  },
+  "SerqetOut": {
+    "module": "Serqet Out",
+    "slug": "SerqetOut",
+    "hp": 6,
+    "mode": "Utility",
+    "anchor": "bone",
+    "anchorColor": "#E4DAC2",
+    "anchorPos": "top",
+    "bandCount": 3,
+    "bands": [
+      {
+        "hex": "#E4DAC2",
+        "tier": "HIGH",
+        "weight": 46,
+        "heightMm": 40.894
+      },
+      {
+        "hex": "#0072B2",
+        "tier": "LOW",
+        "weight": 32,
+        "heightMm": 28.448
+      },
+      {
+        "hex": "#FFA600",
+        "tier": "HIGH",
+        "weight": 22,
+        "heightMm": 19.558
+      }
+    ],
+    "colors": [
+      "#E4DAC2",
+      "#0072B2",
+      "#FFA600"
+    ],
+    "weights": [
+      46,
+      32,
+      22
+    ],
+    "badgeGeometry": {
+      "widthMm": 1.35,
+      "heightMm": 88.9,
+      "yOffsetMm": 0,
+      "x": 0,
+      "y": 19.8
+    },
+    "panelColor": "#6E6E6E",
+    "savedAt": "2026-12-06T15:15:00.000Z"
   }
 }

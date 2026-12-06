@@ -90,6 +90,7 @@ void init(Plugin* p) {
 	REGISTER_MODEL(modelLain, "Lain");
 	REGISTER_MODEL(modelSalus, "Salus");
 	REGISTER_MODEL(modelSerqet, "Serqet");
+	REGISTER_MODEL(modelSerqetOut, "SerqetOut");
 	REGISTER_MODEL(modelJoy, "Joy");
 	REGISTER_MODEL(modelHecate, "Hecate");
 	REGISTER_MODEL(modelSilvia, "Silvia");

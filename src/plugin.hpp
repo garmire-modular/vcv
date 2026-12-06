@@ -83,6 +83,7 @@ extern Model* modelGrainne;
 extern Model* modelLain;
 extern Model* modelSalus;
 extern Model* modelSerqet;
+extern Model* modelSerqetOut;
 extern Model* modelJoy;
 extern Model* modelHecate;
 extern Model* modelSilvia;

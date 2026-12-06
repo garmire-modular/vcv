@@ -807,6 +807,16 @@
       ]
     },
     {
+      "slug": "SerqetOut",
+      "name": "Serqet Out",
+      "description": "SERQET video output expander for Spout (Windows) and Syphon (macOS)",
+      "tags": [
+        "Utility",
+        "Visual",
+        "Expander"
+      ]
+    },
+    {
       "slug": "Joy",
       "name": "Joy",
       "description": "2D ridgeline trajectory and waterfall vector synthesizer",
