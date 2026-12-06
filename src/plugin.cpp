@@ -99,6 +99,7 @@ void init(Plugin* p) {
 	REGISTER_MODEL(modelTripotica, "Tripotica");
 	REGISTER_MODEL(modelSwapXL, "SwapXL");
 	REGISTER_MODEL(modelPanopticonXL, "PanopticonXL");
+	REGISTER_MODEL(modelSelene, "Selene");
 
 	#undef REGISTER_MODEL
 	printf("[Garmire] === init() completed successfully! ===\n");

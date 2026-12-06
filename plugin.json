@@ -900,6 +900,17 @@
         "Utility",
         "Panning"
       ]
+    },
+    {
+      "slug": "Selene",
+      "name": "Selene",
+      "description": "XYRGBI step-jump and subpath blanking utility",
+      "tags": [
+        "Utility",
+        "Visual",
+        "Dual",
+        "Polyphonic"
+      ]
     }
   ]
 }

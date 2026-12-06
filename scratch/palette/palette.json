@@ -4069,5 +4069,54 @@
     },
     "panelColor": "#6E6E6E",
     "savedAt": "2026-12-06T17:04:00.000Z"
+  },
+  "Selene": {
+    "module": "Selene",
+    "slug": "Selene",
+    "hp": 8,
+    "mode": "Utility",
+    "anchor": "bone",
+    "anchorColor": "#E4DAC2",
+    "anchorPos": "top",
+    "bandCount": 3,
+    "bands": [
+      {
+        "hex": "#E4DAC2",
+        "tier": "HIGH",
+        "weight": 46,
+        "heightMm": 40.894
+      },
+      {
+        "hex": "#0072B2",
+        "tier": "LOW",
+        "weight": 32,
+        "heightMm": 28.448
+      },
+      {
+        "hex": "#56B4E9",
+        "tier": "HIGH",
+        "weight": 22,
+        "heightMm": 19.558
+      }
+    ],
+    "colors": [
+      "#E4DAC2",
+      "#0072B2",
+      "#56B4E9"
+    ],
+    "weights": [
+      46,
+      32,
+      22
+    ],
+    "badgeGeometry": {
+      "widthMm": 2.54,
+      "heightMm": 88.9,
+      "yOffsetMm": 0,
+      "x": 0,
+      "y": 19.8
+    },
+    "panelColor": "#6E6E6E",
+    "savedAt": "2026-12-06T12:25:00.000Z"
   }
 }

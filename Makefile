@@ -76,6 +76,7 @@ SOURCES += src/Ildacord.cpp
 SOURCES += src/Tripotica.cpp
 SOURCES += src/SwapXL.cpp
 SOURCES += src/PanopticonXL.cpp
+SOURCES += src/Selene.cpp
 
 # Platform-specific desktop video transport sources (tab-indented so MetaModule CMake does not scrape them)
 include $(RACK_DIR)/arch.mk
