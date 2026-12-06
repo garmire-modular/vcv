@@ -18,6 +18,8 @@ struct Wiggle : Module {
 		Y_DEPTH_CV_ATTEN_PARAM,
 		X_RATE_CV_ATTEN_PARAM,
 		Y_RATE_CV_ATTEN_PARAM,
+		DEPTH_LINK_PARAM,
+		RATE_LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -41,6 +43,8 @@ struct Wiggle : Module {
 	// Wobble oscillator phase states for polyphonic channels (up to 16 channels)
 	float phaseX[16] = {};
 	float phaseY[16] = {};
+	garmire::XYParamLink xyLinkDepth;
+	garmire::XYParamLink xyLinkRate;
 
 	Wiggle() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
@@ -58,6 +62,12 @@ struct Wiggle : Module {
 		configParam(Y_DEPTH_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "Y depth CV depth", "%", 0.f, 100.f);
 		configParam(X_RATE_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "X rate CV depth", "%", 0.f, 100.f);
 		configParam(Y_RATE_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "Y rate CV depth", "%", 0.f, 100.f);
+		configSwitch(DEPTH_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y depth", {"Independent", "Linked"});
+		configSwitch(RATE_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y rate", {"Independent", "Linked"});
+		paramQuantities[DEPTH_LINK_PARAM]->randomizeEnabled = false;
+		paramQuantities[RATE_LINK_PARAM]->randomizeEnabled = false;
+		xyLinkDepth.configure(X_DEPTH_PARAM, Y_DEPTH_PARAM, DEPTH_LINK_PARAM);
+		xyLinkRate.configure(X_RATE_PARAM, Y_RATE_PARAM, RATE_LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X");
@@ -77,6 +87,14 @@ struct Wiggle : Module {
 			phaseX[c] = 0.f;
 			phaseY[c] = 0.f;
 		}
+		xyLinkDepth.reset();
+		xyLinkRate.reset();
+	}
+
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLinkDepth.onRandomize(this);
+		xyLinkRate.onRandomize(this);
 	}
 
 	json_t* dataToJson() override {
@@ -88,11 +106,15 @@ struct Wiggle : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLinkDepth.reset();
+		xyLinkRate.reset();
 	}
 
 
 
 	void process(const ProcessArgs& args) override {
+		xyLinkDepth.process(this);
+		xyLinkRate.process(this);
 		int channels = std::max({
 			inputs[X_INPUT].getChannels(),
 			inputs[Y_INPUT].getChannels(),
@@ -218,11 +240,13 @@ struct WiggleWidget : ModuleWidget {
 		// Top 2/3: Main Controls & Attenuverters
 		// Row 1: X & Y Wiggle Depth Knobs (Labelled X and Y on panel, Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Wiggle::X_DEPTH_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Wiggle::Y_DEPTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Wiggle::DEPTH_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Wiggle::Y_DEPTH_PARAM)->withLink(Wiggle::DEPTH_LINK_PARAM));
 
 		// Row 2: X & Y Wiggle Rate Knobs (Center Y = 43.00 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Wiggle::X_RATE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Wiggle::Y_RATE_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 43.00)), module, Wiggle::RATE_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 43.00)), module, Wiggle::Y_RATE_PARAM)->withLink(Wiggle::RATE_LINK_PARAM));
 
 		// Row 3: Depth CV Depth Trimpots (Center Y = 61.00 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Wiggle::X_DEPTH_CV_ATTEN_PARAM));
@@ -274,7 +298,7 @@ struct WiggleWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 };
 

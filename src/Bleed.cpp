@@ -29,6 +29,9 @@ struct Bleed : Module {
 		Y_FEEDBACK_TRIM_PARAM,
 		X_PHASE_TRIM_PARAM,
 		Y_PHASE_TRIM_PARAM,
+		BLEED_LINK_PARAM,
+		FEEDBACK_LINK_PARAM,
+		PHASE_LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -93,6 +96,9 @@ struct Bleed : Module {
 	float envIn2[16] = {0};
 	float envOut1[16] = {0};
 	float envOut2[16] = {0};
+	garmire::XYParamLink xyLinkBleed;
+	garmire::XYParamLink xyLinkFeedback;
+	garmire::XYParamLink xyLinkPhase;
 
 	Bleed() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
@@ -116,6 +122,15 @@ struct Bleed : Module {
 		configParam(Y_FEEDBACK_TRIM_PARAM, -1.f, 1.f, 0.f, "Y feedback CV depth", "%", 0.f, 100.f);
 		configParam(X_PHASE_TRIM_PARAM, -1.f, 1.f, 0.f, "X phase CV depth", "%", 0.f, 100.f);
 		configParam(Y_PHASE_TRIM_PARAM, -1.f, 1.f, 0.f, "Y phase CV depth", "%", 0.f, 100.f);
+		configSwitch(BLEED_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y bleed", {"Independent", "Linked"});
+		configSwitch(FEEDBACK_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y feedback", {"Independent", "Linked"});
+		configSwitch(PHASE_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y phase", {"Independent", "Linked"});
+		paramQuantities[BLEED_LINK_PARAM]->randomizeEnabled = false;
+		paramQuantities[FEEDBACK_LINK_PARAM]->randomizeEnabled = false;
+		paramQuantities[PHASE_LINK_PARAM]->randomizeEnabled = false;
+		xyLinkBleed.configure(X_BLEED_PARAM, Y_BLEED_PARAM, BLEED_LINK_PARAM);
+		xyLinkFeedback.configure(X_FEEDBACK_PARAM, Y_FEEDBACK_PARAM, FEEDBACK_LINK_PARAM);
+		xyLinkPhase.configure(X_PHASE_PARAM, Y_PHASE_PARAM, PHASE_LINK_PARAM);
 
 		// Inputs (Rack automatically appends "input" to tooltips)
 		configInput(X1_INPUT, "X 1");
@@ -151,6 +166,9 @@ struct Bleed : Module {
 		if (agcJ) {
 			agcEnabled = json_is_true(agcJ);
 		}
+		xyLinkBleed.reset();
+		xyLinkFeedback.reset();
+		xyLinkPhase.reset();
 	}
 
 	void onReset() override {
@@ -168,9 +186,22 @@ struct Bleed : Module {
 			envOut1[i] = 0.0f;
 			envOut2[i] = 0.0f;
 		}
+		xyLinkBleed.reset();
+		xyLinkFeedback.reset();
+		xyLinkPhase.reset();
+	}
+
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLinkBleed.onRandomize(this);
+		xyLinkFeedback.onRandomize(this);
+		xyLinkPhase.onRandomize(this);
 	}
 
 	void process(const ProcessArgs& args) override {
+		xyLinkBleed.process(this);
+		xyLinkFeedback.process(this);
+		xyLinkPhase.process(this);
 		int channels = std::max({
 			inputs[X1_INPUT].getChannels(),
 			inputs[Y1_INPUT].getChannels(),
@@ -391,15 +422,18 @@ struct BleedWidget : ModuleWidget {
 		// Knob Columns (10 HP): X = 13.40 mm, Y = 37.40 mm
 		// Row 1: Bleed Knobs (Center Y = 18.50 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(13.40, 18.50)), module, Bleed::X_BLEED_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(37.40, 18.50)), module, Bleed::Y_BLEED_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(25.40, 18.50)), module, Bleed::BLEED_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(37.40, 18.50)), module, Bleed::Y_BLEED_PARAM)->withLink(Bleed::BLEED_LINK_PARAM));
 
 		// Row 2: Feedback Knobs (Center Y = 31.50 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(13.40, 31.50)), module, Bleed::X_FEEDBACK_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(37.40, 31.50)), module, Bleed::Y_FEEDBACK_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(25.40, 31.50)), module, Bleed::FEEDBACK_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(37.40, 31.50)), module, Bleed::Y_FEEDBACK_PARAM)->withLink(Bleed::FEEDBACK_LINK_PARAM));
 
 		// Row 3: Phase Knobs (Center Y = 44.50 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(13.40, 44.50)), module, Bleed::X_PHASE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(37.40, 44.50)), module, Bleed::Y_PHASE_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(25.40, 44.50)), module, Bleed::PHASE_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(37.40, 44.50)), module, Bleed::Y_PHASE_PARAM)->withLink(Bleed::PHASE_LINK_PARAM));
 
 		// Zone 3: CV Attenuverter Trimpots
 		// Row 1: Bleed CV Depth (Center Y = 57.00 mm)
@@ -476,7 +510,7 @@ struct BleedWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.12");
+		garmire::addModuleVersionMenuItem(menu, "2.13");
 	}
 };
 

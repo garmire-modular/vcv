@@ -106,6 +106,11 @@ def main():
     svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y Smooth"))
     svg_parts.append(render_font_text(ddin_cond_bold, "SLOPE", 15.24, 34.500, knob_scale, "#222222", "SLOPE Group Header"))
 
+    sys.path.insert(0, 'scratch')
+    from skin_generator_helper import render_link_arrow, write_triple_skins
+    svg_parts.append(render_link_arrow(15.24, 18.29))
+    svg_parts.append(render_link_arrow(15.24, 39.70))
+
     # Attenuverters (D-DINCondensed, 8pt = 0.002822)
     svg_parts.append(render_font_text(ddin_cond, "SMOOTH", 15.24, 56.500, trim_scale, "#222222", "SMOOTH CV Trim"))
     svg_parts.append(render_font_text(ddin_cond, "SLOPE", 15.24, 68.500, trim_scale, "#222222", "SLOPE CV Trim"))

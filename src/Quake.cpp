@@ -18,6 +18,8 @@ struct Quake : Module {
 		AMOUNT_Y_TRIM_PARAM,
 		SPEED_X_TRIM_PARAM,
 		SPEED_Y_TRIM_PARAM,
+		AMOUNT_LINK_PARAM,
+		SPEED_LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -51,6 +53,8 @@ struct Quake : Module {
 	};
 
 	ChannelState state[16];
+	garmire::XYParamLink xyLinkAmount;
+	garmire::XYParamLink xyLinkSpeed;
 
 	Quake() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
@@ -70,6 +74,12 @@ struct Quake : Module {
 		// Speed CV Attenuverters (-1 to +1, default 0.0)
 		configParam(SPEED_X_TRIM_PARAM, -1.f, 1.f, 0.f, "X speed CV depth", "%", 0.f, 100.f);
 		configParam(SPEED_Y_TRIM_PARAM, -1.f, 1.f, 0.f, "Y speed CV depth", "%", 0.f, 100.f);
+		configSwitch(AMOUNT_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y amount", {"Independent", "Linked"});
+		configSwitch(SPEED_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y speed", {"Independent", "Linked"});
+		paramQuantities[AMOUNT_LINK_PARAM]->randomizeEnabled = false;
+		paramQuantities[SPEED_LINK_PARAM]->randomizeEnabled = false;
+		xyLinkAmount.configure(AMOUNT_X_PARAM, AMOUNT_Y_PARAM, AMOUNT_LINK_PARAM);
+		xyLinkSpeed.configure(SPEED_X_PARAM, SPEED_Y_PARAM, SPEED_LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X Signal");
@@ -103,11 +113,25 @@ struct Quake : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLinkAmount.reset();
+		xyLinkSpeed.reset();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		xyLinkAmount.reset();
+		xyLinkSpeed.reset();
+	}
 
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLinkAmount.onRandomize(this);
+		xyLinkSpeed.onRandomize(this);
+	}
 
 	void process(const ProcessArgs& args) override {
+		xyLinkAmount.process(this);
+		xyLinkSpeed.process(this);
 		int xChannels = inputs[X_INPUT].getChannels();
 		int yChannels = inputs[Y_INPUT].getChannels();
 		int amtXChannels = inputs[AMOUNT_X_CV_INPUT].getChannels();
@@ -239,11 +263,13 @@ struct QuakeWidget : ModuleWidget {
 		// Top 2/3: Main Controls & Attenuverters
 		// Row 1: X & Y Amount Knobs (Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Quake::AMOUNT_X_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Quake::AMOUNT_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Quake::AMOUNT_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Quake::AMOUNT_Y_PARAM)->withLink(Quake::AMOUNT_LINK_PARAM));
 
 		// Row 2: X & Y Speed Knobs (Center Y = 43.00 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Quake::SPEED_X_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Quake::SPEED_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 43.00)), module, Quake::SPEED_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 43.00)), module, Quake::SPEED_Y_PARAM)->withLink(Quake::SPEED_LINK_PARAM));
 
 		// Row 3: Amount CV Depth Trimpots (Center Y = 61.00 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Quake::AMOUNT_X_TRIM_PARAM));
@@ -295,7 +321,7 @@ struct QuakeWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 };
 

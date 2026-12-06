@@ -17,6 +17,8 @@ struct Crest : Module {
 		CREST_Y_TRIM_PARAM,
 		TILT_X_TRIM_PARAM,
 		TILT_Y_TRIM_PARAM,
+		CREST_LINK_PARAM,
+		TILT_LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -37,6 +39,9 @@ struct Crest : Module {
 		LIGHTS_LEN
 	};
 
+	garmire::XYParamLink xyLinkCrest;
+	garmire::XYParamLink xyLinkTilt;
+
 	Crest() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
@@ -55,6 +60,12 @@ struct Crest : Module {
 		// Tilt CV Attenuverters (-1 to +1, default 0.0)
 		configParam(TILT_X_TRIM_PARAM, -1.f, 1.f, 0.f, "X tilt CV depth", "%", 0.f, 100.f);
 		configParam(TILT_Y_TRIM_PARAM, -1.f, 1.f, 0.f, "Y tilt CV depth", "%", 0.f, 100.f);
+		configSwitch(CREST_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y crest", {"Independent", "Linked"});
+		configSwitch(TILT_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y tilt", {"Independent", "Linked"});
+		paramQuantities[CREST_LINK_PARAM]->randomizeEnabled = false;
+		paramQuantities[TILT_LINK_PARAM]->randomizeEnabled = false;
+		xyLinkCrest.configure(CREST_X_PARAM, CREST_Y_PARAM, CREST_LINK_PARAM);
+		xyLinkTilt.configure(TILT_X_PARAM, TILT_Y_PARAM, TILT_LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X Signal");
@@ -78,11 +89,25 @@ struct Crest : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLinkCrest.reset();
+		xyLinkTilt.reset();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		xyLinkCrest.reset();
+		xyLinkTilt.reset();
+	}
 
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLinkCrest.onRandomize(this);
+		xyLinkTilt.onRandomize(this);
+	}
 
 	void process(const ProcessArgs& args) override {
+		xyLinkCrest.process(this);
+		xyLinkTilt.process(this);
 		int xChannels = inputs[X_INPUT].getChannels();
 		int yChannels = inputs[Y_INPUT].getChannels();
 		int crestXChannels = inputs[CREST_X_CV_INPUT].getChannels();
@@ -230,11 +255,13 @@ struct CrestWidget : ModuleWidget {
 		// Top 2/3: Main Controls & Attenuverters
 		// Row 1: X & Y Crest Knobs (Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Crest::CREST_X_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Crest::CREST_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Crest::CREST_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Crest::CREST_Y_PARAM)->withLink(Crest::CREST_LINK_PARAM));
 
 		// Row 2: X & Y Tilt Knobs (Center Y = 43.00 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Crest::TILT_X_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Crest::TILT_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 43.00)), module, Crest::TILT_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 43.00)), module, Crest::TILT_Y_PARAM)->withLink(Crest::TILT_LINK_PARAM));
 
 		// Row 3: Crest CV Depth Trimpots (Aligned with Smooth/Wiggle: Center Y = 61.00 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Crest::CREST_X_TRIM_PARAM));
@@ -286,7 +313,7 @@ struct CrestWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 };
 

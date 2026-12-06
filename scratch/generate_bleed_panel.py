@@ -138,6 +138,12 @@ def main():
     svg_parts.append(render_qs_text(ddin_cond_bold, "FEEDBACK", cx_mid, 25.800, 0.003528, "#222222", "Row 2 Feedback Header", pt_size=10.0))
     svg_parts.append(render_qs_text(ddin_cond_bold, "PHASE", cx_mid, 38.800, 0.003528, "#222222", "Row 3 Phase Header", pt_size=10.0))
 
+    sys.path.insert(0, 'scratch')
+    from skin_generator_helper import render_link_arrow, write_triple_skins
+    svg_parts.append(render_link_arrow(cx_mid, 15.20))
+    svg_parts.append(render_link_arrow(cx_mid, 28.20))
+    svg_parts.append(render_link_arrow(cx_mid, 41.20))
+
     # Zone 3: Trimpots (3 rows at Y = 57.00, 66.50, 76.00)
     svg_parts.append(render_qs_text(ddin_cond, "BLEED", cx_mid, 53.100, 0.002822, "#222222", "Bleed CV Trim", pt_size=8.0))
     svg_parts.append(render_qs_text(ddin_cond, "FDBK", cx_mid, 62.500, 0.002822, "#222222", "Fdbk CV Trim", pt_size=8.0))
@@ -165,9 +171,6 @@ def main():
 
     os.makedirs('res', exist_ok=True)
     svg_path = 'res/Bleed.svg'
-    import sys
-    sys.path.insert(0, 'scratch')
-    from skin_generator_helper import write_triple_skins
     write_triple_skins('Bleed', "\n".join(svg_parts) + "\n")
     print(f"Generated {svg_path} successfully (10 HP).")
 

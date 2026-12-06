@@ -101,23 +101,25 @@ def main():
     ]
     svg_parts.extend(title_block)
     # Main Knobs (D-DINCondensed-Bold, 10pt = 0.003528, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#1c1c1c", "Y"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y"))
+
+    sys.path.insert(0, 'scratch')
+    from skin_generator_helper import render_link_arrow, write_triple_skins
+    svg_parts.append(render_link_arrow(15.24, 18.29))
 
     # Attenuverters (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "STEPS", 15.24, 68.500, trim_scale, "#2c2c2c", "STEPS"))
+    svg_parts.append(render_font_text(ddin_cond, "STEPS", 15.24, 68.500, trim_scale, "#222222", "STEPS"))
 
     # I/O Jacks (D-DINCondensed, 8pt = 0.002822, preserving baseline Ys)
-    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#1c1c1c", "X"))
-    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#1c1c1c", "Y"))
-    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#1c1c1c", "IN"))
-    svg_parts.append(render_font_text(ddin_cond, "CV", 15.24, 97.500, trim_scale, "#2c2c2c", "CV"))
-    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#1c1c1c", "OUT"))
+    svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 84.000, trim_scale, "#222222", "X"))
+    svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 84.000, trim_scale, "#222222", "Y"))
+    svg_parts.append(render_font_text(ddin_cond, "IN", 15.24, 88.000, trim_scale, "#222222", "IN"))
+    svg_parts.append(render_font_text(ddin_cond, "CV", 15.24, 97.500, trim_scale, "#222222", "CV"))
+    svg_parts.append(render_font_text(ddin_cond, "OUT", 15.24, 116.500, trim_scale, "#222222", "OUT"))
 
     svg_parts.append('</svg>\n')
 
-    sys.path.insert(0, 'scratch')
-    from skin_generator_helper import write_triple_skins
     write_triple_skins('Steps', "\n".join(svg_parts) + "\n")
     print("Generated res/Steps.svg with D-DIN font hierarchy successfully.")
 

@@ -22,6 +22,8 @@ struct Trough : Module {
 		TROUGH_Y_TRIM_PARAM,
 		TILT_X_TRIM_PARAM,
 		TILT_Y_TRIM_PARAM,
+		TROUGH_LINK_PARAM,
+		TILT_LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -42,6 +44,9 @@ struct Trough : Module {
 		LIGHTS_LEN
 	};
 
+	garmire::XYParamLink xyLinkTrough;
+	garmire::XYParamLink xyLinkTilt;
+
 	Trough() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
@@ -60,6 +65,12 @@ struct Trough : Module {
 		// Tilt CV Attenuverters (-1 to +1, default 0.0)
 		configParam(TILT_X_TRIM_PARAM, -1.f, 1.f, 0.f, "X tilt CV depth", "%", 0.f, 100.f);
 		configParam(TILT_Y_TRIM_PARAM, -1.f, 1.f, 0.f, "Y tilt CV depth", "%", 0.f, 100.f);
+		configSwitch(TROUGH_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y trough", {"Independent", "Linked"});
+		configSwitch(TILT_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y tilt", {"Independent", "Linked"});
+		paramQuantities[TROUGH_LINK_PARAM]->randomizeEnabled = false;
+		paramQuantities[TILT_LINK_PARAM]->randomizeEnabled = false;
+		xyLinkTrough.configure(TROUGH_X_PARAM, TROUGH_Y_PARAM, TROUGH_LINK_PARAM);
+		xyLinkTilt.configure(TILT_X_PARAM, TILT_Y_PARAM, TILT_LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X Signal");
@@ -83,11 +94,25 @@ struct Trough : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLinkTrough.reset();
+		xyLinkTilt.reset();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		xyLinkTrough.reset();
+		xyLinkTilt.reset();
+	}
 
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLinkTrough.onRandomize(this);
+		xyLinkTilt.onRandomize(this);
+	}
 
 	void process(const ProcessArgs& args) override {
+		xyLinkTrough.process(this);
+		xyLinkTilt.process(this);
 		int xChannels = inputs[X_INPUT].getChannels();
 		int yChannels = inputs[Y_INPUT].getChannels();
 		int troughXChannels = inputs[TROUGH_X_CV_INPUT].getChannels();
@@ -241,11 +266,13 @@ struct TroughWidget : ModuleWidget {
 		// Top 2/3: Controls & Attenuverters
 		// Row 1: X & Y Trough Knobs (Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Trough::TROUGH_X_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Trough::TROUGH_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Trough::TROUGH_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Trough::TROUGH_Y_PARAM)->withLink(Trough::TROUGH_LINK_PARAM));
 
 		// Row 2: X & Y Tilt Knobs (Center Y = 43.00 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Trough::TILT_X_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Trough::TILT_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 43.00)), module, Trough::TILT_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 43.00)), module, Trough::TILT_Y_PARAM)->withLink(Trough::TILT_LINK_PARAM));
 
 		// Row 3: Trough CV Depth Trimpots (Center Y = 61.00 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Trough::TROUGH_X_TRIM_PARAM));
@@ -297,7 +324,7 @@ struct TroughWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 };
 

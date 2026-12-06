@@ -14,6 +14,7 @@ struct Steps : Module {
 		STEPS_Y_PARAM,
 		STEPS_X_TRIM_PARAM,
 		STEPS_Y_TRIM_PARAM,
+		LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -32,6 +33,8 @@ struct Steps : Module {
 		LIGHTS_LEN
 	};
 
+	garmire::XYParamLink xyLink;
+
 	Steps() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
@@ -42,6 +45,9 @@ struct Steps : Module {
 		// Steps CV Attenuverters (-1 to +1, default 0.0)
 		configParam(STEPS_X_TRIM_PARAM, -1.f, 1.f, 0.f, "X steps CV depth", "%", 0.f, 100.f);
 		configParam(STEPS_Y_TRIM_PARAM, -1.f, 1.f, 0.f, "Y steps CV depth", "%", 0.f, 100.f);
+		configSwitch(LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y", {"Independent", "Linked"});
+		paramQuantities[LINK_PARAM]->randomizeEnabled = false;
+		xyLink.configure(STEPS_X_PARAM, STEPS_Y_PARAM, LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X");
@@ -74,11 +80,21 @@ struct Steps : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLink.reset();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		xyLink.reset();
+	}
 
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLink.onRandomize(this);
+	}
 
 	void process(const ProcessArgs& args) override {
+		xyLink.process(this);
 		int xChannels = inputs[X_INPUT].getChannels();
 		int yChannels = inputs[Y_INPUT].getChannels();
 		int cvXChannels = inputs[STEPS_X_CV_INPUT].getChannels();
@@ -192,7 +208,8 @@ struct StepsWidget : ModuleWidget {
 		// Main Controls
 		// Row 1: X & Y Steps Crush Knobs (Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Steps::STEPS_X_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Steps::STEPS_Y_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Steps::LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Steps::STEPS_Y_PARAM)->withLink(Steps::LINK_PARAM));
 
 		// Attenuverter Row (Center Y = 73.00 mm, bottom-aligned with 1-knob layout)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 73.00)), module, Steps::STEPS_X_TRIM_PARAM));
@@ -236,7 +253,7 @@ struct StepsWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

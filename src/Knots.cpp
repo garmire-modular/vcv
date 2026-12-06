@@ -22,6 +22,7 @@ struct Knots : Module {
 		Y_KNOTS_PARAM,
 		X_KNOTS_TRIM_PARAM,
 		Y_KNOTS_TRIM_PARAM,
+		LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -40,6 +41,8 @@ struct Knots : Module {
 		LIGHTS_LEN
 	};
 
+	garmire::XYParamLink xyLink;
+
 	Knots() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
@@ -50,6 +53,9 @@ struct Knots : Module {
 		// Attenuverters (default 0%)
 		configParam(X_KNOTS_TRIM_PARAM, -1.f, 1.f, 0.f, "X knots CV depth", "%", 0.f, 100.f);
 		configParam(Y_KNOTS_TRIM_PARAM, -1.f, 1.f, 0.f, "Y knots CV depth", "%", 0.f, 100.f);
+		configSwitch(LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y", {"Independent", "Linked"});
+		paramQuantities[LINK_PARAM]->randomizeEnabled = false;
+		xyLink.configure(X_KNOTS_PARAM, Y_KNOTS_PARAM, LINK_PARAM);
 
 		// Inputs (Rack automatically appends "input" to tooltips)
 		configInput(X_INPUT, "X");
@@ -71,11 +77,21 @@ struct Knots : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLink.reset();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		xyLink.reset();
+	}
 
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLink.onRandomize(this);
+	}
 
 	void process(const ProcessArgs& args) override {
+		xyLink.process(this);
 		int xChannels = inputs[X_INPUT].getChannels();
 		int yChannels = inputs[Y_INPUT].getChannels();
 		int xCvChannels = inputs[X_KNOTS_CV_INPUT].getChannels();
@@ -183,7 +199,8 @@ struct KnotsWidget : ModuleWidget {
 		// Main Controls
 		// Row 1: X Knots (7.62 mm) & Y Knots (22.86 mm) Knobs (Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Knots::X_KNOTS_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Knots::Y_KNOTS_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Knots::LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Knots::Y_KNOTS_PARAM)->withLink(Knots::LINK_PARAM));
 
 		// Attenuverter Trimpots
 		// Trimpot Row 1: X Knots CV (7.62 mm), Y Knots CV (22.86 mm) (Center Y = 73.00 mm)
@@ -228,7 +245,7 @@ struct KnotsWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.01");
+		garmire::addModuleVersionMenuItem(menu, "2.02");
 	}
 };
 

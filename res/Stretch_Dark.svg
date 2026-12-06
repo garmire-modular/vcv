@@ -2,6 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="30.48mm" height="128.5mm" viewBox="0 0 30.48 128.5">
   <!-- Panel Background: 6 HP -->
   <rect width="30.48" height="128.5" fill="#ffffff"/>
+  <!-- Left Edge Color Badge (Synced from scratch/palette/palette.json) -->
   <g id="palette-badge">
     <rect x="0.000" y="19.800" width="1.350" height="42.672" fill="#FFFFFF" stroke="none"/>
     <rect x="0.000" y="62.472" width="1.350" height="17.780" fill="#005566" stroke="none"/>
@@ -35,6 +36,8 @@
     <g transform="translate(6.888, 13.070) scale(0.003528, -0.003528)"><path d="M 147.0 358.0 6.0 0.0 H 127.0 L 208.0 241.0 L 288.0 0.0 H 409.0 L 268.0 358.0 L 399.0 690.0 H 278.0 L 208.0 474.0 L 137.0 690.0 H 16.0 Z" fill="#ffffff"/></g>
   <!-- Label: "Y" -->
     <g transform="translate(22.128, 13.070) scale(0.003528, -0.003528)"><path d="M 269.0 269.0 409.0 690.0 H 273.0 L 207.0 426.0 L 141.0 690.0 H 6.0 L 146.0 271.0 V 0.0 H 269.0 Z" fill="#ffffff"/></g>
+  <!-- Label: "X -> Y link arrow" at (15.24, 18.29) -->
+  <path d="M 13.740 18.110 L 15.590 18.110 L 15.590 17.570 L 16.740 18.290 L 15.590 19.010 L 15.590 18.470 L 13.740 18.470 Z" fill="#ffffff"/>
   <!-- Label: "X" -->
     <g transform="translate(7.033, 74.210) scale(0.002822, -0.002822)"><path d="M 166.0 358.0 9.0 0.0 H 91.0 L 208.0 286.0 L 324.0 0.0 H 407.0 L 249.0 359.0 L 394.0 690.0 H 312.0 L 209.0 431.0 L 104.0 690.0 H 22.0 Z" fill="#ffffff"/></g>
   <!-- Label: "Y" -->

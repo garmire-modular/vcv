@@ -15,6 +15,7 @@ struct Petals : Module {
 		Y_SEGM_PARAM,
 		X_SEGM_TRIM_PARAM,
 		Y_SEGM_TRIM_PARAM,
+		LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -33,6 +34,8 @@ struct Petals : Module {
 		LIGHTS_LEN
 	};
 
+	garmire::XYParamLink xyLink;
+
 	Petals() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
@@ -43,6 +46,9 @@ struct Petals : Module {
 		// Attenuverters (default 0%)
 		configParam(X_SEGM_TRIM_PARAM, -1.f, 1.f, 0.f, "X petals CV depth", "%", 0.f, 100.f);
 		configParam(Y_SEGM_TRIM_PARAM, -1.f, 1.f, 0.f, "Y petals CV depth", "%", 0.f, 100.f);
+		configSwitch(LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y", {"Independent", "Linked"});
+		paramQuantities[LINK_PARAM]->randomizeEnabled = false;
+		xyLink.configure(X_SEGM_PARAM, Y_SEGM_PARAM, LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X");
@@ -64,11 +70,21 @@ struct Petals : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLink.reset();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		xyLink.reset();
+	}
 
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLink.onRandomize(this);
+	}
 
 	void process(const ProcessArgs& args) override {
+		xyLink.process(this);
 		int xChannels = inputs[X_INPUT].getChannels();
 		int yChannels = inputs[Y_INPUT].getChannels();
 		int xCvChannels = inputs[X_SEGM_CV_INPUT].getChannels();
@@ -229,7 +245,8 @@ struct PetalsWidget : ModuleWidget {
 		// Main Controls
 		// Row 1: X SEGM (7.62 mm) & Y SEGM (22.86 mm) Knobs (Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Petals::X_SEGM_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Petals::Y_SEGM_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Petals::LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Petals::Y_SEGM_PARAM)->withLink(Petals::LINK_PARAM));
 
 		// Attenuverter Trimpots
 		// Trimpot Row 1: X SEGM CV (7.62 mm), Y SEGM CV (22.86 mm) (Center Y = 73.00 mm)
@@ -274,7 +291,7 @@ struct PetalsWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 };
 

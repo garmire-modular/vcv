@@ -19,6 +19,8 @@ struct Vortex : Module {
 		Y_DEPTH_TRIM_PARAM,
 		X_COUNT_TRIM_PARAM,
 		Y_COUNT_TRIM_PARAM,
+		DEPTH_LINK_PARAM,
+		COUNT_LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -39,6 +41,9 @@ struct Vortex : Module {
 		LIGHTS_LEN
 	};
 
+	garmire::XYParamLink xyLinkDepth;
+	garmire::XYParamLink xyLinkCount;
+
 	Vortex() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
@@ -55,6 +60,12 @@ struct Vortex : Module {
 		configParam(Y_DEPTH_TRIM_PARAM, -1.f, 1.f, 0.f, "Y depth CV depth", "%", 0.f, 100.f);
 		configParam(X_COUNT_TRIM_PARAM, -1.f, 1.f, 0.f, "X count CV depth", "%", 0.f, 100.f);
 		configParam(Y_COUNT_TRIM_PARAM, -1.f, 1.f, 0.f, "Y count CV depth", "%", 0.f, 100.f);
+		configSwitch(DEPTH_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y depth", {"Independent", "Linked"});
+		configSwitch(COUNT_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y count", {"Independent", "Linked"});
+		paramQuantities[DEPTH_LINK_PARAM]->randomizeEnabled = false;
+		paramQuantities[COUNT_LINK_PARAM]->randomizeEnabled = false;
+		xyLinkDepth.configure(X_DEPTH_PARAM, Y_DEPTH_PARAM, DEPTH_LINK_PARAM);
+		xyLinkCount.configure(X_COUNT_PARAM, Y_COUNT_PARAM, COUNT_LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X Signal");
@@ -78,11 +89,25 @@ struct Vortex : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLinkDepth.reset();
+		xyLinkCount.reset();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		xyLinkDepth.reset();
+		xyLinkCount.reset();
+	}
 
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLinkDepth.onRandomize(this);
+		xyLinkCount.onRandomize(this);
+	}
 
 	void process(const ProcessArgs& args) override {
+		xyLinkDepth.process(this);
+		xyLinkCount.process(this);
 		int xChannels = inputs[X_INPUT].getChannels();
 		int yChannels = inputs[Y_INPUT].getChannels();
 		int xDepthCvChannels = inputs[X_DEPTH_CV_INPUT].getChannels();
@@ -206,11 +231,13 @@ struct VortexWidget : ModuleWidget {
 		// Main Controls
 		// Row 1: X DEPTH (7.62 mm) & Y DEPTH (22.86 mm) Knobs (Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Vortex::X_DEPTH_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Vortex::Y_DEPTH_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Vortex::DEPTH_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Vortex::Y_DEPTH_PARAM)->withLink(Vortex::DEPTH_LINK_PARAM));
 
 		// Row 2: X COUNT (7.62 mm) & Y COUNT (22.86 mm) Knobs (Center Y = 43.00 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Vortex::X_COUNT_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Vortex::Y_COUNT_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 43.00)), module, Vortex::COUNT_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 43.00)), module, Vortex::Y_COUNT_PARAM)->withLink(Vortex::COUNT_LINK_PARAM));
 
 		// Attenuverter Trimpots
 		// Trimpot Row 1: X DEPTH CV (7.62 mm), Y DEPTH CV (22.86 mm) (Center Y = 61.00 mm)
@@ -263,7 +290,7 @@ struct VortexWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 };
 

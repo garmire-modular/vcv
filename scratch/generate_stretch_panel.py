@@ -104,6 +104,10 @@ def main():
     svg_parts.append(render_font_text(ddin_cond_bold, "X", 7.62, 13.070, knob_scale, "#222222", "X"))
     svg_parts.append(render_font_text(ddin_cond_bold, "Y", 22.86, 13.070, knob_scale, "#222222", "Y"))
 
+    sys.path.insert(0, 'scratch')
+    from skin_generator_helper import render_link_arrow, write_triple_skins
+    svg_parts.append(render_link_arrow(15.24, 18.29))
+
     # Attenuverters (D-DINCondensed, 8pt = 0.002822)
     svg_parts.append(render_font_text(ddin_cond, "X", 7.62, 74.210, trim_scale, "#222222", "X"))
     svg_parts.append(render_font_text(ddin_cond, "Y", 22.86, 74.210, trim_scale, "#222222", "Y"))

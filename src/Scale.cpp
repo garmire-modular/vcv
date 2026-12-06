@@ -13,6 +13,7 @@ struct Scale : Module {
 		X_CV_ATTEN_PARAM,
 		Y_SCALE_PARAM,
 		Y_CV_ATTEN_PARAM,
+		LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -31,6 +32,8 @@ struct Scale : Module {
 		LIGHTS_LEN
 	};
 
+	garmire::XYParamLink xyLink;
+
 	Scale() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
@@ -39,6 +42,9 @@ struct Scale : Module {
 		configParam(X_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "X scale CV depth", "%", 0.f, 100.f);
 		configParam(Y_SCALE_PARAM, -2.f, 2.f, 1.f, "Y scale");
 		configParam(Y_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "Y scale CV depth", "%", 0.f, 100.f);
+		configSwitch(LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y", {"Independent", "Linked"});
+		paramQuantities[LINK_PARAM]->randomizeEnabled = false;
+		xyLink.configure(X_SCALE_PARAM, Y_SCALE_PARAM, LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X");
@@ -60,11 +66,21 @@ struct Scale : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLink.reset();
 	}
 
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		xyLink.reset();
+	}
 
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLink.onRandomize(this);
+	}
 
 	void process(const ProcessArgs& args) override {
+		xyLink.process(this);
 		int channels = std::max({inputs[X_INPUT].getChannels(), inputs[Y_INPUT].getChannels(), inputs[X_CV_INPUT].getChannels(), inputs[Y_CV_INPUT].getChannels()});
 		if (channels == 0) {
 			channels = 1;
@@ -151,7 +167,8 @@ struct ScaleWidget : ModuleWidget {
 		// Top 2/3: Main Controls & Attenuverters
 		// Row 1: Main Scale Knobs (Center Y = 0.85 in = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Scale::X_SCALE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Scale::Y_SCALE_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Scale::LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Scale::Y_SCALE_PARAM)->withLink(Scale::LINK_PARAM));
 
 		// Row 2: CV Depth Trimpots (Center Y = 3.15 in = 80.01 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 80.01)), module, Scale::X_CV_ATTEN_PARAM));
@@ -195,7 +212,7 @@ struct ScaleWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.02");
+		garmire::addModuleVersionMenuItem(menu, "2.03");
 	}
 };
 

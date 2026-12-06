@@ -81,6 +81,32 @@ def apply_skin_theme(svg_content, skin_name):
 
     return svg_content
 
+def render_link_arrow(cx, cy, color='#222222'):
+    """Crisp vector right-pointing arrow (X -> Y link indicator) centered at (cx, cy) mm.
+    3.00mm wide x 1.44mm tall, closed path in mm coordinates so NanoSVG/CairoSVG render it sharply
+    and apply_skin_theme() recolors #222222 -> #ffffff automatically in Dark skin."""
+    x0 = cx - 1.50
+    xn = cx + 0.35
+    xt = cx + 1.50
+    y_st = cy - 0.18
+    y_sb = cy + 0.18
+    y_ht = cy - 0.72
+    y_hb = cy + 0.72
+    d = (
+        f"M {x0:.3f} {y_st:.3f} "
+        f"L {xn:.3f} {y_st:.3f} "
+        f"L {xn:.3f} {y_ht:.3f} "
+        f"L {xt:.3f} {cy:.3f} "
+        f"L {xn:.3f} {y_hb:.3f} "
+        f"L {xn:.3f} {y_sb:.3f} "
+        f"L {x0:.3f} {y_sb:.3f} Z"
+    )
+    return (
+        f'  <!-- Label: "X -> Y link arrow" at ({cx:.2f}, {cy:.2f}) -->\n'
+        f'  <path d="{d}" fill="{color}"/>'
+    )
+
+
 def render_bracket_lines(cx, text_w, baseline_y, x_left, x_right, cap_h=2.0, gap=1.0, color='#222222', thickness=0.25):
     """Subtle flanking horizontal bracket lines for a single centered group/row label
     (docs/module_design.md A1 Non-Duplication Standard). Returns two thin rects on either

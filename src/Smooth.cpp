@@ -18,6 +18,8 @@ struct Smooth : Module {
 		Y_FREQ_CV_ATTEN_PARAM,
 		X_SLOPE_CV_ATTEN_PARAM,
 		Y_SLOPE_CV_ATTEN_PARAM,
+		FREQ_LINK_PARAM,
+		SLOPE_LINK_PARAM,
 		PARAMS_LEN
 	};
 	enum InputId {
@@ -41,6 +43,8 @@ struct Smooth : Module {
 	// 8-stage lowpass filter states for polyphonic channels (up to 16 channels)
 	float stateX[16][8] = {};
 	float stateY[16][8] = {};
+	garmire::XYParamLink xyLinkFreq;
+	garmire::XYParamLink xyLinkSlope;
 
 	Smooth() {
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
@@ -58,6 +62,12 @@ struct Smooth : Module {
 		configParam(Y_FREQ_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "Y smooth CV depth", "%", 0.f, 100.f);
 		configParam(X_SLOPE_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "X slope CV depth", "%", 0.f, 100.f);
 		configParam(Y_SLOPE_CV_ATTEN_PARAM, -1.f, 1.f, 0.f, "Y slope CV depth", "%", 0.f, 100.f);
+		configSwitch(FREQ_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y smooth", {"Independent", "Linked"});
+		configSwitch(SLOPE_LINK_PARAM, 0.f, 1.f, 1.f, "Link X to Y slope", {"Independent", "Linked"});
+		paramQuantities[FREQ_LINK_PARAM]->randomizeEnabled = false;
+		paramQuantities[SLOPE_LINK_PARAM]->randomizeEnabled = false;
+		xyLinkFreq.configure(X_FREQ_PARAM, Y_FREQ_PARAM, FREQ_LINK_PARAM);
+		xyLinkSlope.configure(X_SLOPE_PARAM, Y_SLOPE_PARAM, SLOPE_LINK_PARAM);
 
 		// Inputs
 		configInput(X_INPUT, "X");
@@ -79,6 +89,14 @@ struct Smooth : Module {
 				stateY[c][st] = 0.f;
 			}
 		}
+		xyLinkFreq.reset();
+		xyLinkSlope.reset();
+	}
+
+	void onRandomize(const RandomizeEvent& e) override {
+		Module::onRandomize(e);
+		xyLinkFreq.onRandomize(this);
+		xyLinkSlope.onRandomize(this);
 	}
 
 	json_t* dataToJson() override {
@@ -90,11 +108,15 @@ struct Smooth : Module {
 	void dataFromJson(json_t* rootJ) override {
 		json_t* stJ = json_object_get(rootJ, "skinTheme");
 		if (stJ) skinTheme = (SkinTheme)json_integer_value(stJ);
+		xyLinkFreq.reset();
+		xyLinkSlope.reset();
 	}
 
 
 
 	void process(const ProcessArgs& args) override {
+		xyLinkFreq.process(this);
+		xyLinkSlope.process(this);
 		int channels = std::max({
 			inputs[X_INPUT].getChannels(),
 			inputs[Y_INPUT].getChannels(),
@@ -243,11 +265,13 @@ struct SmoothWidget : ModuleWidget {
 		// Top 2/3: Main Controls & Attenuverters
 		// Row 1: X & Y Cutoff Frequency Knobs (Center Y = 21.59 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 21.59)), module, Smooth::X_FREQ_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 21.59)), module, Smooth::Y_FREQ_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 21.59)), module, Smooth::FREQ_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 21.59)), module, Smooth::Y_FREQ_PARAM)->withLink(Smooth::FREQ_LINK_PARAM));
 
 		// Row 2: X & Y Filter Slope Knobs (1-8 poles) (Center Y = 43.00 mm)
 		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(7.62, 43.00)), module, Smooth::X_SLOPE_PARAM));
-		addParam(createParamCentered<garmire::GarmireKnob>(mm2px(Vec(22.86, 43.00)), module, Smooth::Y_SLOPE_PARAM));
+		addParam(createParamCentered<garmire::GarmireSmallSwitch2>(mm2px(Vec(15.24, 43.00)), module, Smooth::SLOPE_LINK_PARAM));
+		addParam(createParamCentered<garmire::GarmireLinkedYKnob>(mm2px(Vec(22.86, 43.00)), module, Smooth::Y_SLOPE_PARAM)->withLink(Smooth::SLOPE_LINK_PARAM));
 
 		// Row 3: Cutoff Frequency CV Depth Trimpots (Center Y = 61.00 mm)
 		addParam(createParamCentered<garmire::GarmireTrimpot>(mm2px(Vec(7.62, 61.00)), module, Smooth::X_FREQ_CV_ATTEN_PARAM));
@@ -299,7 +323,7 @@ struct SmoothWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "2.03");
+		garmire::addModuleVersionMenuItem(menu, "2.04");
 	}
 };
 
