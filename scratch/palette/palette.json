@@ -4018,39 +4018,47 @@
     "slug": "SerqetOut",
     "hp": 6,
     "mode": "Utility",
-    "anchor": "bone",
-    "anchorColor": "#E4DAC2",
+    "anchor": "titanium",
+    "anchorColor": "#BCC5CC",
     "anchorPos": "top",
-    "bandCount": 3,
+    "bandCount": 4,
     "bands": [
       {
-        "hex": "#E4DAC2",
+        "hex": "#BCC5CC",
         "tier": "HIGH",
-        "weight": 46,
-        "heightMm": 40.894
+        "weight": 16,
+        "heightMm": 14.224
       },
       {
         "hex": "#0072B2",
         "tier": "LOW",
-        "weight": 32,
-        "heightMm": 28.448
+        "weight": 26,
+        "heightMm": 23.114
       },
       {
         "hex": "#FFA600",
         "tier": "HIGH",
-        "weight": 22,
-        "heightMm": 19.558
+        "weight": 18,
+        "heightMm": 16.002
+      },
+      {
+        "hex": "#D55E00",
+        "tier": "LOW",
+        "weight": 40,
+        "heightMm": 35.56
       }
     ],
     "colors": [
-      "#E4DAC2",
+      "#BCC5CC",
       "#0072B2",
-      "#FFA600"
+      "#FFA600",
+      "#D55E00"
     ],
     "weights": [
-      46,
-      32,
-      22
+      16,
+      26,
+      18,
+      40
     ],
     "badgeGeometry": {
       "widthMm": 1.35,
@@ -4060,6 +4068,6 @@
       "y": 19.8
     },
     "panelColor": "#6E6E6E",
-    "savedAt": "2026-12-06T15:15:00.000Z"
+    "savedAt": "2026-12-06T17:04:00.000Z"
   }
 }

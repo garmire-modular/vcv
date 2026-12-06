@@ -26,13 +26,14 @@
 
 struct SerqetOut : Module {
 	enum ParamId {
-		SOURCE_PARAM,
 		ENABLE_PARAM,
+		SOURCE_PARAM,
+		RES_PARAM,
+		FPS_PARAM,
 		PARAMS_LEN
 	};
 
 	enum InputId {
-		ENABLE_GATE_INPUT,
 		INPUTS_LEN
 	};
 
@@ -74,9 +75,6 @@ struct SerqetOut : Module {
 	std::atomic<float> measuredFps{0.0f};
 	std::atomic<bool> transportAvailable{true};
 
-	dsp::SchmittTrigger gateTrigger;
-	bool gateHigh = false;
-
 #ifndef METAMODULE
 	std::mutex configMutex;
 	std::string senderName; // empty => auto ("SERQET Main" / "SERQET Cue")
@@ -109,9 +107,10 @@ struct SerqetOut : Module {
 		subscriberId = nextSubscriberIdCounter().fetch_add(1, std::memory_order_relaxed);
 		config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
 
-		configSwitch(SOURCE_PARAM, 0.0f, 1.0f, 1.0f, "Video source", {"Cue monitor", "Main out"});
 		configSwitch(ENABLE_PARAM, 0.0f, 1.0f, 1.0f, "Video output", {"Off", "On"});
-		configInput(ENABLE_GATE_INPUT, "Enable gate");
+		configSwitch(SOURCE_PARAM, 0.0f, 1.0f, 1.0f, "Video source", {"Cue monitor", "Main out"});
+		configSwitch(RES_PARAM, 0.0f, 2.0f, 1.0f, "Resolution", {"480p", "720p", "1080p"});
+		configSwitch(FPS_PARAM, 0.0f, 1.0f, 0.0f, "Frame rate", {"30 FPS", "60 FPS"});
 
 		leftExpander.producerMessage = new SerqetExpanderMessage;
 		leftExpander.consumerMessage = new SerqetExpanderMessage;
@@ -155,6 +154,7 @@ struct SerqetOut : Module {
 	}
 
 	void onReset() override {
+		Module::onReset();
 		skinTheme = THEME_MEDIUM;
 		resolution.store((int)SERQET_RES_720P, std::memory_order_relaxed);
 		aspect.store((int)SERQET_ASPECT_16_9_PADDED, std::memory_order_relaxed);
@@ -221,9 +221,7 @@ struct SerqetOut : Module {
 	json_t* dataToJson() override {
 		json_t* rootJ = json_object();
 		json_object_set_new(rootJ, "skinTheme", json_integer((int)skinTheme));
-		json_object_set_new(rootJ, "resolution", json_integer(resolution.load(std::memory_order_relaxed)));
 		json_object_set_new(rootJ, "aspect", json_integer(aspect.load(std::memory_order_relaxed)));
-		json_object_set_new(rootJ, "fpsMode", json_integer(fpsMode.load(std::memory_order_relaxed)));
 		json_object_set_new(rootJ, "includeGraticule", json_boolean(includeGraticule.load(std::memory_order_relaxed)));
 		std::string sName = getCustomSenderName();
 		json_object_set_new(rootJ, "senderName", json_string(sName.c_str()));
@@ -237,7 +235,10 @@ struct SerqetOut : Module {
 		json_t* resJ = json_object_get(rootJ, "resolution");
 		if (resJ) {
 			int v = (int)json_integer_value(resJ);
-			if (v >= 0 && v < SERQET_RES_COUNT) resolution.store(v, std::memory_order_relaxed);
+			if (v >= 0 && v < SERQET_RES_COUNT) {
+				params[RES_PARAM].setValue((float)v);
+				resolution.store(v, std::memory_order_relaxed);
+			}
 		}
 
 		json_t* aspJ = json_object_get(rootJ, "aspect");
@@ -249,7 +250,10 @@ struct SerqetOut : Module {
 		json_t* fpsJ = json_object_get(rootJ, "fpsMode");
 		if (fpsJ) {
 			int v = (int)json_integer_value(fpsJ);
-			if (v >= 0 && v < SERQET_FPS_COUNT) fpsMode.store(v, std::memory_order_relaxed);
+			if (v >= 0 && v < SERQET_FPS_COUNT) {
+				params[FPS_PARAM].setValue((float)v);
+				fpsMode.store(v, std::memory_order_relaxed);
+			}
 		}
 
 		json_t* gratJ = json_object_get(rootJ, "includeGraticule");
@@ -262,20 +266,19 @@ struct SerqetOut : Module {
 	}
 
 	void process(const ProcessArgs& args) override {
-		// 1. Evaluate Source Switch (0 = Cue, 1 = Main)
+		// 1. Evaluate 2x2 Panel Switches (Enable, Source, Resolution, FPS)
+		bool enabled = (params[ENABLE_PARAM].getValue() >= 0.5f);
+		effectiveEnabled.store(enabled, std::memory_order_relaxed);
+
 		SerqetOutSource src = (params[SOURCE_PARAM].getValue() >= 0.5f) ? SERQET_SRC_MAIN : SERQET_SRC_CUE;
 		selectedSource.store((int)src, std::memory_order_relaxed);
 
-		// 2. Evaluate Enable Button & Gate CV
-		bool enabled = (params[ENABLE_PARAM].getValue() >= 0.5f);
-		if (inputs[ENABLE_GATE_INPUT].isConnected()) {
-			gateTrigger.process(inputs[ENABLE_GATE_INPUT].getVoltage(), 0.5f, 1.0f);
-			gateHigh = gateTrigger.isHigh();
-			enabled = enabled && gateHigh;
-		} else {
-			gateHigh = false;
-		}
-		effectiveEnabled.store(enabled, std::memory_order_relaxed);
+		int resIdx = (int)std::round(params[RES_PARAM].getValue());
+		resIdx = std::max(0, std::min(SERQET_RES_COUNT - 1, resIdx));
+		resolution.store(resIdx, std::memory_order_relaxed);
+
+		int fpsIdx = (params[FPS_PARAM].getValue() >= 0.5f) ? (int)SERQET_FPS_60 : (int)SERQET_FPS_30;
+		fpsMode.store(fpsIdx, std::memory_order_relaxed);
 
 		// 3. Read Expander Messages from Left and Right (zero allocations, zero locks)
 		bool leftValid = false;
@@ -625,11 +628,11 @@ struct SerqetOut : Module {
 //  Hardware & Status Widgets
 // ─────────────────────────────────────────────────────────────────────
 
-struct SerqetOutEnableButton : app::SvgSwitch {
-	SerqetOutEnableButton() {
-		momentary = false;
-		addFrame(Svg::load(asset::plugin(pluginInstance, "res/button_gray_0.svg")));
-		addFrame(Svg::load(asset::plugin(pluginInstance, "res/button_gray_1.svg")));
+struct SerqetOutSwitch3BottomUp : app::SvgSwitch {
+	SerqetOutSwitch3BottomUp() {
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/switch_3_0.svg")));
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/switch_3_1.svg")));
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/switch_3_2.svg")));
 	}
 };
 
@@ -784,8 +787,11 @@ struct SerqetOutWidget : ModuleWidget {
 		const char* resLabels[] = { "480p", "720p (Default)", "1080p" };
 		for (int i = 0; i < SERQET_RES_COUNT; i++) {
 			menu->addChild(createCheckMenuItem(resLabels[i], "",
-				[=]() { return mod->resolution.load(std::memory_order_relaxed) == i; },
-				[=]() { mod->resolution.store(i, std::memory_order_relaxed); }
+				[=]() { return (int)std::round(mod->params[SerqetOut::RES_PARAM].getValue()) == i; },
+				[=]() {
+					mod->params[SerqetOut::RES_PARAM].setValue((float)i);
+					mod->resolution.store(i, std::memory_order_relaxed);
+				}
 			));
 		}
 
@@ -804,8 +810,11 @@ struct SerqetOutWidget : ModuleWidget {
 		const char* fpsLabels[] = { "30 FPS (Default)", "60 FPS" };
 		for (int i = 0; i < SERQET_FPS_COUNT; i++) {
 			menu->addChild(createCheckMenuItem(fpsLabels[i], "",
-				[=]() { return mod->fpsMode.load(std::memory_order_relaxed) == i; },
-				[=]() { mod->fpsMode.store(i, std::memory_order_relaxed); }
+				[=]() { return ((mod->params[SerqetOut::FPS_PARAM].getValue() >= 0.5f) ? 1 : 0) == i; },
+				[=]() {
+					mod->params[SerqetOut::FPS_PARAM].setValue((float)i);
+					mod->fpsMode.store(i, std::memory_order_relaxed);
+				}
 			));
 		}
 
@@ -836,7 +845,7 @@ struct SerqetOutWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.00");
+		garmire::addModuleVersionMenuItem(menu, "1.01");
 	}
 
 	explicit SerqetOutWidget(SerqetOut* module) {
@@ -860,23 +869,25 @@ struct SerqetOutWidget : ModuleWidget {
 		panel->setBackground(Svg::load(path));
 		setPanel(panel);
 
+		const float colL = 8.240f;
+		const float colR = 22.240f;
+
 		// ── Status LEDs (4mm, LINK left / LIVE right at Y = 22.00 mm) ──
 		auto* linkLed = new SerqetOutStatusLed(module, false);
-		linkLed->box.pos = mm2px(Vec(9.50f - 2.00f, 22.00f - 2.00f));
+		linkLed->box.pos = mm2px(Vec(colL - 2.00f, 22.00f - 2.00f));
 		addChild(linkLed);
 
 		auto* liveLed = new SerqetOutStatusLed(module, true);
-		liveLed->box.pos = mm2px(Vec(21.00f - 2.00f, 22.00f - 2.00f));
+		liveLed->box.pos = mm2px(Vec(colR - 2.00f, 22.00f - 2.00f));
 		addChild(liveLed);
 
-		// ── Source Switch (Main / Cue at center X = 15.24 mm, Y = 51.00 mm) ──
-		addParam(createParamCentered<garmire::GarmireSwitch2>(mm2px(Vec(15.24f, 51.00f)), module, SerqetOut::SOURCE_PARAM));
+		// ── SETTINGS Row 1 Switches (Y = 55.00 mm): ON/OFF & MAIN/CUE ──
+		addParam(createParamCentered<garmire::GarmireSwitch2>(mm2px(Vec(colL, 55.00f)), module, SerqetOut::ENABLE_PARAM));
+		addParam(createParamCentered<garmire::GarmireSwitch2>(mm2px(Vec(colR, 55.00f)), module, SerqetOut::SOURCE_PARAM));
 
-		// ── Output Enable Toggle Button (X = 15.24 mm, Y = 84.00 mm) ──
-		addParam(createParamCentered<SerqetOutEnableButton>(mm2px(Vec(15.24f, 84.00f)), module, SerqetOut::ENABLE_PARAM));
-
-		// ── Enable Gate Input Jack (X = 15.24 mm, Y = 117.00 mm) ──
-		addInput(createInputCentered<garmire::GarmirePort>(mm2px(Vec(15.24f, 117.00f)), module, SerqetOut::ENABLE_GATE_INPUT));
+		// ── SETTINGS Row 2 Switches (Y = 85.00 mm): 1080P/720P/480P & 60 FPS/30 FPS ──
+		addParam(createParamCentered<SerqetOutSwitch3BottomUp>(mm2px(Vec(colL, 85.00f)), module, SerqetOut::RES_PARAM));
+		addParam(createParamCentered<garmire::GarmireSwitch2>(mm2px(Vec(colR, 85.00f)), module, SerqetOut::FPS_PARAM));
 	}
 };
 

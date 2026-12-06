@@ -81,6 +81,8 @@ def generate_panel(skin):
     panel_w = panel_hp * 5.08  # 30.48 mm
     panel_h = 128.50           # Eurorack 3U
     mid_x = panel_w / 2.0      # 15.24 mm
+    col_l = 8.240
+    col_r = 22.240
 
     bg_color = skin['bg_color']
     title_color = skin['title_color']
@@ -96,21 +98,25 @@ def generate_panel(skin):
         '  <!-- Zone 1: Header Title -->',
         render_text(ddin_bold, 'OUT', mid_x, 8.000, 16.0, title_color),
         '  <!-- Status LEDs: LINK / LIVE -->',
-        render_text(ddin_cond, 'LINK', 9.500, 18.000, 8.0, label_color),
-        render_text(ddin_cond, 'LIVE', 21.000, 18.000, 8.0, label_color),
-        f'  <circle cx="9.500" cy="22.000" r="2.000" fill="none" stroke="{bezel_color}" stroke-width="0.300" />',
-        f'  <circle cx="21.000" cy="22.000" r="2.000" fill="none" stroke="{bezel_color}" stroke-width="0.300" />',
+        render_text(ddin_cond, 'LINK', col_l, 18.000, 8.0, label_color),
+        render_text(ddin_cond, 'LIVE', col_r, 18.000, 8.0, label_color),
+        f'  <circle cx="{col_l:.3f}" cy="22.000" r="2.000" fill="none" stroke="{bezel_color}" stroke-width="0.300" />',
+        f'  <circle cx="{col_r:.3f}" cy="22.000" r="2.000" fill="none" stroke="{bezel_color}" stroke-width="0.300" />',
         render_delineator(31.000, panel_w, hi_color, sh_color),
-        '  <!-- Zone 2: Video Source Switch -->',
-        render_text(ddin_cond_bold, 'SOURCE', mid_x, 39.000, 10.0, label_color),
-        render_text(ddin_cond, 'MAIN', mid_x, 44.500, 8.0, label_color),
-        render_text(ddin_cond, 'CUE', mid_x, 59.500, 8.0, label_color),
-        render_delineator(68.000, panel_w, hi_color, sh_color),
-        '  <!-- Zone 3: Output Enable Toggle -->',
-        render_text(ddin_cond_bold, 'OUTPUT', mid_x, 76.000, 10.0, label_color),
-        render_delineator(107.000, panel_w, hi_color, sh_color),
-        '  <!-- Zone 4: Enable Gate Jack (Y = 117.00 mm) -->',
-        render_text(ddin_cond, 'ENABLE', mid_x, 112.000, 8.0, label_color),
+        '  <!-- Zone 2: SETTINGS (2x2 Switch Grid) -->',
+        render_text(ddin_cond_bold, 'SETTINGS', mid_x, 39.000, 10.0, label_color),
+        '  <!-- Row 1 Switches (Y = 55.00 mm): ON/OFF & MAIN/CUE -->',
+        render_text(ddin_cond, 'ON', col_l, 48.500, 8.0, label_color),
+        render_text(ddin_cond, 'MAIN', col_r, 48.500, 8.0, label_color),
+        render_text(ddin_cond, 'OFF', col_l, 63.500, 8.0, label_color),
+        render_text(ddin_cond, 'CUE', col_r, 63.500, 8.0, label_color),
+        '  <!-- Row 2 Switches (Y = 85.00 mm): 1080P/720P/480P & 60 FPS/30 FPS -->',
+        render_text(ddin_cond, '1080P', col_l, 77.000, 8.0, label_color),
+        render_text(ddin_cond, '60 FPS', col_r, 77.000, 8.0, label_color),
+        f'  <line x1="10.900" y1="85.000" x2="11.600" y2="85.000" stroke="{label_color}" stroke-width="0.250" />',
+        render_text(ddin_cond, '720P', 14.300, 86.000, 8.0, label_color),
+        render_text(ddin_cond, '480P', col_l, 94.500, 8.0, label_color),
+        render_text(ddin_cond, '30 FPS', col_r, 94.500, 8.0, label_color),
         '</svg>',
     ]
 
