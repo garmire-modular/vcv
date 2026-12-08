@@ -87,6 +87,8 @@ ifdef ARCH_WIN
 endif
 ifdef ARCH_MAC
 	SOURCES += src/SerqetSyphonBridge.mm
+	SOURCES += dep/syphon/SyphonMetalServer.m dep/syphon/SyphonServerRendererMetal.m dep/syphon/SyphonServerBase.m dep/syphon/SyphonServerConnectionManager.m dep/syphon/SyphonPrivate.m dep/syphon/SyphonMessaging.m dep/syphon/SyphonMessageReceiver.m dep/syphon/SyphonMessageSender.m dep/syphon/SyphonMessageQueue.m dep/syphon/SyphonCFMessageReceiver.m dep/syphon/SyphonCFMessageSender.m dep/syphon/SyphonDispatch.c
+	FLAGS += -Idep/syphon
 endif
 
 # Add distributable files
@@ -108,8 +110,10 @@ ifdef ARCH_LIN
 	LDFLAGS += -lGL
 endif
 ifdef ARCH_MAC
-	LDFLAGS += -framework OpenGL -framework Foundation -framework Metal -framework IOSurface -framework AppKit
-build/src/SerqetSyphonBridge.mm.o: CXXFLAGS += -fobjc-arc
+	LDFLAGS += -framework OpenGL -framework Foundation -framework Metal -framework IOSurface -framework AppKit -framework Cocoa -framework CoreVideo
+build/dep/syphon/%.m.o: CFLAGS += -fobjc-arc -mmacosx-version-min=10.13 -include dep/syphon/Syphon_Prefix.pch -w
+build/dep/syphon/%.c.o: CFLAGS += -mmacosx-version-min=10.13 -w
+build/src/SerqetSyphonBridge.mm.o: CXXFLAGS += -fobjc-arc -mmacosx-version-min=10.13 -include dep/syphon/Syphon_Prefix.pch
 endif
 
 check-compliance:

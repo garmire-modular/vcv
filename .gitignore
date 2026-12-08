@@ -3,6 +3,7 @@ build/
 **/build/
 dep/*
 !dep/spout/
+!dep/syphon/
 dist/
 metamodule/output/
 *.dll
