@@ -58,7 +58,11 @@ struct SerqetSyphonTransport : SerqetVideoTransport {
 			                                                                            mipmapped:NO];
 			desc.usage = MTLTextureUsageShaderRead;
 			if (@available(macOS 10.15, *)) {
-				desc.storageMode = [device hasUnifiedMemory] ? MTLStorageModeShared : MTLStorageModeManaged;
+				// On macOS, MTLStorageModeShared for 2D textures is only valid on Apple Silicon GPUs;
+				// Intel integrated GPUs report hasUnifiedMemory == YES but still require Managed textures.
+				desc.storageMode = [device supportsFamily:MTLGPUFamilyApple1]
+					? MTLStorageModeShared
+					: MTLStorageModeManaged;
 			} else {
 				desc.storageMode = MTLStorageModeManaged;
 			}
@@ -148,10 +152,13 @@ struct SerqetSyphonTransport : SerqetVideoTransport {
 				}
 
 				NSRect imgRect = NSMakeRect(0, 0, (CGFloat)width, (CGFloat)height);
+				// Top-down Metal textures have flipped (top-left) origin relative to
+				// Syphon's OpenGL bottom-left IOSurface convention; pass flipped:YES so
+				// SyphonServerRendererMetal flips vertically into the shared IOSurface.
 				[server publishFrameTexture:texture
 				            onCommandBuffer:cmdBuf
 				                imageRegion:imgRect
-				                    flipped:NO];
+				                    flipped:YES];
 				[cmdBuf commit];
 				lastError.clear();
 				return true;

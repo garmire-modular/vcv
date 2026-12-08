@@ -845,7 +845,7 @@ struct SerqetOutWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.02");
+		garmire::addModuleVersionMenuItem(menu, "1.03");
 	}
 
 	explicit SerqetOutWidget(SerqetOut* module) {
