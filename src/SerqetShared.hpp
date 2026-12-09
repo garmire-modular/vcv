@@ -154,8 +154,12 @@ struct SerqetRingBuffer {
 struct SerqetLut {
 	static constexpr int TONE_LUT_SIZE = 2048;
 	static constexpr int TANH_LUT_SIZE = 1024;
+	static constexpr int EXP_LUT_SIZE = 1024;
+	static constexpr int ERF_LUT_SIZE = 512;
 	float toneLut[TONE_LUT_SIZE];
 	float tanhLut[TANH_LUT_SIZE];
+	float expLut[EXP_LUT_SIZE];
+	float erfLut[ERF_LUT_SIZE];
 
 	SerqetLut() {
 		for (int i = 0; i < TONE_LUT_SIZE; i++) {
@@ -165,6 +169,14 @@ struct SerqetLut {
 		for (int i = 0; i < TANH_LUT_SIZE; i++) {
 			float x = (float)i * (10.0f / (float)(TANH_LUT_SIZE - 1));
 			tanhLut[i] = std::tanh(x);
+		}
+		for (int i = 0; i < EXP_LUT_SIZE; i++) {
+			float x = (float)i * (12.0f / (float)(EXP_LUT_SIZE - 1));
+			expLut[i] = std::exp(-x);
+		}
+		for (int i = 0; i < ERF_LUT_SIZE; i++) {
+			float x = (float)i * (4.0f / (float)(ERF_LUT_SIZE - 1));
+			erfLut[i] = std::erf(x);
 		}
 	}
 
@@ -184,6 +196,25 @@ struct SerqetLut {
 		int idx = (int)idxF;
 		float t = idxF - (float)idx;
 		return (1.0f - t) * tanhLut[idx] + t * tanhLut[idx + 1];
+	}
+
+	inline float fastExpNeg(float x) const {
+		if (x <= 0.0f) return 1.0f;
+		if (x >= 12.0f) return 0.0f;
+		float idxF = x * ((float)(EXP_LUT_SIZE - 1) / 12.0f);
+		int idx = (int)idxF;
+		float t = idxF - (float)idx;
+		return (1.0f - t) * expLut[idx] + t * expLut[idx + 1];
+	}
+
+	inline float fastErf(float x) const {
+		float s = (x >= 0.0f) ? 1.0f : -1.0f;
+		float ax = std::abs(x);
+		if (ax >= 4.0f) return s;
+		float idxF = ax * ((float)(ERF_LUT_SIZE - 1) / 4.0f);
+		int idx = (int)idxF;
+		float t = idxF - (float)idx;
+		return s * ((1.0f - t) * erfLut[idx] + t * erfLut[idx + 1]);
 	}
 };
 
@@ -212,20 +243,29 @@ struct SerqetCrtParams {
 	std::atomic<int> mainGratColor{0}; // Green
 };
 
-// Decoupled CPU phosphor CRT simulator supporting dynamic square resolution (480 / 512 / 720 / 1080)
+// Decoupled CPU phosphor CRT simulator supporting dynamic square resolution (256 / 480 / 512 / 720 / 1080)
 struct SerqetCrtEngine {
-	static constexpr int BLUR_RES_1 = 256;
-	static constexpr int BLUR_RES_2 = 128;
-
 	int currentRes = 0;
+	int blurRes1 = 0;
+	int blurRes2 = 0;
 	std::vector<float> accumR;
 	std::vector<float> accumG;
 	std::vector<float> accumB;
 
 	std::vector<float> tightR, tightG, tightB, tightTmp;
 	std::vector<float> scatterR, scatterG, scatterB, scatterTmp;
+	std::vector<float> colSum;
 	std::vector<float> vignetteTable;
+	std::vector<uint32_t> bgRgba;
 	std::vector<uint32_t> backRgba;
+
+	struct BilinearXCoord {
+		int x0;
+		int x1;
+		float tx;
+	};
+	std::vector<BilinearXCoord> tightXCoords;
+	std::vector<BilinearXCoord> scatterXCoords;
 
 	std::mutex renderMutex;
 	std::mutex publishMutex;
@@ -234,28 +274,38 @@ struct SerqetCrtEngine {
 	uint64_t frameSeq = 0;
 
 	SerqetCrtEngine() {
-		tightR.assign(BLUR_RES_1 * BLUR_RES_1, 0.0f);
-		tightG.assign(BLUR_RES_1 * BLUR_RES_1, 0.0f);
-		tightB.assign(BLUR_RES_1 * BLUR_RES_1, 0.0f);
-		tightTmp.assign(BLUR_RES_1 * BLUR_RES_1, 0.0f);
-
-		scatterR.assign(BLUR_RES_2 * BLUR_RES_2, 0.0f);
-		scatterG.assign(BLUR_RES_2 * BLUR_RES_2, 0.0f);
-		scatterB.assign(BLUR_RES_2 * BLUR_RES_2, 0.0f);
-		scatterTmp.assign(BLUR_RES_2 * BLUR_RES_2, 0.0f);
-
-		ensureResolution(512);
+		ensureResolution(256);
 	}
 
 	void ensureResolution(int res) {
 		if (res < 64) res = 64;
 		if (res == currentRes) return;
 		currentRes = res;
+
+		int targetBlur1 = (res <= 256) ? 128 : 256;
+		int targetBlur2 = targetBlur1 / 2;
+		if (targetBlur1 != blurRes1) {
+			blurRes1 = targetBlur1;
+			blurRes2 = targetBlur2;
+			size_t b1Px = (size_t)blurRes1 * (size_t)blurRes1;
+			size_t b2Px = (size_t)blurRes2 * (size_t)blurRes2;
+			tightR.assign(b1Px, 0.0f);
+			tightG.assign(b1Px, 0.0f);
+			tightB.assign(b1Px, 0.0f);
+			tightTmp.assign(b1Px, 0.0f);
+			scatterR.assign(b2Px, 0.0f);
+			scatterG.assign(b2Px, 0.0f);
+			scatterB.assign(b2Px, 0.0f);
+			scatterTmp.assign(b2Px, 0.0f);
+			colSum.assign((size_t)blurRes1, 0.0f);
+		}
+
 		size_t px = (size_t)res * (size_t)res;
 		accumR.assign(px, 0.0f);
 		accumG.assign(px, 0.0f);
 		accumB.assign(px, 0.0f);
 		backRgba.assign(px, 0xff0a1208u);
+		bgRgba.resize(px);
 		vignetteTable.resize(px);
 
 		float half = (float)res * 0.5f;
@@ -265,8 +315,28 @@ struct SerqetCrtEngine {
 			for (int x = 0; x < res; x++) {
 				float dx_v = ((float)x - half) * invHalf;
 				float r2 = dx_v * dx_v + dy_v * dy_v;
-				vignetteTable[(size_t)y * (size_t)res + (size_t)x] = std::max(0.0f, std::min(1.0f, 1.0f - 0.22f * r2));
+				float vig = std::max(0.0f, std::min(1.0f, 1.0f - 0.22f * r2));
+				size_t idx = (size_t)y * (size_t)res + (size_t)x;
+				vignetteTable[idx] = vig;
+				uint8_t bgR = (uint8_t)(0.005f * vig * 255.0f);
+				uint8_t bgG = (uint8_t)(0.009f * vig * 255.0f);
+				uint8_t bgB = (uint8_t)(0.006f * vig * 255.0f);
+				bgRgba[idx] = ((uint32_t)bgR) | (((uint32_t)bgG) << 8) | (((uint32_t)bgB) << 16) | 0xff000000u;
 			}
+		}
+
+		tightXCoords.resize((size_t)res);
+		scatterXCoords.resize((size_t)res);
+		float scaleTight = (res > 1) ? ((float)(blurRes1 - 1) / (float)(res - 1)) : 0.0f;
+		float scaleScatter = (res > 1) ? ((float)(blurRes2 - 1) / (float)(res - 1)) : 0.0f;
+		for (int x = 0; x < res; x++) {
+			float fxT = serqetClamp((float)x * scaleTight, 0.0f, (float)(blurRes1 - 1));
+			int x0T = (int)fxT;
+			tightXCoords[x] = { x0T, std::min(blurRes1 - 1, x0T + 1), fxT - (float)x0T };
+
+			float fxS = serqetClamp((float)x * scaleScatter, 0.0f, (float)(blurRes2 - 1));
+			int x0S = (int)fxS;
+			scatterXCoords[x] = { x0S, std::min(blurRes2 - 1, x0S + 1), fxS - (float)x0S };
 		}
 	}
 
@@ -299,24 +369,34 @@ struct SerqetCrtEngine {
 		}
 	}
 
-	static void boxBlurV(const float* src, float* dst, int w, int h, int r) {
+	// Row-major vertical box blur using a rolling column sum buffer (avoids L1 cache thrashing)
+	static void boxBlurV(const float* src, float* dst, float* colBuf, int w, int h, int r) {
 		float scale = 1.0f / (float)(2 * r + 1);
 		for (int x = 0; x < w; x++) {
-			float val = src[x] * (float)r;
-			for (int i = 0; i <= r; i++) {
-				val += src[std::min(h - 1, i) * w + x];
+			colBuf[x] = src[x] * (float)r;
+		}
+		for (int i = 0; i <= r; i++) {
+			const float* row = src + std::min(h - 1, i) * w;
+			for (int x = 0; x < w; x++) {
+				colBuf[x] += row[x];
 			}
-			for (int y = 0; y < h; y++) {
-				dst[y * w + x] = val * scale;
-				val += src[std::min(h - 1, y + r + 1) * w + x] - src[std::max(0, y - r) * w + x];
+		}
+		for (int y = 0; y < h; y++) {
+			float* dstRow = dst + y * w;
+			const float* addRow = src + std::min(h - 1, y + r + 1) * w;
+			const float* subRow = src + std::max(0, y - r) * w;
+			for (int x = 0; x < w; x++) {
+				dstRow[x] = colBuf[x] * scale;
+				colBuf[x] += addRow[x] - subRow[x];
 			}
 		}
 	}
 
-	static void gaussianBlur(float* buf, float* tmp, int w, int h, int r) {
+	static void gaussianBlur(float* buf, float* tmp, float* colBuf, int w, int h, int r) {
+		if (r <= 0) return;
 		for (int p = 0; p < 3; p++) {
 			boxBlurH(buf, tmp, w, h, r);
-			boxBlurV(tmp, buf, w, h, r);
+			boxBlurV(tmp, buf, colBuf, w, h, r);
 		}
 	}
 
@@ -462,19 +542,19 @@ struct SerqetCrtEngine {
 		size_t effectiveWindow = windowSamples - triggerOffset;
 		if (effectiveWindow < 128) effectiveWindow = 128;
 
-		static constexpr size_t NUM_POINTS = 512;
-		float ptsX[NUM_POINTS];
-		float ptsY[NUM_POINTS];
-		float sampleR[NUM_POINTS];
-		float sampleG[NUM_POINTS];
-		float sampleB[NUM_POINTS];
+		size_t numPoints = (res <= 256) ? 256 : 512;
+		float ptsX[512];
+		float ptsY[512];
+		float sampleR[512];
+		float sampleG[512];
+		float sampleB[512];
 
 		const float cx = (float)res * 0.5f;
 		const float cy = (float)res * 0.5f;
 		const float scaleFactor = cx * 0.88f;
 
-		for (size_t i = 0; i < NUM_POINTS; i++) {
-			size_t offsetBack = triggerOffset + effectiveWindow - 1 - (size_t)((i * (effectiveWindow - 1)) / (NUM_POINTS - 1));
+		for (size_t i = 0; i < numPoints; i++) {
+			size_t offsetBack = triggerOffset + effectiveWindow - 1 - (size_t)((i * (effectiveWindow - 1)) / (numPoints - 1));
 			SerqetSample s = rb.readOffset(head, offsetBack);
 			float px = cx;
 			float py = cy;
@@ -483,7 +563,7 @@ struct SerqetCrtEngine {
 				px = cx + serqetClamp(s.x, -1.15f, 1.15f) * scaleFactor;
 				py = cy - serqetClamp(s.y, -1.15f, 1.15f) * scaleFactor;
 			} else if (!isXConnected && isYConnected) {
-				float sweepNorm = -1.0f + 2.0f * ((float)i / (NUM_POINTS - 1));
+				float sweepNorm = -1.0f + 2.0f * ((float)i / (float)(numPoints - 1));
 				px = cx + sweepNorm * scaleFactor;
 				py = cy - serqetClamp(s.y, -1.15f, 1.15f) * scaleFactor;
 			} else if (isXConnected && !isYConnected) {
@@ -498,14 +578,17 @@ struct SerqetCrtEngine {
 			sampleB[i] = serqetClamp(s.b, 0.0f, 1.0f);
 		}
 
-		for (size_t i = 0; i < NUM_POINTS - 1; i++) {
+		const float invSqrt2Sigma = 1.0f / sqrt2Sigma;
+		const float pad = 3.0f * sigma;
+
+		for (size_t i = 0; i < numPoints - 1; i++) {
 			float p0x = ptsX[i], p0y = ptsY[i];
 			float p1x = ptsX[i + 1], p1y = ptsY[i + 1];
 			float dx = p1x - p0x;
 			float dy = p1y - p0y;
 			float L = std::sqrt(dx * dx + dy * dy);
 
-			float intensityScale = (float)i / (float)(NUM_POINTS - 1);
+			float intensityScale = (float)i / (float)(numPoints - 1);
 			float intensityFade = 0.70f + 0.30f * intensityScale;
 
 			float safeLen = std::max(L, 2.0f * sigma);
@@ -521,7 +604,7 @@ struct SerqetCrtEngine {
 
 			if (L < 1e-4f) {
 				float invSqrt2PiSigma = 1.0f / (2.50662827f * sigma);
-				int spotR = std::max(1, (int)std::ceil(3.0f * sigma));
+				int spotR = std::max(1, (int)std::ceil(pad));
 				int minX = std::max(0, (int)std::floor(p0x - spotR));
 				int maxX = std::min(res - 1, (int)std::ceil(p0x + spotR));
 				int minY = std::max(0, (int)std::floor(p0y - spotR));
@@ -533,7 +616,7 @@ struct SerqetCrtEngine {
 					for (int ix = minX; ix <= maxX; ix++) {
 						float distX = (float)ix - p0x;
 						float d2 = dy2 + distX * distX;
-						float w = std::exp(-d2 * inv2Sigma2) * invSqrt2PiSigma;
+						float w = lut.fastExpNeg(d2 * inv2Sigma2) * invSqrt2PiSigma;
 						float e = segEnergy * w;
 						accumR[row + ix] += e * r;
 						accumG[row + ix] += e * g;
@@ -541,92 +624,156 @@ struct SerqetCrtEngine {
 					}
 				}
 			} else {
-				float tx = dx / L;
-				float ty = dy / L;
+				float invL = 1.0f / L;
+				float tx = dx * invL;
+				float ty = dy * invL;
 				float nx = -ty;
 				float ny = tx;
+				float halfInvSafeLen = 0.5f / safeLen;
 
-				float pad = 3.0f * sigma;
 				int minX = std::max(0, (int)std::floor(std::min(p0x, p1x) - pad));
 				int maxX = std::min(res - 1, (int)std::ceil(std::max(p0x, p1x) + pad));
 				int minY = std::max(0, (int)std::floor(std::min(p0y, p1y) - pad));
 				int maxY = std::min(res - 1, (int)std::ceil(std::max(p0y, p1y) + pad));
 
-				for (int iy = minY; iy <= maxY; iy++) {
-					float py = (float)iy - p0y;
-					int row = iy * res;
+				// Tight oriented strip traversal instead of full AABB scan
+				if (std::abs(dx) >= std::abs(dy)) {
+					float slope = dy / dx;
+					float padY = pad / std::max(0.5f, std::abs(tx));
 					for (int ix = minX; ix <= maxX; ix++) {
 						float px = (float)ix - p0x;
-						float u = px * tx + py * ty;
-						float v = px * nx + py * ny;
-
-						if (std::abs(v) > pad || u < -pad || u > L + pad) continue;
-
-						float erfTerm = erfApprox(u / sqrt2Sigma) - erfApprox((u - L) / sqrt2Sigma);
-						float wPerp = std::exp(-v * v * inv2Sigma2);
-						float brightness = 0.5f * erfTerm * wPerp / safeLen;
-						float e = segEnergy * brightness;
-
-						accumR[row + ix] += e * r;
-						accumG[row + ix] += e * g;
-						accumB[row + ix] += e * b;
+						float yCenter = p0y + px * slope;
+						int yStart = std::max(minY, (int)std::floor(yCenter - padY));
+						int yEnd = std::min(maxY, (int)std::ceil(yCenter + padY));
+						for (int iy = yStart; iy <= yEnd; iy++) {
+							float py = (float)iy - p0y;
+							float u = px * tx + py * ty;
+							float v = px * nx + py * ny;
+							if (std::abs(v) > pad || u < -pad || u > L + pad) continue;
+							float erfTerm = lut.fastErf(u * invSqrt2Sigma) - lut.fastErf((u - L) * invSqrt2Sigma);
+							float wPerp = lut.fastExpNeg(v * v * inv2Sigma2);
+							float e = segEnergy * halfInvSafeLen * erfTerm * wPerp;
+							int idx = iy * res + ix;
+							accumR[idx] += e * r;
+							accumG[idx] += e * g;
+							accumB[idx] += e * b;
+						}
+					}
+				} else {
+					float invSlope = dx / dy;
+					float padX = pad / std::max(0.5f, std::abs(ty));
+					for (int iy = minY; iy <= maxY; iy++) {
+						float py = (float)iy - p0y;
+						float xCenter = p0x + py * invSlope;
+						int xStart = std::max(minX, (int)std::floor(xCenter - padX));
+						int xEnd = std::min(maxX, (int)std::ceil(xCenter + padX));
+						int row = iy * res;
+						for (int ix = xStart; ix <= xEnd; ix++) {
+							float px = (float)ix - p0x;
+							float u = px * tx + py * ty;
+							float v = px * nx + py * ny;
+							if (std::abs(v) > pad || u < -pad || u > L + pad) continue;
+							float erfTerm = lut.fastErf(u * invSqrt2Sigma) - lut.fastErf((u - L) * invSqrt2Sigma);
+							float wPerp = lut.fastExpNeg(v * v * inv2Sigma2);
+							float e = segEnergy * halfInvSafeLen * erfTerm * wPerp;
+							int idx = row + ix;
+							accumR[idx] += e * r;
+							accumG[idx] += e * g;
+							accumB[idx] += e * b;
+						}
 					}
 				}
 			}
 		}
 
-		// 4. Dual-Kernel Separable Bloom (256x256 tight + 128x128 wide scatter)
-		downsampleToFixed(tightR.data(), accumR.data(), res, BLUR_RES_1);
-		downsampleToFixed(tightG.data(), accumG.data(), res, BLUR_RES_1);
-		downsampleToFixed(tightB.data(), accumB.data(), res, BLUR_RES_1);
+		// 4. Dual-Kernel Separable Bloom (skip completely if bloom is ~0)
+		bool bloomActive = (bloomNorm > 0.005f);
+		if (bloomActive) {
+			int r1 = (blurRes1 <= 128) ? 1 : 2;
+			int r2 = (blurRes2 <= 64) ? 3 : 5;
+			downsampleToFixed(tightR.data(), accumR.data(), res, blurRes1);
+			downsampleToFixed(tightG.data(), accumG.data(), res, blurRes1);
+			downsampleToFixed(tightB.data(), accumB.data(), res, blurRes1);
 
-		gaussianBlur(tightR.data(), tightTmp.data(), BLUR_RES_1, BLUR_RES_1, 2);
-		gaussianBlur(tightG.data(), tightTmp.data(), BLUR_RES_1, BLUR_RES_1, 2);
-		gaussianBlur(tightB.data(), tightTmp.data(), BLUR_RES_1, BLUR_RES_1, 2);
+			gaussianBlur(tightR.data(), tightTmp.data(), colSum.data(), blurRes1, blurRes1, r1);
+			gaussianBlur(tightG.data(), tightTmp.data(), colSum.data(), blurRes1, blurRes1, r1);
+			gaussianBlur(tightB.data(), tightTmp.data(), colSum.data(), blurRes1, blurRes1, r1);
 
-		downsample2x(scatterR.data(), tightR.data(), BLUR_RES_1, BLUR_RES_1);
-		downsample2x(scatterG.data(), tightG.data(), BLUR_RES_1, BLUR_RES_1);
-		downsample2x(scatterB.data(), tightB.data(), BLUR_RES_1, BLUR_RES_1);
+			downsample2x(scatterR.data(), tightR.data(), blurRes1, blurRes1);
+			downsample2x(scatterG.data(), tightG.data(), blurRes1, blurRes1);
+			downsample2x(scatterB.data(), tightB.data(), blurRes1, blurRes1);
 
-		gaussianBlur(scatterR.data(), scatterTmp.data(), BLUR_RES_2, BLUR_RES_2, 5);
-		gaussianBlur(scatterG.data(), scatterTmp.data(), BLUR_RES_2, BLUR_RES_2, 5);
-		gaussianBlur(scatterB.data(), scatterTmp.data(), BLUR_RES_2, BLUR_RES_2, 5);
+			gaussianBlur(scatterR.data(), scatterTmp.data(), colSum.data(), blurRes2, blurRes2, r2);
+			gaussianBlur(scatterG.data(), scatterTmp.data(), colSum.data(), blurRes2, blurRes2, r2);
+			gaussianBlur(scatterB.data(), scatterTmp.data(), colSum.data(), blurRes2, blurRes2, r2);
+		}
 
 		// 5. Tone Mapping, Exponential Saturation & Overexposure Whitening
-		float glow = 1.75f * std::pow(bloomNorm, 1.5f);
-		float scaleTight = (float)(BLUR_RES_1 - 1) / (float)(res - 1);
-		float scaleScatter = (float)(BLUR_RES_2 - 1) / (float)(res - 1);
+		float glow = bloomActive ? (1.75f * std::pow(bloomNorm, 1.5f)) : 0.0f;
+		float scaleTight = (res > 1) ? ((float)(blurRes1 - 1) / (float)(res - 1)) : 0.0f;
+		float scaleScatter = (res > 1) ? ((float)(blurRes2 - 1) / (float)(res - 1)) : 0.0f;
 		float uOverexposure = 0.5f * beamNorm;
 
 		for (int y = 0; y < res; y++) {
-			float fyTight = (float)y * scaleTight;
-			float fyScatter = (float)y * scaleScatter;
+			float fyT = serqetClamp((float)y * scaleTight, 0.0f, (float)(blurRes1 - 1));
+			int y0T = (int)fyT;
+			int y1T = std::min(blurRes1 - 1, y0T + 1);
+			float tyT = fyT - (float)y0T;
+			float invTyT = 1.0f - tyT;
+			int rowT0 = y0T * blurRes1;
+			int rowT1 = y1T * blurRes1;
+
+			float fyS = serqetClamp((float)y * scaleScatter, 0.0f, (float)(blurRes2 - 1));
+			int y0S = (int)fyS;
+			int y1S = std::min(blurRes2 - 1, y0S + 1);
+			float tyS = fyS - (float)y0S;
+			float invTyS = 1.0f - tyS;
+			int rowS0 = y0S * blurRes2;
+			int rowS1 = y1S * blurRes2;
+
 			int row = y * res;
 
 			for (int x = 0; x < res; x++) {
-				float fxTight = (float)x * scaleTight;
-				float fxScatter = (float)x * scaleScatter;
 				int idx = row + x;
-
 				float rLine = accumR[idx];
 				float gLine = accumG[idx];
 				float bLine = accumB[idx];
 
-				float rTight = sampleBilinear(tightR.data(), BLUR_RES_1, BLUR_RES_1, fxTight, fyTight);
-				float gTight = sampleBilinear(tightG.data(), BLUR_RES_1, BLUR_RES_1, fxTight, fyTight);
-				float bTight = sampleBilinear(tightB.data(), BLUR_RES_1, BLUR_RES_1, fxTight, fyTight);
+				float rBloom = 0.0f, gBloom = 0.0f, bBloom = 0.0f;
+				if (bloomActive) {
+					const BilinearXCoord& xt = tightXCoords[x];
+					float invTxT = 1.0f - xt.tx;
+					int iT00 = rowT0 + xt.x0, iT01 = rowT0 + xt.x1;
+					int iT10 = rowT1 + xt.x0, iT11 = rowT1 + xt.x1;
+					float rTight = invTyT * (invTxT * tightR[iT00] + xt.tx * tightR[iT01]) + tyT * (invTxT * tightR[iT10] + xt.tx * tightR[iT11]);
+					float gTight = invTyT * (invTxT * tightG[iT00] + xt.tx * tightG[iT01]) + tyT * (invTxT * tightG[iT10] + xt.tx * tightG[iT11]);
+					float bTight = invTyT * (invTxT * tightB[iT00] + xt.tx * tightB[iT01]) + tyT * (invTxT * tightB[iT10] + xt.tx * tightB[iT11]);
 
-				float rScatter = sampleBilinear(scatterR.data(), BLUR_RES_2, BLUR_RES_2, fxScatter, fyScatter);
-				float gScatter = sampleBilinear(scatterG.data(), BLUR_RES_2, BLUR_RES_2, fxScatter, fyScatter);
-				float bScatter = sampleBilinear(scatterB.data(), BLUR_RES_2, BLUR_RES_2, fxScatter, fyScatter);
+					const BilinearXCoord& xs = scatterXCoords[x];
+					float invTxS = 1.0f - xs.tx;
+					int iS00 = rowS0 + xs.x0, iS01 = rowS0 + xs.x1;
+					int iS10 = rowS1 + xs.x0, iS11 = rowS1 + xs.x1;
+					float rScatter = invTyS * (invTxS * scatterR[iS00] + xs.tx * scatterR[iS01]) + tyS * (invTxS * scatterR[iS10] + xs.tx * scatterR[iS11]);
+					float gScatter = invTyS * (invTxS * scatterG[iS00] + xs.tx * scatterG[iS01]) + tyS * (invTxS * scatterG[iS10] + xs.tx * scatterG[iS11]);
+					float bScatter = invTyS * (invTxS * scatterB[iS00] + xs.tx * scatterB[iS01]) + tyS * (invTxS * scatterB[iS10] + xs.tx * scatterB[iS11]);
 
-				float rBloom = glow * (0.75f * rTight + 0.60f * rScatter);
-				float gBloom = glow * (0.75f * gTight + 0.60f * gScatter);
-				float bBloom = glow * (0.75f * bTight + 0.60f * bScatter);
+					rBloom = glow * (0.75f * rTight + 0.60f * rScatter);
+					gBloom = glow * (0.75f * gTight + 0.60f * gScatter);
+					bBloom = glow * (0.75f * bTight + 0.60f * bScatter);
+				}
 
-				float rTone = lut.fastTone(rLine + rBloom);
-				float gTone = lut.fastTone(gLine + gBloom);
-				float bTone = lut.fastTone(bLine + bBloom);
+				float rSum = rLine + rBloom;
+				float gSum = gLine + gBloom;
+				float bSum = bLine + bBloom;
+
+				if (rSum + gSum + bSum <= 1e-4f) {
+					backRgba[idx] = bgRgba[idx];
+					continue;
+				}
+
+				float rTone = lut.fastTone(rSum);
+				float gTone = lut.fastTone(gSum);
+				float bTone = lut.fastTone(bSum);
 
 				float s = std::max(rTone, std::max(gTone, bTone));
 				float s2 = s * s;

@@ -928,6 +928,10 @@ struct IldacordDisplayWidget : widget::TransparentWidget {
 	}
 
 	void draw(const DrawArgs& args) override {
+		if (!args.vg || args.clipBox.size.x <= 0.0f || args.clipBox.size.y <= 0.0f ||
+		    !args.clipBox.intersects(Rect(Vec(0.0f, 0.0f), box.size))) {
+			return;
+		}
 		float w = box.size.x;
 		float h = box.size.y;
 		float cx = w * 0.5f;
@@ -977,45 +981,88 @@ struct IldacordDisplayWidget : widget::TransparentWidget {
 				int step = std::max(1, rf.count / 512);
 				float prevX = 0.f, prevY = 0.f;
 				bool havePrev = false;
+				bool pathOpen = false;
+				uint32_t activeColKey = 0;
+				uint8_t activeR = 0, activeG = 0, activeB = 0;
+				auto flushRun = [&]() {
+					if (pathOpen) {
+						nvgStrokeColor(args.vg, nvgRGBA(activeR, activeG, activeB, 0xee));
+						nvgStrokeWidth(args.vg, 1.35f);
+						nvgStroke(args.vg);
+						pathOpen = false;
+					}
+				};
 				for (int i = 0; i < rf.count; i += step) {
 					const auto& pt = module->recPoints[rf.startIdx + i];
 					float sx = cx + ((float)pt.x / 32768.f) * radius;
 					float sy = cy - ((float)pt.y / 32768.f) * radius;
 					if (havePrev && !pt.blank && (pt.r + pt.g + pt.b) > 4) {
-						nvgBeginPath(args.vg);
-						nvgMoveTo(args.vg, prevX, prevY);
+						uint32_t key = ((uint32_t)(pt.r & 0xf8u) << 16) | ((uint32_t)(pt.g & 0xf8u) << 8) | (uint32_t)(pt.b & 0xf8u);
+						if (!pathOpen || key != activeColKey) {
+							flushRun();
+							nvgBeginPath(args.vg);
+							nvgMoveTo(args.vg, prevX, prevY);
+							activeColKey = key;
+							activeR = pt.r;
+							activeG = pt.g;
+							activeB = pt.b;
+							pathOpen = true;
+						}
 						nvgLineTo(args.vg, sx, sy);
-						nvgStrokeColor(args.vg, nvgRGBA(pt.r, pt.g, pt.b, 0xee));
-						nvgStrokeWidth(args.vg, 1.35f);
-						nvgStroke(args.vg);
+					} else {
+						flushRun();
 					}
 					prevX = sx;
 					prevY = sy;
 					havePrev = true;
 				}
+				flushRun();
 			}
 		} else if (hasModule) {
 			int head = module->liveRingHead.load(std::memory_order_acquire);
 			float prevX = 0.f, prevY = 0.f;
 			bool havePrev = false;
+			bool pathOpen = false;
+			uint32_t activeKey = 0;
+			uint8_t activeR = 0, activeG = 0, activeB = 0, activeA = 0;
+			auto flushRun = [&]() {
+				if (pathOpen) {
+					nvgStrokeColor(args.vg, nvgRGBA(activeR, activeG, activeB, activeA));
+					nvgStrokeWidth(args.vg, 1.25f);
+					nvgStroke(args.vg);
+					pathOpen = false;
+				}
+			};
 			for (int k = 0; k < Ildacord::LIVE_SCOPE_SIZE; ++k) {
 				int idx = (head + k) % Ildacord::LIVE_SCOPE_SIZE;
 				const auto& pt = module->liveRing[idx];
 				float sx = cx + ((float)pt.x / 32768.f) * radius;
 				float sy = cy - ((float)pt.y / 32768.f) * radius;
 				if (havePrev && !pt.blank && (pt.r + pt.g + pt.b) > 4) {
-					float ageAlpha = 0.25f + 0.70f * ((float)k / (float)Ildacord::LIVE_SCOPE_SIZE);
-					nvgBeginPath(args.vg);
-					nvgMoveTo(args.vg, prevX, prevY);
+					int bucket = (k * 8) / Ildacord::LIVE_SCOPE_SIZE;
+					float ageAlpha = 0.25f + 0.70f * ((float)bucket + 0.5f) / 8.0f;
+					uint8_t aByte = (uint8_t)(ageAlpha * 255.f);
+					uint32_t key = ((uint32_t)(pt.r & 0xf8u) << 24) | ((uint32_t)(pt.g & 0xf8u) << 16) | ((uint32_t)(pt.b & 0xf8u) << 8) | (uint32_t)bucket;
+					if (!pathOpen || key != activeKey) {
+						flushRun();
+						nvgBeginPath(args.vg);
+						nvgMoveTo(args.vg, prevX, prevY);
+						activeKey = key;
+						activeR = pt.r;
+						activeG = pt.g;
+						activeB = pt.b;
+						activeA = aByte;
+						pathOpen = true;
+					}
 					nvgLineTo(args.vg, sx, sy);
-					nvgStrokeColor(args.vg, nvgRGBA(pt.r, pt.g, pt.b, (uint8_t)(ageAlpha * 255.f)));
-					nvgStrokeWidth(args.vg, 1.25f);
-					nvgStroke(args.vg);
+				} else {
+					flushRun();
 				}
 				prevX = sx;
 				prevY = sy;
 				havePrev = true;
 			}
+			flushRun();
 		} else {
 			// Module Browser preview emblem
 			nvgBeginPath(args.vg);
@@ -1374,7 +1421,7 @@ struct IldacordWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.12");
+		garmire::addModuleVersionMenuItem(menu, "1.13");
 	}
 };
 

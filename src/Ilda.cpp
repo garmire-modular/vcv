@@ -302,6 +302,7 @@ struct Ilda : Module {
 	// UI-thread only state (never touched by audio thread)
 	std::mutex uiMutex;
 	ShowData uiPreviewShow;
+	std::atomic<uint64_t> uiPreviewVersion{1};
 	std::string loadedFilePath;
 	std::vector<uint8_t> loadedRawBytes;
 	bool loadedIsWav = false;
@@ -723,6 +724,7 @@ struct Ilda : Module {
 
 	void publishShowLocked() {
 		uiPreviewShow = showSlots[uiSlot];
+		uiPreviewVersion.fetch_add(1, std::memory_order_release);
 		uiSlot = midSlot.exchange(uiSlot | 0x10, std::memory_order_acq_rel) & 0x0F;
 		int maxF = std::max(1, (int)uiPreviewShow.frames.size());
 		if (manualFrame.load() >= maxF) {
@@ -1388,6 +1390,17 @@ struct IldaFreezeLightRing : ModuleLightWidget {
 // ── Live Full-Color ILDA / WAV Laser Preview Display ──
 struct IldaDisplayWidget : widget::TransparentWidget {
 	Ilda* module = nullptr;
+	Ilda::ShowData cachedShow;
+	std::string cachedLabel = "default.ild";
+	uint64_t cachedVersion = 0;
+
+	struct SegBatch {
+		float x0, y0, x1, y1;
+		uint32_t colKey;
+		uint8_t r, g, b;
+	};
+	std::vector<SegBatch> segs;
+	std::vector<std::pair<float, float>> blankSegs;
 
 	IldaDisplayWidget(Ilda* m) : module(m) {
 		// Box: X = 7.400..63.720 mm (56.320 mm), Y = 11.000..41.000 mm (30.000 mm)
@@ -1395,6 +1408,10 @@ struct IldaDisplayWidget : widget::TransparentWidget {
 	}
 
 	void draw(const DrawArgs& args) override {
+		if (!args.vg || args.clipBox.size.x <= 0.0f || args.clipBox.size.y <= 0.0f ||
+		    !args.clipBox.intersects(Rect(Vec(0.0f, 0.0f), box.size))) {
+			return;
+		}
 		float w = box.size.x;
 		float h = box.size.y;
 		float cx = w * 0.5f;
@@ -1407,8 +1424,6 @@ struct IldaDisplayWidget : widget::TransparentWidget {
 		bool isFrozen = false;
 		int activeFrameIdx = 0;
 		float scanPos = 0.f;
-		std::string label = "default.ild";
-		Ilda::ShowData localShow;
 		bool hasModule = (module != nullptr);
 
 		if (hasModule) {
@@ -1420,17 +1435,21 @@ struct IldaDisplayWidget : widget::TransparentWidget {
 			activeFrameIdx = module->displayFrame.load(std::memory_order_relaxed);
 			scanPos = module->displayScanPos.load(std::memory_order_relaxed);
 
-			std::lock_guard<std::mutex> lock(module->uiMutex);
-			label = extractFilenameOnly(module->loadedFilePath);
-			localShow = module->uiPreviewShow;
-		} else {
-			// Clean fallback emblem for Module Browser thumbnail
+			uint64_t ver = module->uiPreviewVersion.load(std::memory_order_acquire);
+			if (ver != cachedVersion) {
+				std::lock_guard<std::mutex> lock(module->uiMutex);
+				cachedLabel = extractFilenameOnly(module->loadedFilePath);
+				cachedShow = module->uiPreviewShow;
+				cachedVersion = module->uiPreviewVersion.load(std::memory_order_acquire);
+			}
+		} else if (cachedShow.frames.empty()) {
+			// Clean fallback emblem for Module Browser thumbnail (built once)
 			Ilda::FrameRange pr;
 			pr.startIdx = 0;
 			pr.pointCount = 65;
 			pr.name = "Preview";
-			localShow.frames.push_back(pr);
-			localShow.points.reserve(65);
+			cachedShow.frames.push_back(pr);
+			cachedShow.points.reserve(65);
 			for (int i = 0; i <= 64; ++i) {
 				float a = 2.f * (float)M_PI * ((float)i / 64.f);
 				Ilda::ShowPoint pt;
@@ -1439,9 +1458,11 @@ struct IldaDisplayWidget : widget::TransparentWidget {
 				pt.r = 0.25f + 0.75f * (0.5f + 0.5f * std::cos(a));
 				pt.g = 0.55f + 0.45f * std::sin(a);
 				pt.b = 0.85f;
-				localShow.points.push_back(pt);
+				cachedShow.points.push_back(pt);
 			}
 		}
+		const Ilda::ShowData& localShow = cachedShow;
+		std::string label = cachedLabel;
 
 		nvgSave(args.vg);
 		nvgScissor(args.vg, 0.f, 0.f, w, h);
@@ -1484,6 +1505,8 @@ struct IldaDisplayWidget : widget::TransparentWidget {
 					sy = cy - ty * radius;
 				};
 
+				segs.clear();
+				blankSegs.clear();
 				for (int i = 0; i < count; i += step) {
 					const auto& pt = localShow.points[startIdx + i];
 					float sx, sy;
@@ -1495,32 +1518,58 @@ struct IldaDisplayWidget : widget::TransparentWidget {
 							uint8_t cg = (uint8_t)clampf(pt.g * 255.f, 0.f, 255.f);
 							uint8_t cb = (uint8_t)clampf(pt.b * 255.f, 0.f, 255.f);
 							if (cr + cg + cb > 4) {
-								nvgBeginPath(args.vg);
-								nvgMoveTo(args.vg, prevX, prevY);
-								nvgLineTo(args.vg, sx, sy);
-								nvgStrokeColor(args.vg, nvgRGBA(cr, cg, cb, 0x38));
-								nvgStrokeWidth(args.vg, 3.0f);
-								nvgStroke(args.vg);
-
-								nvgBeginPath(args.vg);
-								nvgMoveTo(args.vg, prevX, prevY);
-								nvgLineTo(args.vg, sx, sy);
-								nvgStrokeColor(args.vg, nvgRGBA(cr, cg, cb, 0xf2));
-								nvgStrokeWidth(args.vg, 1.35f);
-								nvgStroke(args.vg);
+								// Quantize color slightly (top 5 bits) so smooth gradients batch into few draw calls
+								uint32_t key = ((uint32_t)(cr & 0xf8u) << 16) | ((uint32_t)(cg & 0xf8u) << 8) | (uint32_t)(cb & 0xf8u);
+								segs.push_back({prevX, prevY, sx, sy, key, cr, cg, cb});
 							}
 						} else if (showBlank) {
-							nvgBeginPath(args.vg);
-							nvgMoveTo(args.vg, prevX, prevY);
-							nvgLineTo(args.vg, sx, sy);
-							nvgStrokeColor(args.vg, nvgRGBA(0x88, 0x88, 0x99, 0x45));
-							nvgStrokeWidth(args.vg, 0.7f);
-							nvgStroke(args.vg);
+							blankSegs.push_back({prevX, prevY});
+							blankSegs.push_back({sx, sy});
 						}
 					}
 					prevX = sx;
 					prevY = sy;
 					havePrev = true;
+				}
+
+				if (!blankSegs.empty()) {
+					nvgBeginPath(args.vg);
+					for (size_t k = 0; k + 1 < blankSegs.size(); k += 2) {
+						nvgMoveTo(args.vg, blankSegs[k].first, blankSegs[k].second);
+						nvgLineTo(args.vg, blankSegs[k + 1].first, blankSegs[k + 1].second);
+					}
+					nvgStrokeColor(args.vg, nvgRGBA(0x88, 0x88, 0x99, 0x45));
+					nvgStrokeWidth(args.vg, 0.7f);
+					nvgStroke(args.vg);
+				}
+
+				// Batch consecutive same-color segments into single glow + core paths
+				size_t nSegs = segs.size();
+				size_t idx = 0;
+				while (idx < nSegs) {
+					size_t runEnd = idx + 1;
+					uint32_t key = segs[idx].colKey;
+					while (runEnd < nSegs && segs[runEnd].colKey == key) {
+						runEnd++;
+					}
+					uint8_t cr = segs[idx].r, cg = segs[idx].g, cb = segs[idx].b;
+
+					nvgBeginPath(args.vg);
+					for (size_t k = idx; k < runEnd; k++) {
+						if (k == idx || segs[k].x0 != segs[k - 1].x1 || segs[k].y0 != segs[k - 1].y1) {
+							nvgMoveTo(args.vg, segs[k].x0, segs[k].y0);
+						}
+						nvgLineTo(args.vg, segs[k].x1, segs[k].y1);
+					}
+					nvgStrokeColor(args.vg, nvgRGBA(cr, cg, cb, 0x38));
+					nvgStrokeWidth(args.vg, 3.0f);
+					nvgStroke(args.vg);
+
+					nvgStrokeColor(args.vg, nvgRGBA(cr, cg, cb, 0xf2));
+					nvgStrokeWidth(args.vg, 1.35f);
+					nvgStroke(args.vg);
+
+					idx = runEnd;
 				}
 
 				// Active galvo beam spot
@@ -1905,7 +1954,7 @@ struct IldaWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.04");
+		garmire::addModuleVersionMenuItem(menu, "1.05");
 	}
 };
 

@@ -5,10 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #ifndef METAMODULE
-#include <GL/glew.h>
 #include <nanovg.h>
-#include <nanovg_gl.h>
-#include <GLFW/glfw3.h>
 #else
 #include <nanovg.h>
 #endif
@@ -453,12 +450,10 @@ struct SerqetCrtWidget : widget::TransparentWidget {
 	bool isMainOut = true; // true = Main Out, false = Cue
 
 	std::vector<uint32_t> localRgba;
-	int localRes = 512;
-	int texRes = 0;
+	int localRes = 256;
 	int nvgTexRes = 0;
 	uint64_t lastFrameSeq = 0;
 
-	GLuint glTexId = 0;
 	int nvgImageId = -1;
 	NVGcontext* boundVg = nullptr;
 
@@ -472,36 +467,35 @@ struct SerqetCrtWidget : widget::TransparentWidget {
 	}
 
 	~SerqetCrtWidget() {
-		if (glTexId != 0) {
-			if (glfwGetCurrentContext()) {
-				glDeleteTextures(1, &glTexId);
-			}
-			glTexId = 0;
+		if (nvgImageId >= 0 && boundVg && APP && APP->window && APP->window->vg == boundVg) {
+			nvgDeleteImage(boundVg, nvgImageId);
 		}
 		nvgImageId = -1;
 		boundVg = nullptr;
 	}
 
 	void onContextDestroy(const ContextDestroyEvent& e) override {
-		if (glTexId != 0) {
-			glDeleteTextures(1, &glTexId);
-			glTexId = 0;
-		}
 		if (nvgImageId >= 0 && boundVg == e.vg && e.vg) {
 			nvgDeleteImage(e.vg, nvgImageId);
 		}
 		nvgImageId = -1;
 		boundVg = nullptr;
-		texRes = 0;
 		nvgTexRes = 0;
 		TransparentWidget::onContextDestroy(e);
 	}
 
 	void draw(const DrawArgs& args) override {
-		nvgSave(args.vg);
-
+		if (!args.vg) return;
 		float w = box.size.x;
 		float h = box.size.y;
+		if (w <= 0.0f || h <= 0.0f) return;
+		if (args.clipBox.size.x <= 0.0f || args.clipBox.size.y <= 0.0f ||
+		    !args.clipBox.intersects(Rect(Vec(0.0f, 0.0f), box.size))) {
+			return;
+		}
+
+		nvgSave(args.vg);
+
 		float cx = w * 0.5f;
 		float cy = h * 0.5f;
 
@@ -521,7 +515,7 @@ struct SerqetCrtWidget : widget::TransparentWidget {
 		nvgFillColor(args.vg, nvgRGBA(0x08, 0x12, 0x0a, 0xff));
 		nvgFill(args.vg);
 
-		// 2. Render locally at 512x512 (~30 Hz interleaved) only if no background expander thread is driving this scope
+		// 2. Render locally at 256x256 (~30 Hz interleaved) only if no background expander thread is driving this scope
 		if (module && module->frameHub) {
 			SerqetCrtEngine& eng = isMainOut ? module->frameHub->mainEngine : module->frameHub->cueEngine;
 			if (!module->frameHub->isBackgroundActive(isMainOut)) {
@@ -531,44 +525,23 @@ struct SerqetCrtWidget : widget::TransparentWidget {
 					lastRenderTime = now;
 					hasRenderedFirstFrame = true;
 					const SerqetRingBuffer& rb = isMainOut ? module->frameHub->mainBuffer : module->frameHub->cueBuffer;
-					eng.renderFrame(rb, module->frameHub->params, isMainOut, 512);
+					eng.renderFrame(rb, module->frameHub->params, isMainOut, 256);
 				}
 			}
 
-			// 3. Pull latest published frame & upload to OpenGL texture if sequence changed
+			// 3. Pull latest published frame & upload via state-safe NanoVG image API
 			if (eng.copyLatestFrame(localRgba, localRes, lastFrameSeq) && localRes > 0 && !localRgba.empty()) {
-				if (glTexId == 0) {
-					glGenTextures(1, &glTexId);
-					glBindTexture(GL_TEXTURE_2D, glTexId);
-					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-					glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, localRes, localRes, 0, GL_RGBA, GL_UNSIGNED_BYTE, localRgba.data());
-					glBindTexture(GL_TEXTURE_2D, 0);
-					texRes = localRes;
-				} else if (texRes != localRes) {
-					glBindTexture(GL_TEXTURE_2D, glTexId);
-					glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, localRes, localRes, 0, GL_RGBA, GL_UNSIGNED_BYTE, localRgba.data());
-					glBindTexture(GL_TEXTURE_2D, 0);
-					texRes = localRes;
+				const unsigned char* pxData = reinterpret_cast<const unsigned char*>(localRgba.data());
+				if (nvgImageId < 0 || boundVg != args.vg || nvgTexRes != localRes) {
+					if (nvgImageId >= 0 && boundVg == args.vg) {
+						nvgDeleteImage(args.vg, nvgImageId);
+					}
+					boundVg = args.vg;
+					nvgTexRes = localRes;
+					nvgImageId = nvgCreateImageRGBA(args.vg, localRes, localRes, 0, pxData);
 				} else {
-					glBindTexture(GL_TEXTURE_2D, glTexId);
-					glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, localRes, localRes, GL_RGBA, GL_UNSIGNED_BYTE, localRgba.data());
-					glBindTexture(GL_TEXTURE_2D, 0);
+					nvgUpdateImage(args.vg, nvgImageId, pxData);
 				}
-			}
-		}
-
-		// 4. Wrap dedicated OpenGL texture into NanoVG image handle (handles context & resolution changes)
-		if (glTexId != 0 && texRes > 0) {
-			if (nvgImageId < 0 || boundVg != args.vg || nvgTexRes != texRes) {
-				if (nvgImageId >= 0 && boundVg == args.vg) {
-					nvgDeleteImage(args.vg, nvgImageId);
-				}
-				boundVg = args.vg;
-				nvgTexRes = texRes;
-				nvgImageId = nvglCreateImageFromHandleGL2(args.vg, glTexId, texRes, texRes, NVG_IMAGE_NODELETE);
 			}
 		}
 
@@ -949,7 +922,7 @@ struct SerqetWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.67");
+		garmire::addModuleVersionMenuItem(menu, "1.68");
 	}
 
 	SerqetWidget(Serqet* module) {

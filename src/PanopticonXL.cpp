@@ -5,6 +5,7 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#include <deque>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -793,7 +794,7 @@ struct PanopticonXLPort : app::SvgPort {
 // Square Field Canvas Display Widget
 struct PanopticonXLDisplayWidget : TransparentWidget {
 	PanopticonXL* module = nullptr;
-	std::vector<std::pair<float, float>> trail;
+	std::deque<std::pair<float, float>> trail;
 	const size_t maxTrail = 2000;
 
 	float calcDispersionRadius(float focus, float center, float rotX, float rotY, float radiusPx) {
@@ -813,6 +814,10 @@ struct PanopticonXLDisplayWidget : TransparentWidget {
 	}
 
 	void draw(const DrawArgs& args) override {
+		if (!args.vg || args.clipBox.size.x <= 0.0f || args.clipBox.size.y <= 0.0f ||
+		    !args.clipBox.intersects(Rect(Vec(0.0f, 0.0f), box.size))) {
+			return;
+		}
 		PanopticonXL::VisualState state;
 		float puckOpacity = 1.0f;
 		float trailOpacity = 1.0f;
@@ -945,7 +950,15 @@ struct PanopticonXLDisplayWidget : TransparentWidget {
 		if (trailParam <= 0.005f) {
 			trail.clear();
 		} else {
-			trail.push_back({screenPuckX, screenPuckY});
+			if (trail.empty()) {
+				trail.push_back({screenPuckX, screenPuckY});
+			} else {
+				float dx = screenPuckX - trail.back().first;
+				float dy = screenPuckY - trail.back().second;
+				if (dx * dx + dy * dy >= 0.09f) {
+					trail.push_back({screenPuckX, screenPuckY});
+				}
+			}
 
 			size_t targetCap;
 			if (trailParam < 0.75f) {
@@ -957,18 +970,27 @@ struct PanopticonXLDisplayWidget : TransparentWidget {
 			}
 
 			while (trail.size() > targetCap) {
-				trail.erase(trail.begin());
+				trail.pop_front();
 			}
 
+			// Draw Trail polyline batched into 16 opacity/width buckets
 			if (trail.size() > 1 && trailOpacity > 0.005f) {
 				bool isInfinite = (trailParam >= 0.995f);
-				for (size_t t = 1; t < trail.size(); t++) {
-					float frac = (float)t / (float)trail.size();
+				static constexpr size_t NUM_BUCKETS = 16;
+				size_t totalSegs = trail.size() - 1;
+				size_t buckets = std::min(NUM_BUCKETS, totalSegs);
+				for (size_t b = 0; b < buckets; b++) {
+					size_t segStart = (b * totalSegs) / buckets;
+					size_t segEnd = ((b + 1) * totalSegs) / buckets;
+					if (segEnd <= segStart) continue;
+					float frac = ((float)segStart + (float)segEnd) * 0.5f / (float)trail.size();
 					float tAlpha = isInfinite ? (0.75f * trailOpacity) : (frac * 0.75f * trailOpacity);
 					NVGcolor trailCol = hsvToNvgColor(trailHue, 0.75f, 1.0f, tAlpha);
 					nvgBeginPath(args.vg);
-					nvgMoveTo(args.vg, trail[t - 1].first, trail[t - 1].second);
-					nvgLineTo(args.vg, trail[t].first, trail[t].second);
+					nvgMoveTo(args.vg, trail[segStart].first, trail[segStart].second);
+					for (size_t t = segStart + 1; t <= segEnd; t++) {
+						nvgLineTo(args.vg, trail[t].first, trail[t].second);
+					}
 					nvgStrokeColor(args.vg, trailCol);
 					nvgStrokeWidth(args.vg, 1.0f + frac * 2.5f);
 					nvgStroke(args.vg);
@@ -1243,7 +1265,7 @@ struct PanopticonXLWidget : ModuleWidget {
 			}
 		}));
 
-		garmire::addModuleVersionMenuItem(menu, "1.12");
+		garmire::addModuleVersionMenuItem(menu, "1.13");
 	}
 };
 

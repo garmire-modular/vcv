@@ -337,6 +337,10 @@ struct HecateDisplayWidget : widget::TransparentWidget {
 	}
 
 	void draw(const DrawArgs& args) override {
+		if (!args.vg || args.clipBox.size.x <= 0.0f || args.clipBox.size.y <= 0.0f ||
+		    !args.clipBox.intersects(Rect(Vec(0.0f, 0.0f), box.size))) {
+			return;
+		}
 		float w = box.size.x;
 		float h = box.size.y;
 		float yMid = h / 2.0f;
@@ -350,18 +354,18 @@ struct HecateDisplayWidget : widget::TransparentWidget {
 		nvgFillColor(args.vg, nvgRGBA(0x12, 0x12, 0x16, 0xff));
 		nvgFill(args.vg);
 
-		// 2. Dashed Horizontal Center Line (Baseline)
+		// 2. Dashed Horizontal Center Line (Baseline - batched into single path)
 		float dashLength = 4.0f;
 		float dashGap = 3.0f;
-		nvgStrokeColor(args.vg, nvgRGBA(0x60, 0x64, 0x70, 0x90));
-		nvgStrokeWidth(args.vg, 1.0f);
+		nvgBeginPath(args.vg);
 		for (float x = 2.0f; x < w - 2.0f; x += (dashLength + dashGap)) {
 			float x2 = std::min(x + dashLength, w - 2.0f);
-			nvgBeginPath(args.vg);
 			nvgMoveTo(args.vg, x, yMid);
 			nvgLineTo(args.vg, x2, yMid);
-			nvgStroke(args.vg);
 		}
+		nvgStrokeColor(args.vg, nvgRGBA(0x60, 0x64, 0x70, 0x90));
+		nvgStrokeWidth(args.vg, 1.0f);
+		nvgStroke(args.vg);
 
 		// Compute dynamic crossover boundary positions
 		float f1 = 300.0f;
@@ -580,7 +584,7 @@ struct HecateWidget : ModuleWidget {
 			));
 		}
 
-		garmire::addModuleVersionMenuItem(menu, "1.05");
+		garmire::addModuleVersionMenuItem(menu, "1.06");
 	}
 
 	HecateWidget(Hecate* module) {
