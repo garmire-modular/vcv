@@ -147,9 +147,20 @@ def check_svg_file(filepath):
     # 3b. Palette badge authority: colors + width synced from scratch/palette/palette.json (docs/module_design.md A4)
     errors.extend(check_palette_badge(filepath, content))
 
-    # 4. Medium-skin SVG geometry & color authority checks (only on 3U 128.5mm module faceplates, Medium skin)
+    # 4. Skin background check on all 3U 128.5mm module faceplates
     is_faceplate = bool(re.search(r'viewBox="0 0 [\d.]+ 128\.50*"', content))
     is_base_medium = not (filepath.endswith("_Light.svg") or filepath.endswith("_Dark.svg"))
+    if is_faceplate:
+        exp_bg = "#c6c6c6" if filepath.endswith("_Light.svg") else ("#333333" if filepath.endswith("_Dark.svg") else "#6e6e6e")
+        no_badge = re.sub(r'<g id="palette-badge">.*?</g>', '', content, flags=re.S)
+        m_bg = re.search(r'<rect\b([^>]+)>', no_badge)
+        if m_bg:
+            m_fill = re.search(r'fill="([^"]+)"', m_bg.group(1))
+            got_bg = m_fill.group(1).lower() if m_fill else "none"
+            if got_bg != exp_bg:
+                errors.append(f"Panel background fill '{got_bg}' does not match skin standard '{exp_bg}' (docs/module_design.md Section 9)")
+
+    # 5. Medium-skin SVG geometry & color authority checks (only on 3U 128.5mm module faceplates, Medium skin)
     if is_faceplate and is_base_medium:
         svg_errors, svg_warnings = check_svg_layout_and_color(filepath, content)
         errors.extend(svg_errors)

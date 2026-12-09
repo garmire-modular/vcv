@@ -31,50 +31,66 @@ def apply_skin_theme(svg_content, skin_name):
     else:
         badge_xml = None
 
+    dark_grays = {
+        '#1c1c1c', '#222222', '#2c2c2c', '#111111', '#181818', '#1a1a1a',
+        '#1e1e1e', '#242424', '#282828', '#2b2b2b', '#101412', '#151515',
+        '#171712', '#1f1f1f', '#222', '#272727', '#333', '#333333',
+        '#383838', '#3c3c3c',
+    }
+
     if skin_name == 'Light':
-        # Background: #6e6e6e -> #c6c6c6
-        svg_content = re.sub(r'fill="#6e6e6e"', 'fill="#c6c6c6"', svg_content)
-        svg_content = re.sub(r'fill="#7c7c7c"', 'fill="#c6c6c6"', svg_content)
-        # Title: #ffffff -> #333333
-        svg_content = re.sub(r'fill="#ffffff"', 'fill="#333333"', svg_content)
-        svg_content = re.sub(r'fill="#fff"', 'fill="#333333"', svg_content)
-        # Version tag: #aaaaaa -> #666666
-        svg_content = re.sub(r'fill="#aaaaaa"', 'fill="#666666"', svg_content)
-        # Top Highlight: #999999 -> #e4e4e4
-        svg_content = re.sub(r'fill="#999999"', 'fill="#e4e4e4"', svg_content)
-        svg_content = re.sub(r'stroke="#999999"', 'stroke="#e4e4e4"', svg_content)
-        # Bottom Shadow: #5e5e5e -> #a8a8a8
-        svg_content = re.sub(r'fill="#5e5e5e"', 'fill="#a8a8a8"', svg_content)
-        svg_content = re.sub(r'stroke="#5e5e5e"', 'stroke="#a8a8a8"', svg_content)
-        # Button ring: #484848 -> #9e9e9e
-        svg_content = re.sub(r'stroke="#484848"', 'stroke="#9e9e9e"', svg_content)
-        # Dark labels stay/become #222222
-        dark_grays = ['#1c1c1c', '#2c2c2c', '#111111', '#181818', '#1a1a1a', '#1e1e1e', '#242424', '#282828', '#2b2b2b', '#101412', '#151515', '#171712', '#1f1f1f', '#222', '#272727', '#333', '#333333', '#383838', '#3c3c3c']
+        fill_map = {
+            '#6e6e6e': '#c6c6c6',
+            '#7c7c7c': '#c6c6c6',
+            '#ffffff': '#333333',
+            '#fff': '#333333',
+            '#aaaaaa': '#666666',
+            '#999999': '#e4e4e4',
+            '#5e5e5e': '#a8a8a8',
+        }
         for c in dark_grays:
-            svg_content = re.sub(f'fill="{c}"', 'fill="#222222"', svg_content)
+            fill_map[c] = '#222222'
+        stroke_map = {
+            '#999999': '#e4e4e4',
+            '#5e5e5e': '#a8a8a8',
+            '#484848': '#9e9e9e',
+        }
+
+        def _repl_light(m):
+            attr, val = m.group(1), m.group(2)
+            tbl = fill_map if attr == 'fill' else stroke_map
+            new_val = tbl.get(val.lower(), val)
+            return f'{attr}="{new_val}"'
+
+        svg_content = re.sub(r'(fill|stroke)="([^"]+)"', _repl_light, svg_content)
 
     elif skin_name == 'Dark':
-        # Background: #6e6e6e -> #333333
-        svg_content = re.sub(r'fill="#6e6e6e"', 'fill="#333333"', svg_content)
-        svg_content = re.sub(r'fill="#7c7c7c"', 'fill="#333333"', svg_content)
-        # Title: #ffffff -> #c6c6c6
-        svg_content = re.sub(r'fill="#ffffff"', 'fill="#c6c6c6"', svg_content)
-        svg_content = re.sub(r'fill="#fff"', 'fill="#c6c6c6"', svg_content)
-        # Version tag: #aaaaaa -> #888888
-        svg_content = re.sub(r'fill="#aaaaaa"', 'fill="#888888"', svg_content)
-        # Top Highlight: #999999 -> #585858
-        svg_content = re.sub(r'fill="#999999"', 'fill="#585858"', svg_content)
-        svg_content = re.sub(r'stroke="#999999"', 'stroke="#585858"', svg_content)
-        # Bottom Shadow: #5e5e5e -> #202020
-        svg_content = re.sub(r'fill="#5e5e5e"', 'fill="#202020"', svg_content)
-        svg_content = re.sub(r'stroke="#5e5e5e"', 'stroke="#202020"', svg_content)
-        # Button ring: #484848 -> #222222
-        svg_content = re.sub(r'stroke="#484848"', 'stroke="#222222"', svg_content)
-        # Dark labels & lines become #ffffff
-        dark_grays = ['#1c1c1c', '#222222', '#2c2c2c', '#111111', '#181818', '#1a1a1a', '#1e1e1e', '#242424', '#282828', '#2b2b2b', '#101412', '#151515', '#171712', '#1f1f1f', '#222', '#272727', '#333', '#333333', '#383838', '#3c3c3c']
+        fill_map = {
+            '#6e6e6e': '#333333',
+            '#7c7c7c': '#333333',
+            '#ffffff': '#c6c6c6',
+            '#fff': '#c6c6c6',
+            '#aaaaaa': '#888888',
+            '#999999': '#585858',
+            '#5e5e5e': '#202020',
+        }
         for c in dark_grays:
-            svg_content = re.sub(f'fill="{c}"', 'fill="#ffffff"', svg_content)
-            svg_content = re.sub(f'stroke="{c}"', 'stroke="#ffffff"', svg_content)
+            fill_map[c] = '#ffffff'
+        stroke_map = {
+            '#999999': '#585858',
+            '#5e5e5e': '#202020',
+            '#484848': '#222222',
+        }
+        for c in dark_grays:
+            stroke_map[c] = '#ffffff'
+
+        def _repl_dark(m):
+            attr, val = m.group(1), m.group(2)
+            tbl = fill_map if attr == 'fill' else stroke_map
+            new_val = tbl.get(val.lower(), val)
+            return f'{attr}="{new_val}"'
+
+        svg_content = re.sub(r'(fill|stroke)="([^"]+)"', _repl_dark, svg_content)
 
     if badge_xml:
         svg_content = svg_content.replace(badge_placeholder, badge_xml)

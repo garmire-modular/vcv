@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="71.12mm" height="128.5mm" viewBox="0 0 71.12 128.5">
   <!-- Panel Background: 14 HP -->
-  <rect width="71.12" height="128.5" fill="#ffffff"/>
+  <rect width="71.12" height="128.5" fill="#333333"/>
   <!-- Left Edge Color Badge (Synced from scratch/palette/palette.json) -->
   <g id="palette-badge">
     <rect x="0.000" y="19.800" width="2.540" height="28.448" fill="#1A1A1A" stroke="none"/>
