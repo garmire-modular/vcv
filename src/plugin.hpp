@@ -91,5 +91,6 @@ extern Model* modelIlda;
 extern Model* modelIldacord;
 extern Model* modelTripotica;
 extern Model* modelSwapXL;
+extern Model* modelNephele;
 extern Model* modelPanopticonXL;
 extern Model* modelSelene;

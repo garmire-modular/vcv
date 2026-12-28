@@ -75,6 +75,7 @@ SOURCES += src/Ilda.cpp
 SOURCES += src/Ildacord.cpp
 SOURCES += src/Tripotica.cpp
 SOURCES += src/SwapXL.cpp
+SOURCES += src/Nephele.cpp
 SOURCES += src/PanopticonXL.cpp
 SOURCES += src/Selene.cpp
 

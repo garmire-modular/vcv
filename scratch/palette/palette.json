@@ -3010,7 +3010,7 @@
     "savedAt": "2026-12-03T04:26:49.545Z"
   },
   "Grainne": {
-    "module": "Gráinne",
+    "module": "Gr\u00e1inne",
     "slug": "Grainne",
     "hp": 8,
     "mode": "Generate",
@@ -4118,5 +4118,33 @@
     },
     "panelColor": "#6E6E6E",
     "savedAt": "2026-12-06T12:25:00.000Z"
+  },
+  "Nephele": {
+    "module": "Nephele",
+    "slug": "Nephele",
+    "hp": 12,
+    "mode": "Generate",
+    "bandCount": 1,
+    "bands": [
+      {
+        "hex": "#5D5D5D",
+        "tier": "MID",
+        "weight": 100,
+        "heightMm": 88.9
+      }
+    ],
+    "colors": [
+      "#5D5D5D"
+    ],
+    "weights": [
+      100
+    ],
+    "badgeGeometry": {
+      "widthMm": 2.54,
+      "heightMm": 88.9,
+      "yOffsetMm": 0,
+      "x": 0,
+      "y": 19.8
+    }
   }
 }

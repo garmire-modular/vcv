@@ -911,6 +911,18 @@
         "Dual",
         "Polyphonic"
       ]
+    },
+    {
+      "slug": "Nephele",
+      "name": "Nephele",
+      "description": "Stochastic XY probability cloud generator with erratic rhythm modulation, square-to-circle shape morphing, X/Y density tilt, slow spin and Archimedean spiral drift, and point-trigger output",
+      "tags": [
+        "Generate",
+        "Random",
+        "Noise",
+        "Visual",
+        "Polyphonic"
+      ]
     }
   ]
 }
