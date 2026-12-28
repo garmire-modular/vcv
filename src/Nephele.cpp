@@ -407,14 +407,28 @@ struct Nephele : Module {
 	}
 
 	static inline float applyTilt(float u01, float tilt) {
-		if (tilt > 1e-4f) {
-			float p = 1.0f + 4.0f * tilt;
-			return 1.0f - std::pow(1.0f - clampf(u01, 0.0f, 1.0f), p);
-		} else if (tilt < -1e-4f) {
-			float p = 1.0f + 4.0f * (-tilt);
-			return std::pow(clampf(u01, 0.0f, 1.0f), p);
+		float u = clampf(u01, 0.0f, 1.0f);
+		float t = std::abs(tilt);
+		if (t <= 1e-4f) return u;
+
+		// Smooth density skew across 0..90%, escalating sharply in the final 10% (90%..100%):
+		// At 100%, hard floor at 0.5 eliminates the opposite sector (0% in -5V..0V)
+		// and p = 24 places ~93.5% of uniform samples in the extreme 4V..5V band.
+		float p = 1.0f + 5.0f * std::min(t, 0.9f);
+		float lo = 0.0f;
+		if (t > 0.9f) {
+			float ramp = (t - 0.9f) * 10.0f; // 0..1 across final 10%
+			p += 18.5f * ramp * ramp;
+			lo = 0.5f * ramp;
 		}
-		return u01;
+
+		if (tilt > 0.f) {
+			float w = 1.0f - std::pow(1.0f - u, p);
+			return lo + (1.0f - lo) * w;
+		} else {
+			float w = std::pow(u, p);
+			return (1.0f - lo) * w;
+		}
 	}
 
 	static inline float sampleNextWaitCycles(VoiceState& vs, float erratic) {

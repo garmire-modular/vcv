@@ -134,7 +134,7 @@ def generate_panel(skin):
         '',
         '  <!-- Zone 1: Header & Title (Fixed Y = 8.000 mm) -->',
         render_text_centered(ddin_bold, 'NEPHELE', panel_w / 2.0, 8.000, 0.005644, title_color, 'NEPHELE'),
-        render_text_right(quicksand, 'v1.0.0', panel_w - 2.150, 8.000, 0.001600, version_color, 'v1.0.0'),
+        render_text_right(quicksand, 'v1.0.1', panel_w - 2.150, 8.000, 0.001600, version_color, 'v1.0.1'),
         '',
         '  <!-- Zone 2: Primary Knobs (Top-Down: Row 1 = 18.00, Row 2 = 34.00, Row 3 = 50.00 mm, Label Offset = -5.75 mm) -->',
         '  <!-- Row 1 (Center Y = 18.00 mm, Label Baseline = 12.250 mm): FREQ, RANGE, FINE -->',
